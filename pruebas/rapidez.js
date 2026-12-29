@@ -12,7 +12,7 @@ const { chromium } = require('playwright'), assert = require('assert');
   if (process.env.SOLO_MEDIR) return b.close();
   const c = await p.evaluate(() => { const L = u => api('login', '', { usuario: u, clave: 'demo1234' }).datos.token, A = L('admin'), J = L('julian'), o = {}, T = 'personas', pide = (a, t, d) => { viajes = 0; const r = api(a, t, d); return [viajes, r]; };
     // Si nada cambió, no se abre la hoja (solo se leen los ajustes).
-    ['semana', 'personas', 'reuniones', 'asignaciones', 'precarga'].forEach(a => { api(a, A); o[a] = pide(a, A)[0]; });
+    ['semana', 'personas', 'reuniones', 'cronograma', 'precarga'].forEach(a => { api(a, A); o[a] = pide(a, A)[0]; });
     const real = leer_('Personas'), x = real[0], fila = () => _hojas.Personas.getRange(x._f, 2, 1, 1).getDisplayValues()[0][0], nombre = r => r.datos.find(q => q.id === x.id).nombre;
     // Lo guardado se ve enseguida, para quien guarda y para los demás.
     const g = leer_('Grupos'), otro = g.find(q => q.id !== x.grupo).id; api('personas', J);
@@ -36,7 +36,7 @@ const { chromium } = require('playwright'), assert = require('assert');
     const ju = api('usuarios', A).datos.usuarios.find(u => u.usuario === 'julian'); api('personas', J); api('guardarUsuario', A, { ...ju, activo: false }); o.cierra = api('personas', J).sesion; api('guardarUsuario', A, { ...ju, activo: true });
     return o; });
   console.log(c);
-  ['semana', 'personas', 'reuniones', 'asignaciones', 'precarga'].forEach(a => assert(c[a] <= 1, a + ' sin cambios: ' + c[a]));
+  ['semana', 'personas', 'reuniones', 'cronograma', 'precarga'].forEach(a => assert(c[a] <= 1, a + ' sin cambios: ' + c[a]));
   assert(c.luego && c.otros && c.edit && c.version && c.caida && c.permiso && c.cierra); assert.equal(c.conserva, 'Escrita a mano'); assert.equal(c.carrera, 'no'); assert(c.trozos[1] > 2); assert.deepEqual([c.trozos[0], c.trozos[2], c.trozos[3], c.trozos[4]], [300, 300, true, 300]);
   Object.entries(n).forEach(([a, v]) => assert(v <= 12, a + ': ' + v));  // cada hoja se lee una sola vez
   // Entrar: una sola llamada antes de ver la primera pantalla.
@@ -45,7 +45,7 @@ const { chromium } = require('playwright'), assert = require('assert');
   await entra('admin'); assert.deepEqual((await p.evaluate(() => pedidas)).filter(a => !['fotos', 'precarga'].includes(a)), ['login']);
   await p.waitForTimeout(400);
   // Pantallas ya cargadas: salen al instante y luego se actualizan solas.
-  for (const [v, t] of [['Niños', 'Inscribir niño'], ['Pasar lista', 'Pasar lista'], ['Equipo del día', 'Equipo del día']]) {
+  for (const [v, t] of [['Niños', 'Inscribir niño'], ['Pasar lista', 'Pasar lista'], ['Clase', 'Clase']]) {
     const listo = await p.evaluate(async v => { [...document.querySelectorAll('nav button')].find(b => b.textContent.replace('\u00ad', '').includes(v)).click(); await new Promise(r => setTimeout(r, 15)); return document.querySelector('#vista').textContent.replace('\u00ad', ''); }, v);
     assert(listo.includes(t), v); }
   // La ficha abre enseguida con los datos y luego llega la historia.

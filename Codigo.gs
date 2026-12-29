@@ -228,7 +228,7 @@ const ACCIONES = {
   /** Las otras pantallas principales, con los mismos permisos que si se pidieran una por una. */
   precarga: yo => {
     const reuniones = ACCIONES.reuniones(yo);
-    return { personas: ACCIONES.personas(yo), reuniones, asignaciones: yo.rol === 'asistencia' ? null : ACCIONES.asignaciones(yo),
+    return { personas: ACCIONES.personas(yo), reuniones, cronograma: ACCIONES.cronograma(yo, {}),
       listas: reuniones.filter(r => r.cuando === 0 && !r.cancelada).map(r => ACCIONES.asistencia(yo, { reunion: r.id })) };
   },
 
@@ -592,14 +592,14 @@ const ACCIONES = {
   },
 
   /** Quién hace qué en cada reunión. Todos lo ven; solo el administrador recibe la lista de gente para asignar. */
-  asignaciones: yo => {
+  asignaciones: (yo, d) => {
     const n = quienes_(), hoy = hoy_(), por = {};
     leer_('Asignaciones').forEach(a => {
       (por[a.reunion] = por[a.reunion] || []).push({ funcion: a.funcion, quienes: a.quienes.split(',').filter(q => quien_(n, q)).map(q => { const v = nov_(a)[q] || {}; return Object.assign({ id: q, nombre: quien_(n, q), yo: q === 'u:' + yo.id, antes: v.antes ? quien_(n, v.antes) || 'otra persona' : '' }, yo.rol === 'admin' ? { estado: v.estado || '', motivo: v.motivo || '', cambio: v.cambio || '', faltaron: cadena_(v).map(x => ({ nombre: quien_(n, x.antes) || 'otra persona', estado: x.falto === 'excusa' ? 'excusa' : 'no', motivo: x.cambio })) } : {}); }) });
     });
-    const todas = leer_('Reuniones').sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => ({ id: r.id, fecha: r.fecha, nombre: r.nombre, cancelada: r.cancelada, horas: horasDe_(r), clase: claseDe_(r, yo), asignaciones: por[r.id] || [] }));
+    const mes = (d || {}).mes, todas = leer_('Reuniones').filter(r => !mes || r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => ({ id: r.id, fecha: r.fecha, nombre: r.nombre, cancelada: r.cancelada, horas: horasDe_(r), asignaciones: por[r.id] || [] }));
     return {
-      hoy, proximas: todas.filter(r => r.fecha >= hoy), pasadas: todas.filter(r => r.fecha < hoy && r.asignaciones.length).reverse().slice(0, 10),
+      hoy, proximas: todas.filter(r => r.fecha >= hoy), pasadas: todas.filter(r => r.fecha < hoy && r.asignaciones.length).reverse().slice(0, mes ? 99 : 10),
       gente: yo.rol !== 'admin' ? [] : leer_('Usuarios').filter(x => x.activo === 'si' && x.rol !== 'asistencia').map(x => ({ id: 'u:' + x.id, nombre: x.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
     };
   },
@@ -946,18 +946,20 @@ const ACCIONES = {
     return { config: c, creadas: nuevas.length, quitadas: quitar.length, quedan: sobran.filter(r => usadas.includes(r.id)).map(r => r.fecha) };
   },
 
-  /** Cronograma de un mes: las fechas de clase y, por cada curso de quien pregunta, qué se va a dar. */
+  /** Cronograma de un mes: las fechas de clase con su equipo del día y, por cada curso de quien pregunta, qué se va a dar. */
   cronograma: (yo, d) => {
     const mes = String(d.mes || hoy_().slice(0, 7)), hoy = hoy_(), mat = material_(yo), planes = {}, gente = {};
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) error_('Elige un mes.');
     const us = leer_('Usuarios'), cursos = grupos_(yo).map(g => ({ id: g.id, nombre: g.nombre, color: g.color, maestros: maestrosDe_(us, g.id) }));
     us.forEach(u => { gente[u.id] = u.nombre; });
+    const servicio = {}, asg = yo.rol === 'asistencia' ? null : ACCIONES.asignaciones(yo, { mes });
+    if (asg) asg.proximas.concat(asg.pasadas).forEach(r => { servicio[r.id] = r.asignaciones; });
     leer_('Planes').forEach(p => { if (cursos.some(g => g.id === p.grupo)) (planes[p.reunion] = planes[p.reunion] || {})[p.grupo] = { tema: p.tema, versiculo: p.versiculo, actividades: p.actividades, maestro: p.maestro }; });
     const equipo = yo.rol === 'admin' ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia').map(u => ({ id: u.id, nombre: u.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) : [];
     return { mes, cursos, equipo, clases: leer_('Reuniones').filter(r => r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => { const suyo = mat.filter(m => !m.reunion || m.reunion === r.id), n = {};
       cursos.forEach(g => { n[g.id] = suyo.filter(m => !m.grupo || m.grupo === g.id).length; });
       Object.values(planes[r.id] || {}).forEach(p => { p.da = quienDa_(p, r); p.quien = daTxt_(p.da, gente); p.da.forEach(x => { x.nombre = gente[x.id] || ''; }); });
-      return Object.assign(limpio_(r), { coordinador: gente[r.coordina] || '', horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
+      return Object.assign(limpio_(r), { coordinador: gente[r.coordina] || '', asignaciones: servicio[r.id] || [], horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
   },
 
   /** Quién coordina toda la clase de ese día. Vacío: nadie todavía. */
@@ -1349,7 +1351,7 @@ function daTxt_(da, n) {
   const van = da.filter(x => n[x.id]);
   return van.length === da.length && van.every(x => x.id === van[0].id) ? n[van[0].id] : van.map(x => `${n[x.id]} (${horaTxt_(x.h)})`).join(' y ');
 }
-/** Lo que se elige en Clases, para mostrarlo en Equipo del día y recordárselo a cada uno: coordinador y maestros. */
+/** Lo que se elige en Clases, para recordárselo a cada uno en Esta semana: coordinador y maestros. */
 function claseDe_(r, yo) {
   const n = nombres_(), planes = leer_('Planes').filter(p => p.reunion === r.id), l = n[r.coordina] ? [{ funcion: 'Coordinador general', id: r.coordina }] : [];
   leer_('Grupos').forEach(g => { const p = planes.find(x => x.grupo === g.id); if (!p) return;

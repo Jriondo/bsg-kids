@@ -38,7 +38,7 @@ const { chromium } = require('playwright'), assert = require('assert'), out = pr
   for (const [k, v] of Object.entries({ top: '#7a1fa2', pri: '#c2185b', act: '#ffe082', a: '#00695c', s: '#ffd6e8', f: '#ffb300' })) await color(k, v);
   await p.selectOption('[name=e-0]', '👑'); await p.check('[name=fondo][value=liso]'); await foto('eligiendo'); await p.click('text=Guardar apariencia'); await p.waitForSelector('text=Apariencia guardada');
   await p.click('nav [data-v=semana]'); await p.waitForSelector('#f-apar', { state: 'detached' }); await p.waitForSelector('#vista:not(.cargando) .conteo'); await p.waitForTimeout(300); assert.equal(await est('.conteo .a', 'backgroundColor'), 'rgb(0, 105, 92)'); assert.equal(await est('.conteo .a', 'color'), 'rgb(255, 255, 255)'); assert.equal(await est('body', 'backgroundImage'), 'none'); await foto('semana');
-  await p.click('nav [data-v=asignaciones]'); await p.waitForSelector('.rol >> text=👑'); await foto('asignaciones');
+  await p.click('nav [data-v=clases]'); await p.waitForSelector('.rol >> text=👑'); await foto('asignaciones');
   await p.setViewportSize({ width: 390, height: 844 }); await p.click('nav [data-v=ajustes]'); await p.waitForSelector('#f-apar'); assert.equal(await p.inputValue('[name=c-top]'), '#7a1fa2'); assert.equal(await p.inputValue('[name=e-0]'), '👑');
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await foto('celular');
   // Los demás usuarios lo ven, pero no lo cambian; la entrada tiene su propio dibujo.

@@ -56,12 +56,12 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>select,labe
 .logro{background:var(--a);color:var(--atx)}
 .avisor{background:var(--e);color:var(--etx);border-radius:var(--rb);padding:14px 18px;margin:0 0 18px}.nov{margin-top:6px;font-size:15px}
 .tarea{background:#8fd6ff;color:var(--ink);border-radius:var(--r);padding:16px 20px;margin:20px 0 0}.tarea ul{margin:8px 0 0;padding-left:20px;font-size:18px}
-.reu{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:14px}.reu h2{font-size:20px}.reu h2::first-letter{text-transform:uppercase}.reu .quien p{margin:2px 0 0;opacity:.8}.reu.pasada{opacity:.8}
+.reu{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:14px}.reu h2{font-size:20px}.reu h2::first-letter{text-transform:uppercase}.reu .quien p{margin:2px 0 0;opacity:.8}
 .dia{width:58px;border-radius:14px;background:var(--s);color:var(--stx);text-align:center;padding:6px 0 8px;line-height:1.1;flex:none}.dia span{display:block;font-size:14px;font-weight:600}.dia b{font-size:26px;font-weight:800}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}.rol{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.rol h3{font-size:16px;margin-bottom:8px}.rol .av{width:34px;height:34px;font-size:13px;flex:none}.quienr{display:flex;align-items:center;gap:9px;margin-top:6px;font-weight:500}
 .rol.mia{background:var(--act);color:var(--acttx);border-color:var(--act)}.toca{margin:8px 0 0;font-weight:700}
-.reu.sigue{background:var(--pri);color:var(--pritx);border-color:var(--foco);padding:clamp(18px,3vw,28px);margin-top:18px}.sigue h2{font-size:clamp(22px,3.4vw,30px)}.sigue .dia{background:var(--act);color:var(--acttx);width:70px}.sigue .dia b{font-size:34px}.sigue .roles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.sigue .rol{border-color:transparent}.tit{margin-top:32px}
-@media(max-width:480px){.roles,.sigue .roles{grid-template-columns:repeat(2,minmax(0,1fr))}.rol{padding:12px 10px}.quienr{font-size:15px;line-height:1.2}}
+.tit{margin-top:32px}
+@media(max-width:480px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}.rol{padding:12px 10px}.quienr{font-size:15px;line-height:1.2}}
 .func{border:1px solid var(--line);border-radius:var(--rb);padding:12px}.choque{margin:12px 0 0}.choque p{margin:4px 0 12px}p.choque{font-weight:600}.func .fichas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.func .fichas button{min-height:40px;padding:4px 12px 4px 6px;font-size:15px;gap:8px}.func .av{width:28px;height:28px;font-size:11px}
 .hoyr{background:var(--a);color:var(--atx);border-radius:var(--r);padding:clamp(18px,3vw,28px);margin:18px 0}.hoyr h2{font-size:clamp(24px,4vw,32px)}.hoyr p{margin-top:6px}.hoyr .acc{margin-top:16px}
 .doscol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.cuadro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}.cuadro .soft:not(.quien *){margin-top:8px}@media(max-width:760px){.doscol{grid-template-columns:minmax(0,1fr)}}
@@ -135,6 +135,7 @@ dialog{border-radius:32px}
 .pasop{margin-top:6px;font-size:15px}.pasop.otro{padding:6px 12px;border-radius:14px;background:var(--f);color:var(--ftx);font-weight:700}
 .codigo{font:800 clamp(44px,14vw,64px)/1.1 var(--f2);letter-spacing:.06em;text-align:center;background:var(--act);color:var(--acttx);border-radius:26px;padding:20px 8px;user-select:all}#c-codigo{font:800 30px/1.2 var(--f1);letter-spacing:.18em;text-align:center}
 .pila{display:grid;gap:12px;align-content:start}fieldset.recogen{display:block}#recogen{display:grid;gap:10px;margin-bottom:12px}.recoge{display:flex;gap:8px;align-items:center}.recoge input{flex:1;min-width:0;margin:0}.otror{width:100%;border-style:dashed}.recoge button{flex:none;min-width:48px;padding:0 12px}
+.equipo{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}.equipo summary{cursor:pointer;font-weight:700;padding:6px 0}.equipo .acc{margin-top:12px}
 .coord{margin:10px 0 4px}.coord p{margin:0}
 .mesc{margin:14px 0;justify-content:center;flex-wrap:nowrap}.mesc h2{flex:1 1 0;min-width:0;text-align:center;margin:0}.mesc h2::first-letter,.clase h2::first-letter{text-transform:uppercase}.mesc button{min-width:52px}.clase{margin-top:16px}.tema{display:block;font-size:18px;margin-top:8px}.activ{white-space:pre-line;overflow-wrap:anywhere}.yafue{margin-top:16px}.yafue summary{cursor:pointer;font-weight:700;padding:12px 4px}
 .mat{align-items:flex-start}.matt{font-size:30px;line-height:1.2}#material .lista{margin-top:8px}
@@ -307,7 +308,6 @@ const ICONO = {
   semana: '<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>', personas: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-9 14-9 14 0M16 4a4 4 0 0 1 0 8M19 14q3 2 3 7"/>',
   reuniones: '<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>', usuarios: '<circle cx="8" cy="15" r="5"/><path d="M12 11l8-8M16 7l3 3"/>', ajustes: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="none"/><circle cx="15" cy="17" r="3" fill="none"/>',
   clases: '<path d="M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14"/>',
-  asignaciones: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/>',
   atras: '<path d="M20 12H4M11 5l-7 7 7 7"/>', ver: '<path d="M2 12q4-7 10-7t10 7q-4 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>', nover: '<path d="M2 12q4-7 10-7t10 7q-4 7-10 7T2 12zM4 3l16 18"/><circle cx="12" cy="12" r="3"/>',
   chat: '<path d="M4 20l1.5-4.5A8.5 8.5 0 1 1 9 19z"/>', tel: '<path d="M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>' };
 const icono = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONO[k]}</svg>`;
@@ -395,8 +395,8 @@ async function iniciar(listo1) {
 }
 function marco() {
   aplicar(E.config.apariencia);
-  const v = [['semana', 'Esta semana', 'Semana'], ['personas', 'Niños'], ['reuniones', 'Pasar lista', 'Lista'], ['clases', 'Clases'], ['asignaciones', 'Equipo del día', 'Equipo']];  // el tercero es el nombre corto para el celular
-  if (deLista()) v.splice(0, 5, v[2], v[3]);
+  const v = [['semana', 'Esta semana', 'Semana'], ['personas', 'Niños'], ['reuniones', 'Pasar lista', 'Lista'], ['clases', 'Clase']];  // el tercero es el nombre corto para el celular
+  if (deLista()) v.splice(0, 4, v[2], v[3]);
   if (admin()) v.push(['usuarios', 'Cursos y equipo', 'Cursos'], ['ajustes', 'Ajustes']);
   $('#app').innerHTML = `<header class="top${admin() ? ' jefe' : ''}"><div class="in"><span class="marca"><span class="sol" aria-hidden="true">&#x1F308;</span>${E.config.grupo.length < 16 ? letras(E.config.grupo, true) : esc(E.config.grupo)}</span>
     ${admin() ? '<button data-a="ir" data-v="informes">Informes</button>' : ''}<button data-a="miclave" class="yo">${avatar(E.yo.id, E.yo.nombre)}Mi cuenta</button><button data-a="salir">Salir</button>
@@ -406,9 +406,9 @@ function marco() {
 const VISTAS = {};
 let turno = 0;
 /* Lo que pide cada pantalla que puede abrirse de memoria. */
-const PIDE = { semana: () => [['semana', { fecha: E.fecha, periodo: E.periodo }]], personas: () => [['personas']], reuniones: () => [['reuniones']], clases: () => [['cronograma', { mes: mesC() }]], asignaciones: () => [['asignaciones']], usuarios: () => [['usuarios']] };
+const PIDE = { semana: () => [['semana', { fecha: E.fecha, periodo: E.periodo }]], personas: () => [['personas']], reuniones: () => [['reuniones']], clases: () => [['cronograma', { mes: mesC() }]], usuarios: () => [['usuarios']] };
 const precargar = async () => { const t = E.token, vez = memoria.vez; try { const d = await api('precarga', null, true);
-  if (t !== E.token || vez !== memoria.vez) return; const { listas, ...resto } = d;
+  if (t !== E.token || vez !== memoria.vez) return; const { listas, cronograma, ...resto } = d; recordar('cronograma', { mes: cronograma.mes }, cronograma);
   Object.keys(resto).filter(k => resto[k]).forEach(k => recordar(k, null, resto[k])); listas.forEach(l => recordar('asistencia', { reunion: l.reunion.id }, l)); } catch {} };
 const pintaDeMemoria = async (v, yo) => { deMemoria = true; let p; try { p = VISTAS[v](); } finally { deMemoria = false; }
   const pinta = await p; if (yo === turno && $('#vista')) { $('#vista').classList.remove('cargando'); pinta(); } };
@@ -853,21 +853,22 @@ function verFechasP() {
 /* Clases: el cronograma del mes. En cada fecha, qué da cada curso, quién y con qué actividades. */
 const mesC = () => E.mesC || E.hoy.slice(0, 7);
 const otroMes = (m, n) => { const d = new Date(m + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
-VISTAS.clases = async () => { E.cro = await api('cronograma', { mes: mesC() }); E.reuniones = E.cro.clases; return pintaClases; };
+VISTAS.clases = async () => { E.cro = await api('cronograma', { mes: mesC() }); E.reuniones = E.cro.clases; E.asg = { proximas: E.cro.clases, gente: E.cro.equipo.map(x => ({ id: 'u:' + x.id, nombre: x.nombre })) }; return pintaClases; };
 function pintaClases() {
   const { mes, cursos, clases } = E.cro, ver = cursos.some(g => g.id === E.aula) ? cursos.filter(g => g.id === E.aula) : cursos;
+  const sig = clases.find(r => r.cuando >= 0 && !r.cancelada);
   const curso = (r, g) => { const p = r.planes[g.id], n = r.material[g.id], puede = !deLista() && r.cuando >= 0;
-    return `<li class="decurso plan"${conColor(g.color)}><div class="quien"><span class="chip">${esc(g.nombre)}</span>${p ? `${p.tema ? `<strong class="tema">${esc(p.tema)}</strong>` : '<div class="soft">' + (r.cuando < 0 ? 'No se escribió el tema' : 'Sin tema todavía') + '</div>'}${p.versiculo ? `<div>&#x1F4D6; ${esc(p.versiculo)}</div>` : ''}${p.actividades ? `<div class="activ">&#x270F;&#xFE0F; ${esc(p.actividades)}</div>` : ''}${p.quien ? `<div class="soft">&#x1F9D1;&#x200D;&#x1F3EB; La da ${esc(p.quien)}</div>` : ''}` : '<div class="soft">' + (r.cuando < 0 ? 'No se escribió el tema' : 'Sin tema todavía') + '</div>'}</div>
+    return `<li class="decurso plan"${conColor(g.color)}><div class="quien"><span class="chip">${esc(g.nombre)}</span>${p ? `${p.tema ? `<strong class="tema">${esc(p.tema)}</strong>` : '<div class="soft">' + (r.cuando < 0 ? 'No se escribió el tema' : 'Sin tema todavía') + '</div>'}${p.versiculo ? `<div>&#x1F4D6; ${esc(p.versiculo)}</div>` : ''}${p.actividades ? `<div class="activ">&#x270F;&#xFE0F; ${esc(p.actividades)}</div>` : ''}${p.quien ? `<div class="soft">&#x1F9D1;&#x200D;&#x1F3EB; La da ${esc(p.quien)}${p.da.some(x => x.id === E.yo.id) ? ' <span class="tag A">Te toca a ti</span>' : ''}</div>` : ''}` : '<div class="soft">' + (r.cuando < 0 ? 'No se escribió el tema' : 'Sin tema todavía') + '</div>'}</div>
       <div class="acc">${puede ? `<button${p ? '' : ' class="main"'} data-a="plan" data-id="${esc(r.id)}" data-g="${esc(g.id)}">${p ? 'Editar clase' : 'Preparar clase'}</button>` : ''}${n || puede ? `<button data-a="material" data-id="${esc(r.id)}" data-g="${esc(g.id)}">&#x1F4DA; ${n ? `Actividades (${n})` : 'Subir actividades'}</button>` : ''}</div></li>`; };
-  const clase = r => `<section class="cuadro clase"><div class="fila"><h2 class="crece">${fechaTxt(r.fecha)}<span class="sub">${esc(r.nombre)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</span></h2>${r.cuando === 0 ? '<span class="tag A">Hoy</span>' : ''}${admin() && r.cuando >= 0 ? `<button data-a="reunion" data-id="${esc(r.id)}">Cambiar fecha</button>` : ''}</div>
-    ${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${r.cancelada ? '' : `${r.coordinador || r.cuando >= 0 ? `<div class="fila coord"><p class="crece">&#x1F9ED; Coordinador general: ${r.coordinador ? `<strong>${esc(r.coordinador)}</strong>` : '<span class="soft">sin elegir</span>'}</p>${admin() && r.cuando >= 0 ? `<button data-a="coordina" data-id="${esc(r.id)}">${r.coordinador ? 'Cambiar' : 'Elegir'}</button>` : ''}</div>` : ''}<ul class="lista">${ver.map(g => curso(r, g)).join('')}</ul>`}</section>`;
+  const clase = r => `<section class="cuadro clase${r === sig ? ' prox' : ''}${r.cuando < 0 ? ' yapaso' : ''}"><div class="fila"><h2 class="crece">${fechaTxt(r.fecha)}<span class="sub">${esc(r.nombre)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</span></h2>${r.cuando === 0 ? '<span class="tag A">Hoy</span>' : ''}${admin() && r.cuando >= 0 ? `<button data-a="reunion" data-id="${esc(r.id)}">Cambiar fecha</button>` : ''}</div>
+    ${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${r.cancelada ? '' : `${r.coordinador || r.cuando >= 0 ? `<div class="fila coord"><p class="crece">&#x1F9ED; Coordinador general: ${r.coordinador ? `<strong>${esc(r.coordinador)}</strong>${r.coordina === E.yo.id ? ' <span class="tag A">Te toca a ti</span>' : ''}` : '<span class="soft">sin elegir</span>'}</p>${admin() && r.cuando >= 0 ? `<button data-a="coordina" data-id="${esc(r.id)}">${r.coordinador ? 'Cambiar' : 'Elegir'}</button>` : ''}</div>` : ''}<ul class="lista">${ver.map(g => curso(r, g)).join('')}</ul>${equipoDia(r, r === sig || r.id === E.eqVe)}`}</section>`;
   const van = clases.filter(r => r.cuando >= 0), ya = clases.filter(r => r.cuando < 0), planes = clases.some(r => !r.cancelada);
-  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Clases</h1>${admin() ? `<button data-a="reunion">Nueva clase</button>${mes >= E.hoy.slice(0, 7) ? `<button data-a="programar" data-mes="${mes}">Programar fechas</button>` : ''}` : ''}</div>
+  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Clase</h1>${admin() ? `<button data-a="reunion">Nueva clase</button>${mes >= E.hoy.slice(0, 7) ? `<button data-a="programar" data-mes="${mes}">Programar fechas</button>` : ''}` : ''}</div>
     <div class="fila mesc"><button data-a="mesC" data-n="-1" aria-label="Mes anterior">&#x25C0;</button><h2 class="crece" id="mesc">${mesTxt(mes + '-01')}</h2><button data-a="mesC" data-n="1" aria-label="Mes siguiente">&#x25B6;</button></div>
     ${cursos.length > 1 || planes && cursos.length ? `<div class="fila">${cursos.length > 1 ? `<select class="crece" id="aula" aria-label="Ver un curso"><option value="">Todos los cursos</option>${cursos.map(g => `<option value="${esc(g.id)}"${g.id === E.aula ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select>` : ''}${planes ? '<button data-a="pdfC">Descargar cronograma</button>' : ''}</div>` : ''}
-    ${!cursos.length ? `<div class="vacio"><h2>Todavía no hay cursos</h2><p>${admin() ? 'Créalos en Cursos y equipo.' : 'Pídele al administrador que te asigne uno.'}</p></div>`
+    ${!cursos.length && !clases.length ? `<div class="vacio"><h2>Todavía no hay cursos</h2><p>${admin() ? 'Créalos en Cursos y equipo.' : 'Pídele al administrador que te asigne uno.'}</p></div>`
       : !clases.length ? `<div class="vacio"><h2>No hay clases en ${mesTxt(mes + '-01')}</h2><p>${admin() ? mes >= E.hoy.slice(0, 7) ? 'Toca "Programar fechas" y elige los días de la semana: la app crea todas las fechas del mes.' : 'Ese mes ya pasó.' : 'El administrador todavía no ha programado este mes.'}</p></div>`
-      : `${van.map(clase).join('')}${ya.length ? `<details class="yafue"${van.length ? '' : ' open'}><summary>Clases que ya pasaron (${ya.length})</summary>${ya.map(clase).join('')}</details>` : ''}`}`;
+      : `${van.length || mes !== E.hoy.slice(0, 7) ? '' : '<div class="vacio"><h2>Ya no quedan clases este mes</h2><button data-a="mesC" data-n="1">Ver el mes siguiente</button></div>'}${van.map(clase).join('')}${ya.length ? `<details class="yafue"${van.length ? '' : ' open'}><summary>Clases que ya pasaron (${ya.length})</summary>${ya.map(clase).join('')}</details>` : ''}`}`;
 }
 /* Lista para elegir a alguien del equipo; primero los maestros del curso. Quien ya estaba sigue saliendo aunque no sea de la lista. */
 const eligeEq = (n, t, suyos, v, nombre) => { const otros = E.cro.equipo.filter(m => !suyos.some(x => x.id === m.id)), op = l => l.map(m => `<option value="${esc(m.id)}"${m.id === v ? ' selected' : ''}>${esc(m.nombre)}</option>`).join('');
@@ -887,6 +888,7 @@ function formCoord(id) {
 function pdfClases() {
   const { mes, cursos, clases } = E.cro, ver = cursos.some(g => g.id === E.aula) ? cursos.filter(g => g.id === E.aula) : cursos, vivas = clases.filter(r => !r.cancelada), total = vivas.length * ver.length, con = vivas.reduce((n, r) => n + ver.filter(g => (r.planes[g.id] || {}).tema).length, 0);
   const tablas = ver.map(g => ({ nombre: g.nombre, columnas: [['Fecha', 11, 'f'], ['Horario', 14], ['Tema', 22], ['Versículo', 15], ['Actividades', 28], ['Maestro', 14], ['Coordina', 12]], filas: vivas.map(r => { const p = r.planes[g.id] || {}; return [r.fecha, r.horas.map(horaTxt).join(' y '), p.tema || 'Sin tema', p.versiculo || '', p.actividades || '', p.quien || '', r.coordinador]; }) }));
+  const eq = vivas.flatMap(r => r.asignaciones.map(x => [r.fecha, x.funcion, x.quienes.map(q => q.nombre).join(', ')])); if (eq.length) tablas.push({ nombre: 'Equipo del día', columnas: [['Fecha', 14, 'f'], ['Función', 40], ['Quién', 46]], filas: eq });
   bajar([hacerPdf({ titulo: 'Cronograma de clases', periodo: mesTxt(mes + '-01'), generado: E.hoy, canceladas: clases.filter(r => r.cancelada).map(r => `${diaMes(r.fecha)}: ${r.cancelada}`), resumen: [['Clases del mes', String(vivas.length)], ['Temas listos', String(con)], ['Temas por escribir', String(total - con)]], tablas }, E.config.grupo)], 'application/pdf', `Cronograma-${mes}.pdf`);
   aviso('Cronograma listo. Búscalo en tus descargas.');
 }
@@ -1055,17 +1057,13 @@ const emoF = f => { f = f.replace(/ \([\d: ]+ a [\d: ]+( p\. m\.)?\)$/, ''); con
 const emoBase = f => EMOF[Object.keys(EMOF).find(k => f.toLowerCase().startsWith(k))] || '&#x2728;';
 const CUMPLE = { si: ['&#x2705;', 'Cumplió'], no: ['&#x274C;', 'No cumplió'], excusa: ['&#x1F4DD;', 'Con excusa'] }, mal = e => e === 'no' || e === 'excusa';
 const sello = e => CUMPLE[e] ? `<span aria-label="${CUMPLE[e][1]}" title="${CUMPLE[e][1]}">${CUMPLE[e][0]}</span> ` : '';
-VISTAS.asignaciones = async () => { const d = E.asg = await api('asignaciones'); return () => {
-  const fecha = f => `<div class="dia" aria-hidden="true"><span>${fechaTxt(f, { month: 'short' })}</span><b>${+f.slice(8)}</b></div>`;
-  const cuadro = a => { const mia = a.quienes.some(q => q.yo); return `<div class="rol${mia ? ' mia' : ''}"><h3><span aria-hidden="true">${emoF(a.funcion)}</span> ${esc(a.funcion)}</h3>${a.quienes.map(q => `${(q.faltaron || []).map((x, j, t) => `<div class="quienr">${avatar('t:' + x.nombre, x.nombre)}<span>${sello(x.estado)}${esc(x.nombre)}<small>${CUMPLE[x.estado][1]}: ${esc(x.motivo)}</small><small><strong>Tomó su lugar: ${esc((t[j + 1] || q).nombre)}</strong></small></span></div>`).join('')}<div class="quienr">${avatar(q.id, q.nombre)}<span>${sello(q.estado)}${esc(q.nombre)}${q.antes ? `<small>En lugar de ${esc(q.antes)}${q.cambio && !q.faltaron.length ? ': ' + esc(q.cambio) : ''}</small>` : ''}${mal(q.estado) ? `<small>${CUMPLE[q.estado][1]}: ${esc(q.motivo)}</small>` : ''}</span></div>`).join('')}${mia ? '<p class="toca">Te toca a ti</p>' : ''}</div>`; };
-  const tarjeta = (r, tipo) => { const n = r.asignaciones.length; return `<article class="reu${tipo ? ' ' + tipo : ''}${r.cancelada ? ' cancel' : ''}"><div class="fila">${fecha(r.fecha)}<div class="quien"><h2>${r.fecha === d.hoy ? 'Hoy, ' : ''}${diaMes(r.fecha)}</h2><p>${esc(r.nombre)}</p></div>
-      ${admin() && !r.cancelada ? `<div class="acc">${n && r.fecha === d.hoy ? `<button data-a="cambioR" data-id="${esc(r.id)}">Generar cambio</button>` : tipo !== 'pasada' ? `<button${n || tipo ? '' : ' class="main"'} data-a="asignarR" data-id="${esc(r.id)}">${n ? 'Editar' : 'Asignar'}</button>` : ''}${n && r.fecha === d.hoy ? `<button data-a="revisarR" data-id="${esc(r.id)}">¿Se cumplieron?</button>` : ''}</div>` : ''}</div>
-    ${r.cancelada ? `<p class="nov"><strong>&#x1F6AB; Cancelada.</strong> Motivo: ${esc(r.cancelada)}</p>` : `${r.clase.length ? `<div class="roles">${r.clase.map(x => `<div class="rol${x.yo ? ' mia' : ''}"><h3><span aria-hidden="true">${/^Coord/.test(x.funcion) ? '&#x1F9ED;' : '&#x1F9D1;&#x200D;&#x1F3EB;'}</span> ${esc(x.funcion)}</h3><div class="quienr">${avatar('u:' + x.id, x.nombre)}<span>${esc(x.nombre)}${x.tema ? `<small>${esc(x.tema)}</small>` : ''}</span></div>${x.yo ? '<p class="toca">Te toca a ti</p>' : ''}</div>`).join('')}</div>` : ''}${n ? `<div class="roles">${r.asignaciones.map(cuadro).join('')}</div>` : '<p class="nov">Todavía no hay asignaciones.</p>'}`}</article>`; };
-  const sig = d.proximas.find(r => !r.cancelada), resto = d.proximas.filter(r => r !== sig);
-  $('#vista').innerHTML = `<h1>Equipo del día</h1>${admin() ? '<p class="soft" style="margin-top:8px">A cada usuario se le recuerda lo suyo en Esta semana, la semana de la clase. El coordinador general y los maestros se eligen en Clases. Las demás funciones, aquí con Editar; la lista se cambia en Ajustes.</p>' : ''}
-    ${sig ? tarjeta(sig, 'sigue') : `<div class="vacio"><h2>No hay clases programadas</h2><p>${admin() ? 'Prográmalas en Ajustes para asignar funciones.' : 'Cuando el administrador las programe, aparecerán aquí.'}</p></div>`}
-    ${resto.length ? `<h2 class="tit">Más adelante</h2>${resto.map(r => tarjeta(r)).join('')}` : ''}
-    ${d.pasadas.length ? `<h2 class="tit">Anteriores</h2>${d.pasadas.map(r => tarjeta(r, 'pasada')).join('')}` : ''}`; }; };
+/* Equipo del día: quién hace cada función en una clase. Va dentro de su tarjeta, en Clases. */
+const cuadro = a => { const mia = a.quienes.some(q => q.yo); return `<div class="rol${mia ? ' mia' : ''}"><h3><span aria-hidden="true">${emoF(a.funcion)}</span> ${esc(a.funcion)}</h3>${a.quienes.map(q => `${(q.faltaron || []).map((x, j, t) => `<div class="quienr">${avatar('t:' + x.nombre, x.nombre)}<span>${sello(x.estado)}${esc(x.nombre)}<small>${CUMPLE[x.estado][1]}: ${esc(x.motivo)}</small><small><strong>Tomó su lugar: ${esc((t[j + 1] || q).nombre)}</strong></small></span></div>`).join('')}<div class="quienr">${avatar(q.id, q.nombre)}<span>${sello(q.estado)}${esc(q.nombre)}${q.antes ? `<small>En lugar de ${esc(q.antes)}${q.cambio && !q.faltaron.length ? ': ' + esc(q.cambio) : ''}</small>` : ''}${mal(q.estado) ? `<small>${CUMPLE[q.estado][1]}: ${esc(q.motivo)}</small>` : ''}</span></div>`).join('')}${mia ? '<p class="toca">Te toca a ti</p>' : ''}</div>`; };
+function equipoDia(r, abierto) {
+  const n = r.asignaciones.length, hoy = r.cuando === 0; if (deLista() || !n && r.cuando < 0) return '';
+  const botones = admin() && r.cuando >= 0 ? `<div class="acc">${n && hoy ? `<button data-a="cambioR" data-id="${esc(r.id)}">Generar cambio</button><button data-a="revisarR" data-id="${esc(r.id)}">¿Se cumplieron?</button>` : `<button data-a="asignarR" data-id="${esc(r.id)}">${n ? 'Editar equipo' : 'Asignar equipo'}</button>`}</div>` : '';
+  return `<details class="equipo"${abierto ? ' open' : ''}><summary>&#x1F91D; Equipo del día${n ? ` (${n})` : ''}</summary>${n ? `<div class="roles">${r.asignaciones.map(cuadro).join('')}</div>` : '<p class="nov">Todavía no hay asignaciones.</p>'}${botones}</details>`;
+}
 /* Revisión del administrador: quién cumplió, quién no y quién tomó el lugar de otro. */
 function formRevisar(r, cambio) {
   E.revR = r; E.soloCambio = !!cambio; E.rev = r.asignaciones.flatMap(a => a.quienes.map(q => ({ ...q, funcion: a.funcion })));
@@ -1415,11 +1413,11 @@ const CLICS = {
   original: () => { const f = $('#f-apar'); Object.entries(COLORES).forEach(([k, [, o]]) => { f.elements['c-' + k].value = o; }); f.elements.fondo.value = 'dibujos'; f.querySelectorAll('select').forEach(s => { s.value = ''; });
     probando = true; aplicar(leeApar(f)); aviso('Este es el diseño original. Toca Guardar apariencia para dejarlo.'); },
   copiar: async () => { E.copias = await api('copiarAhora'); $('#copias').innerHTML = cuadroCopias(); aviso('Copia guardada en Google Drive.'); },
-  revisarHoy: async b => { const id = b.dataset.id; await ir('asignaciones', true); scrollTo(0, 0); const r = E.vista === 'asignaciones' && E.asg.proximas.find(x => x.id === id); if (r) formRevisar(r); },
+  revisarHoy: async b => { const id = b.dataset.id; E.mesC = ''; await ir('clases', true); scrollTo(0, 0); const r = E.vista === 'clases' && E.asg.proximas.find(x => x.id === id); if (r) formRevisar(r); },
   dobleSi: b => { const i = +b.dataset.i, c = choqueRev(i); if (c) E.rev[i].doble = c.clave; pintaChoques(); },
   dobleNo: b => { const i = b.dataset.i; $('#rq' + i).value = ''; $('#ro' + i).value = ''; $('#rl' + i).hidden = true; pintaChoques(); $('#rq' + i).focus(); },
   todosSi: () => E.rev.forEach((q, i) => { const s = $(`[data-rev="${i}"]`); if (!s.value) s.value = 'si'; verRev(i); }),
-  asignarR: b => formAsignar(E.asg.proximas.find(r => r.id === b.dataset.id)),
+  asignarR: b => { E.eqVe = b.dataset.id; formAsignar(E.asg.proximas.find(r => r.id === b.dataset.id)); },
   otroListo: b => { if (!$('#otron').value.trim()) return pintaFuncs(); ponerOtro(+b.dataset.i); },
   sumaSi: () => { const { i, id } = E.pide; E.pide = null; E.dobles.push(id); E.funcs[i].quienes.push(id); pintaFuncs(); },
   sumaNo: b => { E.pide = null; pintaFuncs(); $(`[data-func="${b.dataset.i}"]`).focus(); },
