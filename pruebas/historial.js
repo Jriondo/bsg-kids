@@ -1,0 +1,35 @@
+// node pruebas/historial.js carpeta : historial de cambios (solo administrador), eliminar persona y fechas futuras en Esta semana.
+const { chromium } = require('playwright'), assert = require('assert'), S = process.argv[2];
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.setDefaultTimeout(8000);
+  await p.goto('file://' + __dirname + '/../demo-pruebas.html#entrar'); await p.waitForSelector('#f-login');
+  const r = await p.evaluate(() => { const L = u => api('login', '', { usuario: u, clave: 'demo1234' }).datos.token, A = L('admin'), J = L('julian'), o = {};
+    // Una app instalada antes de existir el historial no tiene la hoja
+    delete _hojas.Historial; delete _props.HISTORIAL; olvidar_({}); o.vacio = api('historial', A).datos.total;
+    delete _hojas.Historial; delete _props.HISTORIAL; olvidar_({});
+    const H = x => api('historial', A, { cuantos: 1000, ...x }).datos.cambios.map(c => `${c.quien}|${c.tipo}|${c.que}`), gs = leer_('Grupos'), base = { nombre: 'Hilda Historia', telefono: '3015550123', direccion: 'Calle 1', nacimiento: '2019-01-02', sexo: 'F', acudiente: 'Rosa Prueba', parentesco: 'Mamá', alergias: 'no' }, g = gs[0], g2 = gs[1];
+    const X = (a, d, t = A) => { const n = api('historial', A).datos.total, z = api(a, t, d); const l = H(); o.falla = (o.falla || []).concat(z.ok ? [] : a + ': ' + z.error); return [z.datos, l.length > n ? l[0] : '']; };
+    const [nueva, t1] = X('guardarPersona', { ...base, grupo: g.id }); const id = nueva.id, ed = { ...base, id, grupo: g.id }; o.t = [t1];
+    o.t.push(X('guardarPersona', ed)[1], X('guardarPersona', { ...ed, telefono: '3015550124', acudiente: 'Rosa Prueba', parentesco: 'Mamá', alergias: 'si', salud: 'Alergia secreta al huevo', grupo: g2.id })[1], X('asignar', { id, grupo: g.id })[1], X('asignar', { id, grupo: g.id })[1], X('verificar', { id, estado: 'si' })[1]);
+    o.sinDatos = !/301555012|huevo/.test(H().join());
+    const rid = X('guardarReunion', { nombre: 'Vigilia', fecha: sumar_(hoy_(), 0) }); o.t.push(rid[1]); const m = { reunion: rid[0], marcas: { [id]: 'A' } }; o.t.push(X('guardarAsistencia', m, J)[1], X('guardarAsistencia', m, J)[1]);
+    const u = X('guardarUsuario', { nombre: 'Uso Prueba', usuario: 'usop', rol: 'asistencia' }); o.t.push(u[1], X('misDatos', { nombre: 'Julián Peña', usuario: 'julian', telefono: '3015550999' }, J)[1], X('eliminarUsuario', { id: u[0].id })[1], X('eliminarPersona', { id })[1]);
+    o.fallido = (() => { const n = H().length; api('guardarPersona', A, { nombre: '' }); api('eliminarPersona', J, { id: leer_('Personas')[0].id }); return H().length === n; })();
+    o.negado = [api('historial', J).ok, api('historial', '').ok]; o.busca = [H({ busca: 'hilda' }).length, H({ tipo: 'Clases' }).length, H({ busca: 'zzz' }).length];
+    // Tope: no crece sin fin
+    const h = hoja_('Historial'); poner_(h, h.getLastRow() + 1, Array.from({ length: 5001 }, (_, i) => ['2020-01-01 10:00', 'x', 'Ajustes', 'n' + i])); X('verificar', { id: leer_('Personas')[0].id, estado: 'si' }); o.tope = h.getLastRow() < 5000;
+    // El historial roto no impide guardar
+    const an = window.console.error; window.console.error = () => {}; const dh = _hojas.Historial; _hojas.Historial = null; o.roto = api('asignar', A, { id: leer_('Personas')[0].id, grupo: gs[2] ? gs[2].id : g2.id }).ok; _hojas.Historial = dh; window.console.error = an;
+    borrar_('Historial', x => x.quien === 'x'); borrar_('Reuniones', x => x.id === rid[0]); borrar_('Asistencia', x => x.reunion === rid[0]); olvidar_({}); return o; });
+  console.log(JSON.stringify(r, null, 1)); assert.equal(r.vacio, 0); assert.deepEqual(r.falla, []);
+  const e = [/Admin.*Niños\|Inscribió a Hilda Historia en /, /^$/, /Editó a Hilda Historia: cambió .*salud.*curso \(de .+ a .+\)$/, /Pasó a Hilda Historia de .+ a .+/, /^$/, /como verificado$/, /Creó la clase Vigilia del 28 de diciembre de 2026/, /Julián.*Pasó lista en Vigilia/, /^$/, /Creó el usuario de Uso Prueba/, /^Julián.*Editó sus propios datos: cambió el teléfono$/, /Eliminó el usuario de Uso Prueba/, /Eliminó a Hilda Historia/];
+  assert.equal(r.t.length, e.length); e.forEach((x, i) => assert.match(r.t[i], x)); assert(r.sinDatos && r.fallido && r.tope && r.roto); assert.deepEqual(r.negado, [false, false]); assert.deepEqual([r.busca[0], r.busca[1], r.busca[2]], [5, 1, 0]);
+  const entra = async u => { await p.fill('#usuario', u); await p.fill('#clave', 'demo1234'); await p.click('#f-login .main'); }; await entra('admin');
+  // Fechas futuras sin límite
+  await p.waitForSelector('#fecha'); assert.equal(await p.getAttribute('#fecha', 'max'), null); await p.click('text=Siguiente'); await p.waitForSelector('text=Esta semana todavía no llega'); assert.equal(await p.locator('.conteo').count(), 0); await p.waitForSelector('.cuadro .lista li'); await p.screenshot({ path: S + '/hi1.png' });
+  await p.fill('#fecha', '2028-03-01'); await p.waitForSelector('text=No hay clases programadas para esas fechas'); assert.equal(await p.inputValue('#fecha'), '2028-03-01'); await p.click('.periodo >> text=Mes'); await p.waitForSelector('#mes'); await p.click('text=Mes actual'); await p.waitForSelector('.conteo'); await p.selectOption('#mes', '2027-03-01'); await p.waitForSelector('text=Este mes todavía no llega'); await p.click('.periodo >> text=Semana'); await p.waitForSelector('#fecha');
+  // Eliminar desde la ficha, con confirmación, y verlo en el historial
+  await p.click('nav [data-v=personas]'); const n = await p.locator('#res li').count(), quien = (await p.locator('#res li .quien button').first().innerText()).trim(); await p.locator('#res li .quien button').first().click(); await p.click('dialog >> text=Eliminar ficha'); await p.screenshot({ path: S + '/hi2.png' }); assert.equal(await p.locator('#res li').count(), n); await p.click('dialog >> text=Sí, eliminar para siempre'); await p.waitForFunction(k => document.querySelectorAll('#res li').length === k, n - 1);
+  await p.click('nav [data-v=ajustes]'); await p.click('text=Ver el historial'); await p.waitForSelector(`#his >> text=Eliminó a ${quien}`); await p.screenshot({ path: S + '/hi3.png' }); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.fill('#his-busca', 'vigilia'); await p.waitForFunction(() => document.querySelectorAll('#his li').length === 2); await p.fill('#his-busca', ''); await p.selectOption('#his-tipo', 'Ajustes'); await p.waitForSelector('text=Nada con esa búsqueda'); await p.click('text=Regresar a Ajustes'); await p.waitForSelector('#f-config');
+  await p.click('header >> text=Salir'); await entra('julian'); await p.click('nav [data-v=personas]'); await p.locator('#res li .quien button').first().click(); await p.waitForSelector('#delmes'); assert.equal(await p.locator('dialog >> text=Eliminar ficha').count(), 0);
+  assert.deepEqual(errs, []); await b.close();
+})().catch(e => { console.error(e); process.exit(1); });

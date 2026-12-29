@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSG KIDS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--f1:Nunito,system-ui,sans-serif;--f2:'Baloo 2',Nunito,system-ui,sans-serif;--peso:800;--bg:#fffaf0;--card:#fff;--ink:#2b2350;--soft:#655d86;--line:#e3dcf5;--campo:#fff;--pri:#c81e6a;--pritx:#fff;--foco:#c81e6a;--top:#1565c8;--toptx:#fff;--act:#ffd23f;--acttx:#2b2350;
+--f:#ffdfd8;--ftx:#96260f;--a:#d6f7d3;--atx:#14532d;--s:#e4f1ff;--stx:#1d3f73;--e:#fff0b8;--etx:#5c4600;--fiesta:#ffd6ec;--fiestatx:#5a0b3c;--wa:#4fe08a;--watx:#0b2e22;--error:#b3261e;--r:26px;--rb:16px;--b:2px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f1);overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font:var(--peso) clamp(30px,5vw,42px)/1.05 var(--f2);letter-spacing:-.02em}h2{font:var(--peso) 23px/1.2 var(--f2)}h3{font:var(--peso) 18px/1.3 var(--f2)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:var(--b) solid var(--line);border-radius:var(--rb);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:filter .12s,border-color .12s}
+button:not(:disabled):hover,.btn:hover{border-color:currentColor;filter:brightness(.97)}
+button svg,.btn svg{width:20px;height:20px;flex:none}
+.main{background:var(--pri);color:var(--pritx);border-color:var(--foco)}.peligro{border-color:var(--error);color:var(--error)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 14px;border:var(--b) solid var(--line);border-radius:var(--rb);background:var(--campo)}
+select option{background:var(--card);color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--foco)}
+.top{background:var(--top);color:var(--toptx)}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+@media(min-width:641px) and (min-height:600px){.top{position:sticky;top:0;z-index:5}.entrar .top{position:static}}
+.top .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-block:12px}
+.marca{font:var(--peso) 21px/1.2 var(--f2);flex:1 1 140px}
+.top button{background:none;border:0;color:inherit;padding-inline:10px}.top>.in>button:hover{text-decoration:underline}
+.cor{display:none}nav{display:flex;gap:6px;flex-basis:100%;margin-inline:-6px}@media(min-width:641px){nav{flex-wrap:wrap}nav button{white-space:nowrap}}.top nav button{padding-inline:15px}
+.top nav button[aria-current=page]{background:var(--act);color:var(--acttx)}
+.top .yo{gap:8px}.yo .av{width:30px;height:30px;font-size:12px}.top button:focus-visible{outline-color:currentColor}
+#vista{padding-block:28px 90px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.crece{flex:1 1 200px}
+.soft{color:var(--soft)}.chico{font-size:14px}
+.sub{display:block;font:500 17px/1.35 var(--f1);letter-spacing:0;margin-top:8px}
+.conteo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:22px 0 18px;gap:clamp(8px,2vw,16px)}
+.conteo button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;padding:16px clamp(12px,2vw,20px);border:0;border-radius:var(--r);font-size:clamp(14px,3.6vw,17px)}
+.conteo b{font:var(--peso) clamp(44px,11vw,76px)/.95 var(--f2);letter-spacing:-.03em}
+.conteo i{display:block;width:100%;height:6px;margin-top:auto;border-radius:9px;background:linear-gradient(currentColor 0 0) 0/var(--p) 100% no-repeat,color-mix(in srgb,currentColor 18%,transparent)}
+.conteo .f{background:var(--f);color:var(--ftx)}.conteo .a{background:var(--a);color:var(--atx)}.conteo .s{background:var(--s);color:var(--stx)}
+.conteo [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.lista{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.lista>li{padding:14px 16px;border:var(--b) solid var(--line);border-radius:var(--r);background:var(--card);display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
+.abre{position:relative;cursor:pointer}.abre:hover{border-color:var(--ink)}.abre>span:last-child{font-size:28px;line-height:1}.abre .quien{flex:1 1 0}.abre .quien>button::after{content:'';position:absolute;inset:0}
+.quien{flex:1 1 210px}.quien>button,.quien>strong{font:700 18px/1.3 var(--f1)}.quien>button{border:0;background:none;padding:0;min-height:32px;text-align:left}.quien>button:hover{text-decoration:underline}
+.av{width:48px;height:48px;flex:none;display:grid;place-items:center;font-weight:700;font-size:16px;border-radius:50%;background:var(--s);color:var(--stx)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--s);color:var(--stx);margin:3px 4px 3px 0}
+.tag.F{background:var(--f);color:var(--ftx)}.tag.A{background:var(--a);color:var(--atx)}.tag.E{background:var(--e);color:var(--etx)}
+.acc{display:flex;flex-wrap:wrap;gap:8px}.wa{background:var(--wa);border-color:var(--wa);color:var(--watx)}
+.marca3{display:flex;flex-wrap:wrap;gap:6px}.marca3 button{padding-inline:13px}
+.marca3 [aria-pressed=true]{border-color:currentColor}.marca3 [aria-pressed=true][data-e=A]{background:var(--a);color:var(--atx)}.marca3 [aria-pressed=true][data-e=F]{background:var(--f);color:var(--ftx)}.marca3 [aria-pressed=true][data-e=E]{background:var(--e);color:var(--etx)}
+.vacio{background:var(--s);color:var(--stx);border-radius:var(--r);padding:28px 22px;margin-top:16px}.vacio p{margin:6px 0 12px}.vacio p:last-child{margin-bottom:0}
+.logro{background:var(--a);color:var(--atx)}
+.avisor{background:var(--e);color:var(--etx);border-radius:var(--rb);padding:14px 18px;margin:0 0 18px}.nov{margin-top:6px;font-size:15px}
+.tarea{background:#8fd6ff;color:var(--ink);border-radius:var(--r);padding:16px 20px;margin:20px 0 0}.tarea ul{margin:8px 0 0;padding-left:20px;font-size:18px}
+.reu{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:14px}.reu h2{font-size:20px}.reu h2::first-letter{text-transform:uppercase}.reu .quien p{margin:2px 0 0;opacity:.8}.reu.pasada{opacity:.8}
+.dia{width:58px;border-radius:14px;background:var(--s);color:var(--stx);text-align:center;padding:6px 0 8px;line-height:1.1;flex:none}.dia span{display:block;font-size:14px;font-weight:600}.dia b{font-size:26px;font-weight:800}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}.rol{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.rol h3{font-size:16px;margin-bottom:8px}.rol .av{width:34px;height:34px;font-size:13px;flex:none}.quienr{display:flex;align-items:center;gap:9px;margin-top:6px;font-weight:500}
+.rol.mia{background:var(--act);color:var(--acttx);border-color:var(--act)}.toca{margin:8px 0 0;font-weight:700}
+.reu.sigue{background:var(--pri);color:var(--pritx);border-color:var(--foco);padding:clamp(18px,3vw,28px);margin-top:18px}.sigue h2{font-size:clamp(22px,3.4vw,30px)}.sigue .dia{background:var(--act);color:var(--acttx);width:70px}.sigue .dia b{font-size:34px}.sigue .roles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.sigue .rol{border-color:transparent}.tit{margin-top:32px}
+@media(max-width:480px){.roles,.sigue .roles{grid-template-columns:repeat(2,minmax(0,1fr))}.rol{padding:12px 10px}.quienr{font-size:15px;line-height:1.2}}
+.func{border:1px solid var(--line);border-radius:var(--rb);padding:12px}.choque{margin:12px 0 0}.choque p{margin:4px 0 12px}p.choque{font-weight:600}.func .fichas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.func .fichas button{min-height:40px;padding:4px 12px 4px 6px;font-size:15px;gap:8px}.func .av{width:28px;height:28px;font-size:11px}
+.hoyr{background:var(--a);color:var(--atx);border-radius:var(--r);padding:clamp(18px,3vw,28px);margin:18px 0}.hoyr h2{font-size:clamp(24px,4vw,32px)}.hoyr p{margin-top:6px}.hoyr .acc{margin-top:16px}
+.doscol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.cuadro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}.cuadro .soft:not(.quien *){margin-top:8px}@media(max-width:760px){.doscol{grid-template-columns:minmax(0,1fr)}}
+.fiesta{background:var(--fiesta);color:var(--fiestatx);border-radius:var(--r);padding:18px 20px;margin:0 0 18px}.fiesta h2{display:flex;gap:10px;align-items:center}.fiesta h2 svg{width:26px;height:26px;flex:none}.fiesta .fila{margin-top:12px}.fiesta .fila>div{flex:1 1 170px}.fiesta p{margin-top:6px}
+.fiesta .av{background:var(--card);color:var(--ink)}.volver{margin-bottom:16px}
+.barra{height:12px;background:var(--s);border-radius:99px;overflow:hidden;flex:2 1 200px}.barra i{display:block;height:100%;background:var(--foco)}
+.periodo{display:flex;flex-wrap:wrap;gap:8px}.periodo [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.periodo :is(select,input){width:auto}
+.sec{margin-top:44px}
+dialog{border:0;border-radius:var(--r);padding:24px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(15,10,22,.68)}
+form{display:grid;gap:14px}.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+[aria-invalid=true]{border-color:var(--error);background:#fff1ef}.av[aria-invalid=true]{outline:3px solid var(--error);outline-offset:2px}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}.ficha .av,.fotof .av{width:88px;height:88px;font-size:28px}.fotof{display:flex;gap:16px;align-items:center}#c-foto{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0}#c-foto:focus-visible{outline:0}.acc:has(#c-foto:focus-visible) .btn{outline:3px solid var(--foco);outline-offset:2px}.fotof .acc{position:relative}
+.anio{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.anio button{display:grid;gap:2px;padding:8px 4px 6px;font-size:14px;justify-items:center}.anio i{width:80%;height:5px;border-radius:9px;background:linear-gradient(#0f9d63 0 0) 0/var(--p) 100% no-repeat,var(--s)}
+.tag.cu{background:#ffc4e6;color:#5a0b3c}
+#hist .sec{margin-top:24px}#hist h2{font-size:20px;margin-bottom:10px}.anio [aria-pressed=true]{background:var(--act);border-color:var(--ink);color:var(--acttx)}
+.vinof{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.vinof div{padding:12px 16px;border-radius:var(--rb);font-weight:600}.vinof b{display:block;font-size:34px;line-height:1.1;font-weight:800}.tv{background:var(--a);color:var(--atx)}.tf{background:var(--f);color:var(--ftx)}
+@media(max-width:480px){.anio{grid-template-columns:repeat(4,minmax(0,1fr))}}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}fieldset .check{min-height:32px;align-items:center}
+.err{color:var(--error);font-weight:600}.err:empty{display:none}
+.guardar{position:sticky;bottom:0;background:var(--bg);border-top:var(--b) solid var(--line);padding:12px 0;margin-top:16px}
+#aviso{position:fixed;left:50%;top:12px;pointer-events:none;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 20px;border-radius:var(--rb);width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#aviso:empty{display:none}
+.clave{font:700 22px/1.4 ui-monospace,monospace;background:var(--e);color:var(--etx);padding:12px 16px;border-radius:var(--rb);overflow-wrap:anywhere;user-select:all}
+.cargando{opacity:.5;pointer-events:none}
+#espera{position:fixed;inset:0 0 auto;height:4px;z-index:9;pointer-events:none;background:linear-gradient(90deg,transparent,var(--act),transparent) 0/40% 100% no-repeat;opacity:0;animation:pasa 1.1s linear .3s infinite}@keyframes pasa{from{opacity:1;background-position:-70% 0}to{opacity:1;background-position:170% 0}}
+@media(max-width:640px){
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;margin:0;gap:2px;background:var(--card);color:var(--ink);border-top:var(--b) solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.lar{display:none}.cor{display:inline}
+.top nav button{flex:1 1 auto;flex-direction:column;justify-content:center;gap:5px;padding:8px 2px;font-size:clamp(10px,3.2vw,13px);line-height:1.1;white-space:nowrap}
+.top nav button[aria-current=page]{background:var(--pri);color:var(--pritx)}
+.top nav button svg{width:24px;height:24px}
+#vista{padding-bottom:120px}.guardar{bottom:72px}.conteo button{min-height:128px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.conteo .f{background:#ffa48f}.conteo .a{background:#7fe08d}.conteo .s{background:#9ad4ff}.conteo button:is(.f,.a,.s){color:var(--ink);font-weight:600;position:relative;min-height:158px}
+.conteo i{background:linear-gradient(currentColor 0 0) 0/var(--p) 100% no-repeat,rgba(255,255,255,.55)}
+.conteo em{position:absolute;right:16px;top:14px;font-style:normal;font-size:clamp(22px,6vw,46px);line-height:1}
+.c0{background:#ffdf3d;color:#20141a}.c1{background:#ffa3dc;color:#20141a}.c2{background:#4fe0a6;color:#20141a}.c3{background:#8fd6ff;color:#20141a}.c4{background:#c9b8ff;color:#20141a}
+/* Con letra menor de 16px, el iPhone acerca la pantalla al tocar un campo. */
+@media(pointer:coarse){input,select,textarea{font-size:max(16px,1em)!important}}
+@media(max-width:640px){.top nav button[aria-current=page]{background:var(--act);color:var(--acttx)}.conteo em{right:10px;top:auto;bottom:26px;font-size:26px}.marca3{flex-wrap:nowrap;flex:1 1 100%;gap:5px}.marca3 button{flex:1 1 auto;padding-inline:4px;font-size:14px;gap:4px}}
+/* Fondo: estrellas, nubes, globos, crayones, soles y corazones, en trazo suave para que el texto se lea bien */
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='280' fill='none' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.2'%3E%3Cpath stroke='%23ff8a5c' transform='translate(16 14) rotate(-8 24 24)' d='M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z'/%3E%3Cpath stroke='%237b5be0' transform='translate(106 24) rotate(6 24 24)' d='M24 40C4 28 8 10 18 11q5 1 6 7 1-6 6-7c10-1 14 17-6 29z'/%3E%3Cpath stroke='%23e0a400' transform='translate(200 12) rotate(8 24 24)' d='M24 15a9 9 0 1 1 0 18 9 9 0 0 1 0-18M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3'/%3E%3Cpath stroke='%233fae5a' transform='translate(56 100) rotate(10 24 24)' d='M8 40l4-12L32 8l8 8-20 20zM28 12l8 8M12 28l8 8'/%3E%3Cpath stroke='%23e0459b' transform='translate(150 104) rotate(-6 24 24)' d='M24 28c-9-2-12-8-12-13a12 12 0 0 1 24 0c0 5-3 11-12 13zM24 28l-3 4h6zM24 32q5 5 0 12'/%3E%3Cpath stroke='%232f8ff0' transform='translate(228 92) rotate(10 24 24)' d='M12 32a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 2 18z'/%3E%3Cpath stroke='%232f8ff0' transform='translate(14 190) rotate(8 24 24)' d='M12 32a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 2 18z'/%3E%3Cpath stroke='%23ff8a5c' transform='translate(108 196) rotate(-10 24 24)' d='M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z'/%3E%3Cpath stroke='%237b5be0' transform='translate(190 186) rotate(4 24 24)' d='M24 40C4 28 8 10 18 11q5 1 6 7 1-6 6-7c10-1 14 17-6 29z'/%3E%3C/svg%3E")}
+.top{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='290' height='280' fill='none' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.16'%3E%3Cpath stroke='%23ffffff' transform='translate(16 14) rotate(-8 24 24)' d='M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z'/%3E%3Cpath stroke='%23ffffff' transform='translate(106 24) rotate(6 24 24)' d='M24 40C4 28 8 10 18 11q5 1 6 7 1-6 6-7c10-1 14 17-6 29z'/%3E%3Cpath stroke='%23ffffff' transform='translate(200 12) rotate(8 24 24)' d='M24 15a9 9 0 1 1 0 18 9 9 0 0 1 0-18M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3'/%3E%3Cpath stroke='%23ffffff' transform='translate(56 100) rotate(10 24 24)' d='M8 40l4-12L32 8l8 8-20 20zM28 12l8 8M12 28l8 8'/%3E%3Cpath stroke='%23ffffff' transform='translate(150 104) rotate(-6 24 24)' d='M24 28c-9-2-12-8-12-13a12 12 0 0 1 24 0c0 5-3 11-12 13zM24 28l-3 4h6zM24 32q5 5 0 12'/%3E%3Cpath stroke='%23ffffff' transform='translate(228 92) rotate(10 24 24)' d='M12 32a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 2 18z'/%3E%3Cpath stroke='%23ffffff' transform='translate(14 190) rotate(8 24 24)' d='M12 32a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 2 18z'/%3E%3Cpath stroke='%23ffffff' transform='translate(108 196) rotate(-10 24 24)' d='M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z'/%3E%3Cpath stroke='%23ffffff' transform='translate(190 186) rotate(4 24 24)' d='M24 40C4 28 8 10 18 11q5 1 6 7 1-6 6-7c10-1 14 17-6 29z'/%3E%3C/svg%3E")}
+/* BSG KIDS: formas redondas y botones que parecen de juguete */
+h1,h2,h3{letter-spacing:0}
+button:not(.volver,.quien button,.conteo button,.anio button,.horas button),.btn{border-radius:99px}
+.main,.btn.wa,.peligro:not(.volver){box-shadow:0 4px 0 color-mix(in srgb,currentColor 0%,#0000 0%),0 4px 0 #2b235033}.main:active,.btn:active{transform:translateY(3px);box-shadow:none}
+.lista>li,.cuadro,.reu{border-width:2px;box-shadow:0 5px 0 #2b23500f}
+.conteo button{border-radius:32px;box-shadow:0 8px 0 #2b235026;justify-content:flex-end}.conteo button:active{transform:translateY(5px);box-shadow:0 3px 0 #2b235026}
+.conteo b{font-size:clamp(46px,12vw,80px)}.conteo em{top:12px;right:14px;font-size:clamp(28px,7vw,54px)}
+.tarea{background:#ffe58a}.fiesta{border:3px dashed #e0459b55}.vacio{border:3px dashed #1565c833;text-align:center}
+dialog{border-radius:32px}
+.av.bicho{font-size:28px;line-height:1}.ficha .av.bicho{font-size:52px}
+.b0{background:#ffe58a}.b1{background:#ffc9e3}.b2{background:#c4f2c3}.b3{background:#bfe3ff}.b4{background:#dccfff}.b5{background:#ffd3bd}
+.cuida{display:block;margin-top:6px;padding:6px 12px;border-radius:14px;background:var(--e);color:var(--etx);font-weight:700;font-size:15px;overflow-wrap:anywhere}.cuida.bien{background:var(--a);color:var(--atx)}
+.paso{border:0;padding:0;margin:4px 0 0;display:grid;gap:14px}.paso>h3{display:flex;gap:8px;align-items:center;background:var(--s);color:var(--stx);border-radius:99px;padding:6px 16px}
+.letras{display:inline-flex;gap:.04em;font:800 1em/1 var(--f2)}.letras span{display:inline-block}.letras span:nth-child(odd){transform:rotate(-5deg)}.letras span:nth-child(even){transform:rotate(4deg) translateY(.04em)}
+.marca{gap:9px}.marca .sol{font-size:30px;line-height:1}
+.entrar{min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;isolation:isolate;display:grid;align-content:center;justify-items:center;gap:20px;padding:28px 20px 150px;background:linear-gradient(#7cc8ff,#d7f0ff 62%,#fff6d6);color:var(--ink)}
+.entrar .letras{font-size:clamp(54px,15vw,104px);-webkit-text-stroke:.09em #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #2b235026)}
+.lema{text-align:center;font:700 17px/1.4 var(--f1)}.lema p{margin-top:10px}
+.entrar form,.enviada{background:var(--card);border-radius:34px;padding:28px;width:min(430px,100%);box-shadow:0 10px 0 #2b235021;border:4px solid #fff}.entrar h1{font-size:30px}.entrar .volver{justify-self:start}.enviada{display:grid;gap:16px;outline:0}
+.cielo{position:absolute;inset:0;z-index:-1;width:100%;height:100%}.nube{animation:nube 9s ease-in-out infinite alternate}.nube.n2{animation-duration:13s}@keyframes nube{to{transform:translateX(26px)}}@media(prefers-reduced-motion:reduce){.nube{animation:none}}
+/* Cada curso, con su color y su dibujo */
+.decurso{border-left:10px solid var(--c,var(--line))!important}.chip{display:inline-block;background:var(--c,var(--line));color:#2b2350;border-radius:99px;padding:3px 12px;font-weight:700;font-size:14px}
+.lista>.tcurso{align-content:flex-start;padding:0 0 16px;overflow:hidden;border-color:var(--c)}.tcurso>*{margin-inline:16px}.tcurso .pinta{flex:1 1 100%;margin:0;height:150px;background:var(--c)}.pinta svg,.pinta img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:641px){.cursos{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.tcurso .quien{flex:1 1 100%}}
+.tonos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tonos input{appearance:none;-webkit-appearance:none;width:44px;height:44px;padding:0;margin:0;border-radius:50%;border:3px solid var(--card);background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--line)}.tonos input:checked{box-shadow:0 0 0 4px var(--ink)}.tonos input:focus-visible{outline:3px solid var(--foco);outline-offset:5px}
+.pasop{margin-top:6px;font-size:15px}.pasop.otro{padding:6px 12px;border-radius:14px;background:var(--f);color:var(--ftx);font-weight:700}
+.horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.horas button{border-radius:22px;align-content:start;text-align:left;display:grid;gap:2px;padding:12px 16px;font-weight:400}.horas b{font-size:18px}.horas [aria-pressed=true]{background:var(--act);color:var(--acttx)}.horas .tarde{color:var(--error);font-weight:700}.chip.hora{background:#e4dcff}
+.horarios{display:grid;gap:10px;margin-top:8px}.horarios div{display:flex;gap:8px;align-items:center}.horarios input{flex:1 1 0;min-width:0}.horarios input{padding-inline:10px}.diac{margin-top:10px;flex:1 1 100%}.diac>div{margin:0 0 14px}.diac button,.masH{margin-top:8px}
+/* En el computador el menú va a la izquierda, como un cuaderno; en el celular, abajo, flotando */
+@media(min-width:900px){#app:has(>.top){display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}
+.top{position:sticky;top:0;height:100vh;overflow-y:auto;border-radius:0 34px 34px 0;z-index:5}.top .in{flex-direction:column;align-items:stretch;flex-wrap:nowrap;min-height:100%;padding:24px 16px;gap:6px}
+.top .marca{flex:none;font-size:23px;margin-bottom:14px}.top .in>nav{order:1;flex-direction:column;flex:1 0 auto;flex-basis:auto;margin:0;gap:6px}.top .in>button{order:2}.top button{justify-content:flex-start;min-height:48px;text-align:left}.top nav button{white-space:normal;font-size:16px;padding-inline:15px;gap:10px}#vista{width:100%;padding-inline:clamp(20px,3vw,44px)}}
+@media(max-width:899px){.top{position:static;border-radius:0 0 34px 34px}}
+@media(max-width:640px){nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:0;border-radius:28px;padding:6px;box-shadow:0 6px 24px #2b235040}.top nav button{border-radius:22px}.guardar{bottom:88px}#vista{padding-bottom:140px}.conteo em{bottom:auto;top:12px}.conteo button{padding-top:56px}.marca{font-size:23px}}
+.gemelas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.gemela{display:flex;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.gemela .av{flex:none}
+.top>.in>button[aria-current=page]{background:var(--act);color:var(--acttx)}.fila .corto{width:auto;flex:0 1 220px}.fila .ancho{flex-basis:320px}button.elegido{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 0}.cifras div{display:flex;flex-direction:column-reverse;justify-content:flex-end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.cifras dt{font-size:14px}.cifras dd{margin:0;font-size:26px;font-weight:800}
+.tabla{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:10px}.tabla table{border-collapse:collapse;width:100%;font-size:14px}.tabla th,.tabla td{text-align:left;padding:9px 12px;vertical-align:top;border-bottom:1px solid var(--line);min-width:84px}.tabla th{font-weight:700}.tabla .num{text-align:right}.tabla tr:last-child td{border-bottom:0}
+@media(max-width:640px){.marca{flex-basis:100%}.top>.in>button:first-of-type{margin-left:-10px}}li:has([data-a=persona]) .av{cursor:pointer}
+.ojo{position:relative;display:block;margin-top:4px;font-weight:400}.ojo input{padding-right:54px}.ojo button{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:46px;min-height:40px;padding:0;border:0;background:none;color:var(--soft)}.ojo button svg{width:24px;height:24px}.ojo input::-ms-reveal{display:none}
+.ajus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin-top:20px}.ajus>div{display:grid;gap:20px}@media(max-width:900px){.ajus{grid-template-columns:minmax(0,1fr)}}
+.dos{align-items:end}@media(max-width:899px){.guardar{box-shadow:0 110px 0 var(--bg)}}.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,42%),1fr));gap:14px;overflow-wrap:anywhere}.grupop{flex:0 1 240px}
+@media(min-width:641px) and (max-width:1130px){.top nav button{font-size:15px;padding-inline:8px;gap:5px}nav{gap:2px}}
+@media(max-width:640px){.ficha .av{width:64px;height:64px;font-size:22px}.ficha h2{font-size:20px}.grupop{flex:1 1 150px}.lista>li{padding:14px}.sigue .acc button{padding-inline:11px;font-size:15px}.sigue .acc{gap:6px}}
+.mesanio{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.colores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px}.colores label{display:flex;flex-direction:column;justify-content:space-between}.colores input{padding:4px;cursor:pointer}#muestra{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}#muestra .conteo{margin:0 0 14px}#muestra .conteo button{min-height:0}#muestra .conteo b{font-size:clamp(30px,8vw,44px)}#muestra .conteo i{margin-top:8px}#muestra .conteo em{display:none}
+.func label{margin-top:12px}.check input[aria-invalid=true]{outline:3px solid var(--error);outline-offset:2px}.quienr small{display:block;font-size:13px;font-weight:400;line-height:1.3;margin-top:2px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Cargando…</p></div>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status"></div>
+<div id="espera" hidden></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const guarda = { get: () => { try { return localStorage.getItem('kids-token') } catch { return null } },
+  set: t => { try { t ? localStorage.setItem('kids-token', t) : localStorage.removeItem('kids-token') } catch {} } };
+const E = { token: guarda.get(), fotos: {}, vista: 'semana', filtro: '', grupo: '', periodo: 'semana', fecha: null };
+const ESTADO = { A: 'Asistió', F: 'Faltó', E: 'Con excusa', '': 'Sin registro' };
+const admin = () => E.yo.rol === 'admin';
+const deLista = () => E.yo.rol === 'asistencia';  // asistente: solo pasa la lista de sus cursos
+
+/* Lo ya consultado se guarda en la memoria de la página (nunca en el celular) para mostrarlo al instante mientras llega lo nuevo. Al guardar algo se descarta. */
+const SOLO_LEE = ['inicio', 'precarga', 'semana', 'personas', 'fotos', 'persona', 'reuniones', 'asistencia', 'asignaciones', 'usuarios', 'copias', 'parecidas', 'repetidas', 'revisarListado', 'informe', 'historial'];
+const memoria = { datos: new Map(), vez: 0 };
+const llave = (accion, datos) => accion + JSON.stringify(datos || {});
+const SIN_LUEGO = ['login', 'registrar', 'salir', 'cambiarClave', 'bienvenida', 'guardarConfig', 'guardarApariencia', 'copiarAhora'];
+/* nuevo: acaba de llegar junto con otra respuesta; la primera vez que se muestre no hace falta pedirlo otra vez. */
+const recordar = (accion, datos, r, nuevo) => memoria.datos.set(llave(accion, datos), { t: JSON.stringify(r), en: Date.now(), nuevo });
+const olvidar = () => { memoria.datos.clear(); memoria.vez++; };
+const reciente = k => { const m = memoria.datos.get(k); return m && Date.now() - m.en < 3e5 ? m : null; };
+let deMemoria = false, esperas = 0;
+/* Barra de arriba: aparece si una consulta demora. */
+const espera = n => { esperas += n; $('#espera').hidden = esperas < 1; };
+/* fondo: consulta que nadie está esperando, sin barra. */
+const api = (accion, datos, fondo) => {
+  const k = llave(accion, datos), m = deMemoria && reciente(k), vez = memoria.vez, lee = SOLO_LEE.includes(accion), t = E.token;
+  if (m) return Promise.resolve(JSON.parse(m.t));
+  if (!lee) olvidar();
+  if (!fondo) espera(1);
+  // Al guardar se pide de una vez la pantalla que sigue, para no esperar dos veces.
+  const luego = !lee && !fondo && !SIN_LUEGO.includes(accion) && PIDE[E.vista] ? PIDE[E.vista]()[0] : null, en = Date.now();
+  let sigue;
+  return llamar(accion, datos, luego).then(r => { if (!fondo) E.tiempo = [Date.now() - en, r.ms];
+    if (lee && vez === memoria.vez && t === E.token) recordar(accion, datos, r.datos); sigue = r.luego; return r.datos; })
+    .finally(() => { if (!lee) olvidar(); if (sigue && t === E.token) recordar(...luego, sigue, true); if (!fondo) espera(-1); });
+};
+const llamar = (accion, datos, luego) => new Promise((ok, mal, t = E.token) => google.script.run
+  .withSuccessHandler(r => {
+    if (r.v && r.v !== VERSION) E.nueva = true;
+    if (r.ok) return ok(r);
+    if (r.sesion && t === E.token) { E.token = null; olvidar(); guarda.set(null); if ($('#dlg').open) $('#dlg').close(); entrar(r.error); }
+    mal(new Error(r.error));
+  })
+  .withFailureHandler(() => mal(new Error('No hay conexión. Revisa tu internet e intenta de nuevo.')))
+  .api(accion, t, datos || {}, luego));
+
+/* El celular deja la app abierta por detrás, a veces por días. Al volver a ella, si ya hay una versión nueva, se vuelve a abrir sola.
+   Nunca lo hace con algo a medio escribir o a medio guardar. La página que muestra la app en el celular recibe el aviso y recarga. */
+const VERSION = 'VERSION-APP';
+const ocupada = () => $('#dlg').open || $('#f-registro') || $('#f-clave') || E.vista === 'ajustes' || (E.cola && (E.cola.guardando || Object.keys(E.cola.cambios).length)) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value;
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return;
+  try { if (!E.nueva) await llamar('preparar'); } catch { return; }
+  if (!E.nueva || document.hidden || ocupada()) return;
+  window.top.postMessage('kids-version-nueva', '*');
+  setTimeout(() => aviso('Hay una versión nueva. Cierra la app y vuelve a abrirla.'), 4000);
+});
+
+/* Apariencia: colores, fondo y emojis que elige el administrador. Sobre cada color la letra es clara u oscura, la que mejor se lea. */
+const APAR0 = /*APARIENCIA*/null;
+const COLORES = { top: ['Barra del menú', '#1565c8'], pri: ['Botones', '#c81e6a'], act: ['Menú elegido y detalles', '#ffd23f'], a: ['Tarjeta Asistieron', '#7fe08d'], s: ['Tarjeta Por llegar', '#9ad4ff'], f: ['Tarjeta Faltaron', '#ffa48f'] };
+const luz = h => { const [r, g, b] = [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contraste = (x, y) => { const [m, n] = [luz(x), luz(y)].sort((p, q) => q - p); return (m + .05) / (n + .05); };
+const letra = h => contraste(h, '#ffffff') >= 4.5 ? '#ffffff' : contraste(h, '#2b2350') >= 4.5 ? '#2b2350' : '#000000';
+const clarito = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * .28 + 255 * .72).toString(16).padStart(2, '0')).join('');
+const ARTE = (() => { const t = document.createElement('div'); t.className = 'top'; t.hidden = true; document.body.append(t); const r = [document.body, t].map(x => getComputedStyle(x).backgroundImage); t.remove(); return r; })();
+let probando = false;
+function aplicar(ap) {
+  const c = (ap || {}).colores || {}, v = [], r = [];
+  if (c.top) { v.push(`--top:${c.top};--toptx:${letra(c.top)}`);
+    r.push(`.top{background-image:${ARTE[1].replace(/%23ffffff/g, '%23' + letra(c.top).slice(1))}}`); }
+  if (c.pri) v.push(`--pri:${c.pri};--pritx:${letra(c.pri)};--foco:${contraste(c.pri, '#ffffff') < 3 ? '#2b2350' : c.pri}`);
+  if (c.act) v.push(`--act:${c.act};--acttx:${letra(c.act)}`);
+  ['a', 's', 'f'].forEach(k => { if (!c[k]) return; const l = letra(c[k]);
+    v.push(`--${k}:${clarito(c[k])};--${k}tx:#20141a`); r.push(`.conteo button.${k}{background:${c[k]};color:${l}}.conteo button.${k} i{background:linear-gradient(currentColor 0 0) 0/var(--p) 100% no-repeat,${l}40}`); });
+  if (ap && ap.fondo === 'liso') r.push('body,.top{background-image:none}');
+  let e = document.getElementById('apar'); if (!e) { e = document.createElement('style'); e.id = 'apar'; document.head.append(e); }
+  e.textContent = `:root{${v.join(';')}}${r.join('')}`;
+}
+aplicar(APAR0);
+
+let reloj;
+const aviso = t => { $('#aviso').textContent = t; clearTimeout(reloj); reloj = setTimeout(() => $('#aviso').textContent = '', 4500); };
+const fechaTxt = (f, o) => f ? new Date(f.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('es', { timeZone: 'UTC', ...(o || { weekday: 'long', day: 'numeric', month: 'long' }) }) : '';
+const corta = f => fechaTxt(f, { day: 'numeric', month: 'short', year: 'numeric' });
+const mover = (f, n) => { const d = new Date(f + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) };
+const sinTilde = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const coincide = (p, q) => sinTilde([p.nombre, p.acudiente, p.telefono].join(' ')).includes(sinTilde(q.trim()));
+const intl = t => { const n = t.replace(/\D/g, ''), i = E.config.indicativo;
+  if (t[0] === '+') return n; if (n.startsWith('00')) return n.slice(2);
+  return n.startsWith(i) && n.length > 10 ? n : i + n };
+const colorG = id => (E.grupos.find(g => g.id === id) || {}).color || '';
+const conColor = c => /^#[0-9a-f]{6}$/.test(c) ? ` style="--c:${c}"` : '';  // color de un curso, para el borde o la etiqueta
+const nombreG = id => (E.grupos.find(g => g.id === id) || {}).nombre || 'Sin curso';
+const opcionesG = sel => E.grupos.map(g => `<option value="${esc(g.id)}"${g.id === sel ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('');
+const eligeG = sel => (admin() && !E.grupos.some(g => g.id === sel) ? '<option value="">Sin curso</option>' : '') + opcionesG(sel);
+const filtroG = id => admin() || E.grupos.length > 1 ? `<select class="crece" id="${id}" aria-label="Filtrar por curso"><option value="">Todos los cursos</option>${opcionesG(E.grupo)}${admin() ? `<option value="-"${E.grupo === '-' ? ' selected' : ''}>Sin curso</option>` : ''}</select>` : '';
+const enGrupo = p => !E.grupo || p.grupo === E.grupo || (E.grupo === '-' && !E.grupos.some(g => g.id === p.grupo));
+/* Día de la reunión: Asistieron y Por llegar. Terminado el día: Asistieron y Faltaron. */
+const abierta = () => E.sem.mes ? -1 : E.sem.reuniones.findIndex(r => r.abierta);
+const ES = {
+  F: p => p.estados.some((e, i) => !E.sem.reuniones[i].abierta && (e === 'F' || e === 'E')),
+  A: p => abierta() >= 0 ? p.estados[abierta()] === 'A' : !ES.F(p) && p.estados.includes('A'),
+  S: p => abierta() >= 0 && p.estados[abierta()] !== 'A'
+};
+const visibles = () => abierta() < 0 ? ['A', 'F'] : E.sem.reuniones.some(r => !r.abierta) ? ['A', 'S', 'F'] : ['A', 'S'];
+const filtro = () => visibles().includes(E.filtro) ? E.filtro : '';  // la tarjeta cuyos nombres se están viendo
+
+/* Avatares e íconos */
+const avatar = (id, nombre) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = nombre.trim().split(/\s+/), l = n[0][0] + (n.length > 1 ? n[n.length - 1][0] : ''), f = id.replace(/^[up]:/, '');  // en las asignaciones el id trae adelante u: o p:
+  return `<span class="av c${h % 5}" data-p="${esc(f)}" aria-hidden="true">${E.fotos[f] ? `<img src="${esc(E.fotos[f])}" alt="">` : esc(l.toUpperCase())}</span>` };
+/* Dibujo de cada curso, según su nombre bíblico. Si el administrador pone una foto, sale la foto. */
+const DIBUJO = {
+  moises: '<rect y="62" width="200" height="58" fill="#2f86d6"/><path d="M0 74q12-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0M0 106q12-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><circle cx="164" cy="24" r="13" fill="#ffd23f"/><path d="M58 66h84q-3 34-42 34T58 66z" fill="#b9772f"/><path d="M61 76h78M66 87h68M80 67l5 32M100 67v33M120 67l-5 32" stroke="#8a5420" stroke-width="3" fill="none"/><path d="M76 66q24-20 60 0z" fill="#fff"/><circle cx="82" cy="54" r="15" fill="#e2a878"/><path d="M68 50q4-15 18-12 12 2 11 12-14-6-29 0z" fill="#4a2c17"/><path d="M75 56q3 3 6 0M85 56q3 3 6 0M80 62q3 3 6 0" stroke="#3b2413" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M58 66h84" stroke="#8a5420" stroke-width="7" stroke-linecap="round"/><g stroke="#2f8a43" stroke-width="5" stroke-linecap="round"><path d="M16 112V36M30 114V52M182 114V46M170 116V62"/></g><g fill="#8a5420"><rect x="11" y="22" width="10" height="24" rx="5"/><rect x="25" y="40" width="10" height="22" rx="5"/><rect x="177" y="34" width="10" height="22" rx="5"/></g>',
+  samuel: '<rect width="200" height="120" fill="#35327a"/><path d="M132 0h68v82z" fill="#ffe58a" opacity=".3"/><path d="M200 0L96 66l66 26 38-30z" fill="#ffe58a" opacity=".45"/><circle cx="32" cy="27" r="15" fill="#fff3c4"/><circle cx="39" cy="22" r="13" fill="#35327a"/><path d="M70 14l2 5 5 1-4 3 1 6-4-3-5 3 1-6-4-3 6-1zM104 26l1 4 4 1-3 2 1 4-3-2-4 2 1-4-3-2 4-1zM14 62l1 4 4 1-3 2 1 4-3-2-4 2 1-4-3-2 4-1z" fill="#ffd23f"/><rect y="104" width="200" height="16" fill="#8a5420"/><path d="M76 104q0-42 26-42t26 42z" fill="#ff8f6b"/><circle cx="102" cy="46" r="18" fill="#e2a878"/><path d="M84 45q-2-21 18-21t18 21q-8-10-18-10t-18 10z" fill="#4a2c17"/><path d="M92 49q3-4 6 0M106 49q3-4 6 0M98 56q4 4 8 0" stroke="#3b2413" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M80 88q14 4 21-10M124 88q-14 4-21-10" stroke="#e8764f" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M98 80l4-13 4 13z" fill="#e2a878" stroke="#e2a878" stroke-width="4" stroke-linejoin="round"/><path d="M30 104h26l-5-10H35z" fill="#d79a3c"/><path d="M43 72q11 13 0 21-11-8 0-21z" fill="#ffb02e"/>',
+  josue: '<rect width="200" height="120" fill="#ffd9a8"/><circle cx="26" cy="24" r="13" fill="#ffb02e"/><rect y="100" width="200" height="20" fill="#cf8a45"/><path d="M92 100V42h12v-9h13v9h12v-9h13v9h12v-9h13v9h12v-9h21v67z" fill="#b5653a"/><path d="M92 57h108M92 72h108M92 87h108M112 42v15M140 42v15M170 42v15M126 57v15M156 57v15M184 57v15M112 72v15M140 72v15M170 72v15M126 87v13M156 87v13" stroke="#8c4824" stroke-width="2.5"/><path d="M146 31l-9 19 13 11-11 17 9 22" stroke="#ffd9a8" stroke-width="6" fill="none"/><path d="M30 104q0-38 20-38t20 38z" fill="#3f7fd1"/><path d="M31 92h38" stroke="#ffd23f" stroke-width="5"/><circle cx="50" cy="50" r="16" fill="#c98a5a"/><path d="M34 47q-1-19 16-19t16 19q-7-7-16-7t-16 7z" fill="#2d1a0e"/><path d="M33 44h34" stroke="#e8354a" stroke-width="5"/><circle cx="48" cy="53" r="2" fill="#2d1a0e"/><circle cx="58" cy="53" r="2" fill="#2d1a0e"/><path d="M58 60q14 6 20-16l12-9q0 32-30 31z" fill="#fff3d6" stroke="#8a5420" stroke-width="2.5" stroke-linejoin="round"/><path d="M52 80q10 2 16-13" stroke="#3468ae" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M94 22l8-7M88 17l2-10M98 32l10-1" stroke="#e8354a" stroke-width="4" stroke-linecap="round"/>',
+  timoteo: '<rect width="200" height="120" fill="#c9f0c0"/><path d="M0 92q50-24 100-8t100-6v42H0z" fill="#5fc46c"/><circle cx="170" cy="24" r="13" fill="#ffd23f"/><rect x="24" y="52" width="10" height="42" fill="#8a5420"/><circle cx="29" cy="40" r="22" fill="#3fa552"/><g fill="#e8354a"><circle cx="20" cy="36" r="4"/><circle cx="36" cy="46" r="4"/><circle cx="33" cy="28" r="4"/></g><path d="M70 112q0-46 32-46t32 46z" fill="#8d5fd3"/><circle cx="102" cy="48" r="18" fill="#efc09a"/><path d="M84 47q-3-22 18-22t18 22q-6-11-14-11-12 0-22 11z" fill="#7a4a22"/><circle cx="95" cy="50" r="2.2" fill="#3b2413"/><circle cx="109" cy="50" r="2.2" fill="#3b2413"/><path d="M96 57q6 5 12 0" stroke="#3b2413" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M62 80q22-9 40 3 18-12 40-3v28q-22-8-40 3-18-11-40-3z" fill="#fff" stroke="#7a3fc0" stroke-width="4" stroke-linejoin="round"/><path d="M102 83v28M70 87q14-4 25 2M70 96q14-4 25 2M109 89q11-6 25-2M109 98q11-6 25-2" stroke="#b9a3dd" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="64" cy="94" r="6" fill="#efc09a"/><circle cx="140" cy="94" r="6" fill="#efc09a"/><path d="M152 66c-9-8-13-1-7 5l7 6 7-6c6-6 2-13-7-5z" fill="#e8354a"/>',
+  otro: '<g fill="none" stroke-width="10"><path d="M40 112a60 60 0 0 1 120 0" stroke="#e8354a"/><path d="M50 112a50 50 0 0 1 100 0" stroke="#ffd23f"/><path d="M60 112a40 40 0 0 1 80 0" stroke="#3fa552"/><path d="M70 112a30 30 0 0 1 60 0" stroke="#1565c8"/></g><g fill="#fff"><circle cx="44" cy="106" r="14"/><circle cx="62" cy="108" r="11"/><circle cx="140" cy="108" r="11"/><circle cx="158" cy="106" r="14"/></g>' };
+const pinta = g => `<div class="pinta" aria-hidden="true">${E.fotos[g.id] ? `<img src="${esc(E.fotos[g.id])}" alt="">` : `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">${DIBUJO[Object.keys(DIBUJO).find(k => sinTilde(g.nombre).includes(k))] || DIBUJO.otro}</svg>`}</div>`;
+/* A cada niño le toca siempre el mismo animalito: de ellos no se guardan fotos. */
+const BICHOS = ['1F981', '1F43C', '1F430', '1F98A', '1F428', '1F42F', '1F438', '1F435', '1F437', '1F42E', '1F414', '1F427', '1F984', '1F422', '1F419', '1F41D', '1F98B', '1F433', '1F992', '1F418', '1F436', '1F431', '1F43B', '1F996'];
+const bicho = id => { let h = 7; for (const c of id) h = (h * 33 + c.charCodeAt(0)) >>> 0; return `<span class="av bicho b${(h >>> 5) % 6}" aria-hidden="true">&#x${BICHOS[h % BICHOS.length]};</span>`; };
+const cargarFotos = async () => { const t = E.token; try { const f = await api('fotos', null, true); if (t !== E.token) return; E.fotos = f; E.conFotos = true;
+  document.querySelectorAll('.av[data-p]').forEach(a => { const s = f[a.dataset.p]; if (s && !a.querySelector('img')) { const i = new Image(); i.alt = ''; i.src = s; a.replaceChildren(i); } }); } catch {} };
+const campoFoto = (id, nota = '', quitar = '') => `<div class="fotof"><span class="av" id="previa">${E.fotos[id] ? `<img src="${esc(E.fotos[id])}" alt="">` : '&#x1F4F7;'}</span>
+      <div><strong>Foto</strong>${nota ? `<div class="soft chico">${nota}</div>` : ''}<div class="acc" style="margin-top:6px"><label class="btn" for="c-foto">Tomar o elegir foto</label><input id="c-foto" type="file" accept="image/*">${quitar}</div></div></div>`;
+const btnQuitar = (id, nombre) => `<button type="button" class="peligro" id="quitaf" data-a="quitarFoto" data-id="${esc(id)}" data-n="${esc(nombre)}"${E.fotos[id] ? '' : ' hidden'}>Quitar foto</button>`;
+/* Tras cambiar una foto se pinta en todos los sitios donde salga. */
+const pintaFoto = (id, s) => { E.fotos[id] = s; document.querySelectorAll(`.av[data-p="${id}"]`).forEach(a => { const i = new Image(); i.alt = ''; i.src = s; a.replaceChildren(i); }); };
+/* Recorta la foto al centro y la reduce hasta que quepa en una celda de la hoja. */
+const reducir = archivo => new Promise((ok, mal) => { const i = new Image(), u = URL.createObjectURL(archivo);
+  i.onerror = () => { URL.revokeObjectURL(u); mal(new Error('No se pudo abrir esa foto. Prueba con otra.')); };
+  i.onload = () => { const l = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas'), x = c.getContext('2d'); let t = 240, s;
+    do { c.width = c.height = t; x.fillStyle = '#fff'; x.fillRect(0, 0, t, t); x.drawImage(i, (i.naturalWidth - l) / 2, (i.naturalHeight - l) / 2, l, l, 0, 0, t, t); s = c.toDataURL('image/jpeg', .75); t -= 40; } while (s.length > 30000 && t > 80);
+    URL.revokeObjectURL(u); ok(s); };
+  i.src = u; });
+const ICONO = {
+  semana: '<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>', personas: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-9 14-9 14 0M16 4a4 4 0 0 1 0 8M19 14q3 2 3 7"/>',
+  reuniones: '<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>', usuarios: '<circle cx="8" cy="15" r="5"/><path d="M12 11l8-8M16 7l3 3"/>', ajustes: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="none"/><circle cx="15" cy="17" r="3" fill="none"/>',
+  asignaciones: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/>',
+  atras: '<path d="M20 12H4M11 5l-7 7 7 7"/>', ver: '<path d="M2 12q4-7 10-7t10 7q-4 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>', nover: '<path d="M2 12q4-7 10-7t10 7q-4 7-10 7T2 12zM4 3l16 18"/><circle cx="12" cy="12" r="3"/>',
+  chat: '<path d="M4 20l1.5-4.5A8.5 8.5 0 1 1 9 19z"/>', tel: '<path d="M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>' };
+const icono = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONO[k]}</svg>`;
+
+/* Campo de clave con el ojo para verla */
+const conOjo = i => `<span class="ojo">${i}<button type="button" data-a="ojo" aria-label="Ver la clave" title="Ver la clave">${icono('ver')}</button></span>`;
+
+/* Contacto */
+const wa = (p, texto) => `https://wa.me/${intl(p.whatsapp || p.telefono)}?text=${encodeURIComponent(texto)}`;
+const VERIF = { si: ['A', '&#x2705; WhatsApp verificado'], no: ['F', '&#x274C; WhatsApp no funciona'], '': ['E', '&#x23F3; WhatsApp sin verificar'] };
+const tagWa = p => `<span class="tag ${VERIF[p.verificado || ''][0]}">${VERIF[p.verificado || ''][1]}</span>`;
+/* Primer nombre y primer apellido, para que un mensaje suene natural. "de la Rosa" cuenta como una sola palabra. */
+const SEGUNDOS = /^(alberto|alejandr[ao]|alexander|alfonso|andrea|andr[eé]s|[aá]ngel|[aá]ngela|antonio|armando|beatriz|camil[ao]|carlos|carolina|catalina|cecilia|cristina|daniel|daniela|david|de jes[uú]s|de los [aá]ngeles|del carmen|del pilar|del rosario|diego|eduardo|elena|emilio|enrique|esteban|esther|eugenia|felipe|fernand[ao]|francisco|fredy|gabriel|gabriela|guillermo|gustavo|in[eé]s|isaac|isabel|isabella|iv[aá]n|jaime|javier|jes[uú]s|johana|jorge|jos[eé]|juan|juli[aá]n|juliana|karina|laura|leonardo|liliana|lorena|luc[ií]a|luis|luisa|luz|manuel|manuela|marcela|margarita|mar[ií]a|marina|mariana|mariano|mario|mart[ií]n|mateo|mat[ií]as|mauricio|melissa|michell?e?|miguel|milena|m[oó]nica|natalia|nicol[aá]s|nicolle?|orlando|pablo|paola|patricia|paula|paulina|pedro|rafael|ram[oó]n|ra[uú]l|ricardo|roberto|rosa|samuel|santiago|sara|saray|sebasti[aá]n|sof[ií]a|stella|teresa|valentina|valeria|vanessa|ver[oó]nica|victoria|viviana|ximena|yolanda)$/i;
+const corto = n => {
+  const w = [], bonito = x => x.split('-').map(y => y === y.toUpperCase() || y === y.toLowerCase() ? y.charAt(0).toUpperCase() + y.slice(1).toLowerCase() : y).join('-'); let antes = '';
+  n.trim().split(/\s+/).forEach(x => { if (/^(de|del|la|las|los)$/i.test(x)) antes += x.toLowerCase() + ' '; else { w.push(antes + bonito(x)); antes = ''; } });
+  const a = w.length < 3 ? w[1] : w.length === 3 ? w[SEGUNDOS.test(w[1]) ? 2 : 1] : w[w.length - 2];
+  return [w[0], a].filter(Boolean).join(' ');
+};
+const sinSaludo = p => !p.bienvenida || p.bienvenida === 'antes';  // 'antes': ya estaba inscrita, pero nadie le ha escrito desde la app
+const llenar = (t, p) => t.replace(/\{(nombre|quien|grupo|acudiente)\}/g, (_, k) => ({ nombre: corto(p.nombre), acudiente: corto(p.acudiente || '') || 'familia', quien: corto(E.yo.nombre), grupo: E.config.grupo })[k]);
+const saludo = p => llenar(E.config.msgBienvenida, p);
+function formVerifica(p, nueva) {
+  E.ver1 = p;
+  const texto = sinSaludo(p) ? saludo(p) : llenar('¡Hola, {acudiente}! 👋 Soy {quien}, de {grupo}, donde asiste {nombre}. ¿Me confirmas que este es tu número de WhatsApp? ✅', p);
+  abrir(`<div class="conv" style="display:grid;gap:14px">${nueva ? '<p class="tag A" style="justify-self:start">Ficha guardada</p>' : ''}<h2>Verificar el WhatsApp de ${esc(p.acudiente || 'la familia')}</h2><p class="soft" style="margin:0">Contacto de ${esc(p.nombre)}</p>
+    <p>Número: <strong>${esc(p.whatsapp || p.telefono)}</strong></p>
+    <p>1. Toca el botón y envía el ${sinSaludo(p) ? 'saludo' : 'mensaje'} que sale escrito.</p><a class="btn wa" target="_blank" rel="noopener" href="${wa(p, texto)}"${sinSaludo(p) ? ' data-a="bienvenida"' : ''}>${icono('chat')}Abrir WhatsApp</a>
+    <p>2. Cuéntale a la app qué pasó.</p><div class="acc"><button data-a="verificado" data-v="si">&#x2705; Respondió, funciona</button><button data-a="verificado" data-v="no">&#x274C; No funciona</button><button data-a="${nueva ? 'cerrar' : 'volver'}">&#x23F3; Dejar para después</button></div>
+    <p class="soft chico">Si el número no tiene WhatsApp, el mismo WhatsApp te lo avisa al abrir el chat.</p></div>`);
+}
+/* La primera vez el chat se abre con el saludo; después, vacío para escribirle algo propio. */
+const botones = p => {
+  if (!p.telefono) return '<span class="soft chico">Sin teléfono registrado</span>';
+  const n = intl(p.telefono), nw = intl(p.whatsapp || p.telefono);
+  return `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${nw}${sinSaludo(p) ? '?text=' + encodeURIComponent(saludo(p)) : ''}" data-a="contacto" data-canal="WhatsApp">${icono('chat')}WhatsApp</a>
+    <a class="btn" target="_top" href="tel:+${n}" data-a="contacto" data-canal="Llamada">${icono('tel')}Llamar</a>
+    <a class="btn" target="_top" href="sms:+${n}" data-a="contacto" data-canal="SMS">SMS</a>`;
+};
+
+/* Entrada */
+const COLORIN = ['#e8343f', '#d96a00', '#b98700', '#1c8a3f', '#1565c8', '#7a3fd0', '#c81e6a'];
+const letras = (t, blanco) => `<span class="letras" role="img" aria-label="${esc(t)}">${[...t].map((c, i) => `<span aria-hidden="true"${blanco ? '' : ` style="color:${COLORIN[i % 7]}"`}>${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</span>`;
+const NUBE = 'M20 60a20 20 0 0 1 4-39 30 30 0 0 1 57-4 22 22 0 0 1 9 43z';
+const portada = dentro => { $('#app').innerHTML = `<div class="entrar"><svg class="cielo" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="1010" cy="120" r="66" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="12" stroke-linecap="round">${[...Array(12)].map((_, i) => `<path d="M1010 32v-22" transform="rotate(${i * 30} 1010 120)"/>`).join('')}</g>
+  <g fill="none" stroke-width="24">${['#ff6b6b', '#ff9f43', '#ffd23f', '#5cd27a', '#54a9ff', '#9b7bff'].map((c, i) => `<circle cx="600" cy="790" r="${560 - i * 24}" stroke="${c}" opacity=".55"/>`).join('')}</g>
+  <g fill="#fff"><path class="nube" transform="translate(70 60) scale(1.7)" d="${NUBE}"/></g><g class="nube n2" fill="#fff"><path transform="translate(960 300) scale(1.2)" d="${NUBE}"/><path transform="translate(330 30)" d="${NUBE}"/></g>
+  <path fill="#8bdc7f" d="M0 690q300-120 620-20t580-40v170H0z"/><path fill="#58c26b" d="M0 750q260-90 560-10t640-30v90H0z"/></svg>
+  <div class="lema">${letras('BSG KIDS')}<p>&#x1F411; Dejen que los niños vengan a mí. Marcos 10:14</p></div>${dentro}</div>`; };
+let preparado = 0;
+function entrar(error) {
+  if (Date.now() - preparado > 6e5) { preparado = Date.now(); llamar('preparar').catch(() => {}); }
+  if (E.config) aplicar(E.config.apariencia);
+  portada(`<form id="f-login"><div><h1>&#x1F44B; ¡Hola!</h1><p class="soft" style="margin-top:4px">Entrada del equipo de BSG KIDS</p></div>
+    <label>Usuario<input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required></label>
+    <label>Clave${conOjo('<input id="clave" name="clave" type="password" autocomplete="current-password" required>')}</label>
+    <p class="err" role="alert">${esc(error)}</p><button class="main">Entrar</button>
+    <button type="button" data-a="registro">Crear mi cuenta</button>
+    <p class="soft chico">¿Olvidaste tu clave? Pídele una nueva al administrador.</p></form>`);
+}
+/* Registro propio: queda como solicitud hasta que un administrador la acepte. */
+function registro() {
+  E.foto = undefined;
+  portada(`<form id="f-registro"><button type="button" class="volver" data-a="alogin">${icono('atras')}Regresar</button><h1>Crear mi cuenta</h1>
+    <p class="soft">Para maestros y asistentes. Podrás entrar cuando el administrador te acepte.</p>
+    ${campoFoto('')}
+    ${campo('nombre', 'Nombre completo', '', 'required maxlength="120" autocomplete="name"')}${campo('telefono', 'Teléfono', '', 'type="tel" required autocomplete="tel"')}
+    ${campo('usuario', 'Usuario para entrar', '', 'required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username" placeholder="Por ejemplo: marta.rios"')}
+    ${campo('clave', 'Clave (mínimo 8 caracteres)', '', 'type="password" required minlength="8" maxlength="100" autocomplete="new-password"')}${campo('repite', 'Repite la clave', '', 'type="password" required maxlength="100" autocomplete="new-password"')}
+    <p class="err" role="alert"></p><button class="main">Enviar solicitud</button><p class="soft chico">Tu nombre, tu foto y tu teléfono los verá el administrador.</p></form>`);
+  scrollTo(0, 0);
+}
+async function iniciar(listo1) {
+  if (!E.token) return entrar();
+  try {
+    olvidar();
+    const { semana, ...resto } = listo1 || await api('inicio');
+    Object.assign(E, resto); if (semana) recordar('semana', { fecha: null, periodo: 'semana' }, semana, true);
+    if (deLista()) E.vista = 'reuniones';
+    marco();
+    if (E.debeCambiar) return miClave(true);
+    ir(E.vista); cargarFotos(); precargar();
+  } catch (e) { if (E.token) entrar(e.message); }
+}
+function marco() {
+  aplicar(E.config.apariencia);
+  const v = [['semana', 'Esta semana', 'Semana'], ['personas', 'Niños'], ['reuniones', 'Pasar lista', 'Lista'], ['asignaciones', 'Equipo del día', 'Equipo']];  // el tercero es el nombre corto para el celular
+  if (deLista()) v.splice(0, 4, v[2]);
+  if (admin()) v.push(['usuarios', 'Cursos y equipo', 'Cursos'], ['ajustes', 'Ajustes']);
+  $('#app').innerHTML = `<header class="top${admin() ? ' jefe' : ''}"><div class="in"><span class="marca"><span class="sol" aria-hidden="true">&#x1F308;</span>${E.config.grupo.length < 16 ? letras(E.config.grupo, true) : esc(E.config.grupo)}</span>
+    ${admin() ? '<button data-a="ir" data-v="informes">Informes</button>' : ''}<button data-a="miclave" class="yo">${avatar(E.yo.id, E.yo.nombre)}Mi cuenta</button><button data-a="salir">Salir</button>
+    <nav>${v.map(([k, t, c]) => `<button data-a="ir" data-v="${k}">${icono(k)}${c ? `<span class="lar">${t}</span><span class="cor">${c}</span>` : `<span>${t}</span>`}</button>`).join('')}</nav></div></header>
+    <main id="vista" class="in"></main>`;
+}
+const VISTAS = {};
+let turno = 0;
+/* Lo que pide cada pantalla que puede abrirse de memoria. */
+const PIDE = { semana: () => [['semana', { fecha: E.fecha, periodo: E.periodo }]], personas: () => [['personas']], reuniones: () => [['reuniones']], asignaciones: () => [['asignaciones']], usuarios: () => [['usuarios']] };
+const precargar = async () => { const t = E.token, vez = memoria.vez; try { const d = await api('precarga', null, true);
+  if (t !== E.token || vez !== memoria.vez) return; const { listas, ...resto } = d;
+  Object.keys(resto).filter(k => resto[k]).forEach(k => recordar(k, null, resto[k])); listas.forEach(l => recordar('asistencia', { reunion: l.reunion.id }, l)); } catch {} };
+const pintaDeMemoria = async (v, yo) => { deMemoria = true; let p; try { p = VISTAS[v](); } finally { deMemoria = false; }
+  const pinta = await p; if (yo === turno && $('#vista')) { $('#vista').classList.remove('cargando'); pinta(); } };
+/* Trae lo nuevo y repinta solo si cambió, sin interrumpir a quien esté escribiendo o con una ventana abierta. */
+async function refrescar(v, yo, pide) {
+  const vio = pide.map(p => memoria.datos.get(llave(...p)).t);
+  try { await Promise.all(pide.map(([a, d]) => api(a, d, true))); } catch { return; }
+  const pon = () => {
+    if (yo !== turno || !$('#vista') || !pide.every(p => reciente(llave(...p)))) return;
+    if (pide.every((p, i) => memoria.datos.get(llave(...p)).t === vio[i])) return;
+    const d = $('#dlg'), f = document.activeElement;
+    if (d.open) return d.addEventListener('close', () => setTimeout(pon), { once: true });
+    if (v === 'personas' && f && f.closest('#res select')) return f.addEventListener('blur', pon, { once: true });
+    if (v === 'personas' && $('#buscap')) { E.personas = JSON.parse(memoria.datos.get(llave('personas')).t); return listaPersonas(); }
+    if (f && f.closest('#vista') && f.matches('input,select')) return f.addEventListener('blur', pon, { once: true });
+    pintaDeMemoria(v, yo);
+  };
+  pon();
+}
+async function ir(v, nuevo) {
+  if (probando) { probando = false; aplicar(E.config.apariencia); }  // salió de Ajustes sin guardar
+  E.vista = v;
+  document.querySelectorAll('header [data-v]').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const yo = ++turno, c = $('#vista'), pide = PIDE[v] && PIDE[v]();
+  if (!nuevo && pide && pide.every(p => reciente(llave(...p)))) {
+    await pintaDeMemoria(v, yo);
+    const ms = pide.map(p => memoria.datos.get(llave(...p))), nuevo = ms.every(m => m && m.nuevo); ms.forEach(m => { if (m) m.nuevo = false; });
+    if (!nuevo) refrescar(v, yo, pide);
+    return;
+  }
+  c.classList.add('cargando');
+  try { const pinta = await VISTAS[v](); if (yo === turno && $('#vista')) { $('#vista').classList.remove('cargando'); pinta(); } }
+  catch (e) { if (yo === turno && $('#vista')) { $('#vista').classList.remove('cargando');
+    $('#vista').innerHTML = `<div class="vacio"><h2>No se pudo cargar</h2><p>${esc(e.message)}</p><button data-a="ir" data-v="${v}">Reintentar</button></div>`; } }
+}
+
+/* Semana */
+VISTAS.semana = async () => { E.sem = await api('semana', { fecha: E.fecha, periodo: E.periodo }); E.hoy = E.sem.hoy; return pintaSemana; };
+const EMOJI = { F: '&#x1F494;', A: '&#x1F64C;', S: '&#x23F3;' };
+const marca = (e, r) => e ? ESTADO[e] : r.abierta ? 'Por llegar' : 'Sin lista';
+function pintaSemana() {
+  const s = E.sem, actual = s.desde <= E.hoy && E.hoy <= s.hasta;
+  const base = s.personas.filter(enGrupo);
+  const n = k => base.filter(ES[k]).length, sin = s.reuniones.length ? base.filter(p => !visibles().some(k => ES[k](p))).length : 0;
+  $('#vista').innerHTML = `<div class="fila"><h1 style="flex:1 1 300px">Hola, ${esc(E.yo.nombre.split(' ')[0])} &#x1F44B;<span class="sub">${!admin() && E.grupos.length ? esc(E.grupos.map(g => g.nombre).join(', ')) + '. ' : ''}${s.mes ? 'Mes de ' + mesTxt(s.desde) : `${actual ? 'Esta semana' : s.ultima ? 'Última clase, semana' : 'Semana'}: ${corta(s.desde)} al ${corta(s.hasta)}`}</span></h1>
+    ${periodo(s)}
+    <button data-a="semana" data-n="-7">Anterior</button>${actual || s.ultima ? '' : `<button data-a="hoy">${s.mes ? 'Mes actual' : 'Más reciente'}</button>`}<button data-a="semana" data-n="7">Siguiente</button></div>
+    ${(s.tareas || []).map(t => `<section class="tarea"><h2>&#x1F4CC; ${t.fecha === E.hoy ? 'Hoy tienes' : 'Tienes'} una asignación</h2><p>${t.fecha === E.hoy ? 'Hoy' : 'El'} ${diaMes(t.fecha)}, ${esc(t.nombre)}:</p>
+      <ul>${t.funciones.map(f => `<li><strong>${esc(f.funcion)}</strong>${f.con.length ? `, con ${esc(juntos(f.con))}` : ''}</li>`).join('')}</ul></section>`).join('')}
+    ${(s.porRevisar || []).map(r => `<section class="avisor" style="margin:20px 0 0"><strong>&#x1F4DD; Anota hoy si se cumplieron las asignaciones</strong><p style="margin:4px 0 12px">${esc(r.nombre)}: ${r.faltan === 1 ? 'falta 1 persona' : `faltan ${r.faltan} personas`} de ${r.total}. Mañana ya no se podrá anotar.</p><button class="main" data-a="revisarHoy" data-id="${esc(r.id)}">Anotar ahora</button></section>`).join('')}
+    ${avisoSolicitudes(s.solicitudes)}
+    ${s.porProgramar ? `<section class="avisor" style="margin:20px 0 0"><strong>&#x1F4C6; ¿Qué días se reúnen en ${mesTxt(s.porProgramar + '-01')}?</strong><p style="margin:4px 0 12px">Marca uno o varios días de la semana y la app crea todas las fechas del mes.</p><button class="main" data-a="programar" data-mes="${esc(s.porProgramar)}">Elegir los días</button></section>` : ''}
+    ${s.copiaAtrasada ? '<section class="avisor" style="margin:20px 0 0"><strong>&#x1F6DF; Las copias de seguridad se detuvieron</strong><p style="margin:4px 0 12px">Hace más de dos días que no se guarda una copia.</p><button data-a="ir" data-v="ajustes">Ver en Ajustes</button></section>' : ''}
+    ${filtroG('grupo') ? `<div class="fila" style="margin:14px 0">${filtroG('grupo')}</div>` : ''}${s.desde > E.hoy ? porVenir(s) : `<div class="conteo">${visibles().map(k => `<button class="${k.toLowerCase()}" data-a="filtro" data-f="${k}" aria-haspopup="dialog"><em aria-hidden="true">${EMOJI[k]}</em><b>${n(k)}</b><span>${tituloT(k)}</span><i style="--p:${base.length ? n(k) / base.length * 100 : 0}%"></i></button>`).join('')}</div>
+    ${nadaSemana()}`}
+    ${sin && s.desde <= E.hoy ? `<p class="soft chico" style="margin:-6px 0 16px">${s.reuniones.some(r => !r.abierta) && !base.some(ES.A) && !base.some(ES.F) ? 'No se pasó lista en esta clase.' : `${sin} sin contar: se inscribieron después de la clase o no se pasó lista.`}</p>` : ''}
+    ${(s.avisos || []).map(r => `<section class="avisor">${novedad(r)}</section>`).join('')}${cumples(base)}${s.desde > E.hoy ? '' : (s.mes || s.reuniones.length > 1 ? porReunion(s, base) : '') + (admin() ? avance(base) : '')}`;
+}
+/* Semana o mes que todavía no llega: en vez de cuentas en cero, las reuniones programadas. */
+const porVenir = s => { const l = s.vienen || []; return `<section class="cuadro" style="margin:18px 0"><h2>&#x1F4C5; ${s.mes ? 'Este mes' : 'Esta semana'} todavía no llega</h2>
+  ${l.length ? `<ul class="lista">${l.map(r => `<li><div class="quien"><strong>${esc(r.nombre)}</strong><div class="soft">${diaMes(r.fecha)}</div></div></li>`).join('')}</ul>` : `<p class="soft">No hay clases programadas para esas fechas.${admin() ? ' Puedes crearlas en Ajustes, en Programar un mes.' : ''}</p>`}</section>`; };
+/* Qué pasó con una reunión cancelada o movida, y por qué. */
+const juntos = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || '';
+const diaMes = f => fechaTxt(f, { weekday: 'long', day: 'numeric', month: 'long' });
+const novedad = r => r.cancelada ? `<strong>&#x1F6AB; Se canceló la clase del ${diaMes(r.fecha)}.</strong> Motivo: ${esc(r.cancelada)}`
+  : r.antes ? `<strong>&#x1F501; La clase del ${diaMes(r.antes)} pasó al ${diaMes(r.fecha)}.</strong> Motivo: ${esc(r.cambio)}` : '';
+function cumples(ps) {
+  const c = ps.filter(p => p.cumple).sort((a, b) => a.cumple < b.cumple ? -1 : 1), cuando = E.sem.mes ? 'del mes' : 'de la semana';
+  const linea = p => { const f = p.cumple, edad = f.slice(0, 4) - p.nacio, dia = fechaTxt(f);
+    return `<div class="fila">${bicho(p.id)}<div><strong>${esc(p.nombre)}</strong><br>${f === E.hoy ? 'Cumple años hoy' : (f < E.hoy ? 'Cumplió años el ' : 'Cumple años el ') + dia}${edad > 0 && edad < 110 ? ` (${edad})` : ''}</div>
+      ${p.telefono ? `<a class="btn" target="_blank" rel="noopener" href="${wa(p, `¡Hola, ${corto(p.acudiente || '') || 'familia'}! \u{1F389}\u{1F382} ¡Feliz cumpleaños para ${p.nombre.split(' ')[0]}! Le mandamos un abrazo gigante de parte de ${E.config.grupo} \u{1F388}`)}">&#x1F389; Felicitar</a>` : ''}</div>` };
+  if (!ps.length) return '';
+  const sig = ps.filter(p => p.proximo).sort((a, b) => a.proximo < b.proximo ? -1 : 1)[0];
+  return `<section class="fiesta"><h2>&#x1F382; Cumpleaños ${cuando}</h2>${c.length ? c.map(linea).join('')
+    : `<p>Nadie cumple años en ${E.sem.mes ? 'este mes' : 'esta semana'}.${sig ? ` El próximo es ${esc(sig.nombre)}, el ${fechaTxt(sig.proximo, { day: 'numeric', month: 'long' })}.` : ' Agrega las fechas de nacimiento en Niños para verlos aquí.'}</p>`}</section>`;
+}
+function cumpleTxt(f) {
+  const s = E.sem, dia = fechaTxt(f, { weekday: 'long', day: 'numeric' });
+  if (f === E.hoy) return 'Hoy está de cumpleaños';
+  if (s.mes) return `${f < E.hoy ? 'Estuvo' : 'Está'} de cumpleaños el ${dia}`;
+  return `${s.ultima || (s.desde <= E.hoy && E.hoy <= s.hasta) ? 'Esta' : 'Esa'} semana ${f < E.hoy ? 'estuvo' : 'está'} de cumpleaños (${dia})`;
+}
+/* Aviso en lugar de los nombres cuando todavía no hay personas o reuniones. */
+function nadaSemana() {
+  const s = E.sem, v = !s.personas.length ? ['Todavía no hay niños', admin() ? 'Inscribe al primero en la pestaña Niños.' : E.grupos.length ? 'Tu curso aún no tiene niños.' : 'El administrador aún no te ha asignado un curso.']
+    : !s.reuniones.length ? [`No hay clases en ${s.mes ? 'este mes' : 'esta semana'}`, admin() ? 'Crea la clase en "Pasar lista" para saber quién vino y quién faltó.' : 'Cuando el administrador cree la clase, aquí verás quién vino y quién faltó.'] : null;
+  return v ? `<div class="vacio" style="margin-bottom:18px"><h2>${v[0]}</h2><p>${v[1]}</p></div>` : '';
+}
+/* Los nombres de una tarjeta, en una ventana: la página se queda solo con las tarjetas. */
+const tituloT = k => ({ A: E.sem.mes ? 'Sin faltas' : 'Asistieron', S: 'Por llegar', F: E.sem.mes ? 'Con faltas' : 'Faltaron' })[k];
+/* Si en la semana hay varias clases con el mismo nombre, se distinguen por el día. */
+const nombreR = r => E.sem.reuniones.some(x => x.id !== r.id && x.nombre === r.nombre) ? fechaTxt(r.fecha, { weekday: 'long' }).replace(/^./, x => x.toUpperCase()) : r.nombre;
+function verNombres() {
+  const s = E.sem, k = filtro(); if (!k) return $('#dlg').close();
+  const ps = s.personas.filter(p => ES[k](p) && enGrupo(p)).sort((a, b) => b.racha - a.racha);
+  const logro = k === 'F' && ps.length && ps.every(p => !p.pendiente)
+    ? `<div class="vacio logro"><h2>&#x1F389; Todo al día</h2><p>Ya se contactó a la familia de todos los que faltaron.</p></div>` : '';
+  abrir(`<div><div class="fila"><h2 class="crece"><span aria-hidden="true">${EMOJI[k]}</span> ${tituloT(k)}: ${ps.length}</h2><button data-a="cerrar">Cerrar</button></div><div id="nombres" style="margin-top:14px">${logro}${ps.length ? `<ul class="lista">${ps.map(p => `<li class="abre">${bicho(p.id)}<div class="quien"><button data-a="persona" data-id="${esc(p.id)}">${esc(p.nombre)}</button>
+      <div>${s.mes && s.reuniones.length ? `<span class="tag">Asistió a ${p.estados.filter(e => e === 'A').length} de ${p.estados.length}</span>` : s.reuniones.length > 1 ? p.estados.map((e, i) => `<span class="tag ${e}">${esc(nombreR(s.reuniones[i]))}: ${marca(e, s.reuniones[i])}</span>`).join('') : ''}${p.cumple ? `<span class="tag cu">&#x1F382; ${cumpleTxt(p.cumple)}</span>` : ''}${p.verificado === 'no' ? tagWa(p) : ''}</div></div><span class="soft" aria-hidden="true">&#x203A;</span></li>`).join('')}</ul>`
+    : '<p class="soft">Nadie por ahora.</p>'}</div></div>`);
+}
+const mesTxt = f => fechaTxt(f, { month: 'long', year: 'numeric' });
+function periodo(s) {
+  const op = []; let f = E.hoy.slice(0, 8) + '01';
+  for (let i = 0; i < 12; i++) f = mover(f, 31).slice(0, 8) + '01';  // un año hacia adelante y dos hacia atrás
+  for (let i = 0; i < 36; i++) { op.push(f); f = mover(f, -1).slice(0, 8) + '01'; }
+  if (s.mes && !op.includes(s.desde)) op.push(s.desde);
+  return `<div class="periodo"><button data-a="periodo" data-p="semana" aria-pressed="${!s.mes}">Semana</button><button data-a="periodo" data-p="mes" aria-pressed="${s.mes}">Mes</button>
+    ${s.mes ? `<select id="mes" aria-label="Elegir mes">${op.map(m => `<option value="${m}"${m === s.desde ? ' selected' : ''}>${mesTxt(m)}</option>`).join('')}</select>` : `<input type="date" id="fecha" aria-label="Elegir fecha" value="${E.fecha || (s.ultima || !s.reuniones.length ? s.desde : s.reuniones[0].fecha)}">`}</div>`;
+}
+function porReunion(s, ps) {
+  if (!s.reuniones.length || !ps.length) return '';
+  return `<section class="sec"><h2>&#x1F4CA; Asistencia por clase</h2><ul class="lista">${s.reuniones.map((r, i) => { const a = ps.filter(p => p.estados[i] === 'A').length, t = ps.filter(p => p.estados[i]).length;
+    return `<li><strong style="flex:1 1 180px">${esc(r.nombre)}, ${fechaTxt(r.fecha, { day: 'numeric', month: 'long' })}</strong><div class="barra"><i style="width:${r.abierta ? a / ps.length * 100 : t ? a / t * 100 : 0}%"></i></div><span>${r.abierta ? `Van ${a} de ${ps.length}` : t ? `${a} de ${t} (${Math.round(a / t * 100)} %)` : 'No se pasó lista'}</span></li>` }).join('')}</ul></section>`;
+}
+function avance(ps) {
+  const g = {};
+  ps.filter(ES.F).forEach(p => { const x = g[p.grupo] = g[p.grupo] || { t: 0, c: 0 }; x.t++; if (!p.pendiente) x.c++; });
+  const k = Object.keys(g); if (!k.length) return '';
+  return `<section class="sec"><h2>&#x1F4AC; Seguimiento de las faltas por curso</h2><ul class="lista">${k.map(id => `<li><strong style="flex:1 1 180px">${esc(nombreG(id))}</strong>
+    <div class="barra"><i style="width:${g[id].c / g[id].t * 100}%"></i></div><span>${g[id].c} de ${g[id].t} con seguimiento</span></li>`).join('')}</ul></section>`;
+}
+
+/* Personas */
+VISTAS.personas = async () => { E.personas = await api('personas'); return () => {
+  $('#vista').innerHTML = `${E.deGrupos ? `<button class="volver" data-a="ir" data-v="usuarios">${icono('atras')}Regresar a los cursos</button>` : ''}<div class="fila"><h1 class="crece">Niños</h1>${admin() ? '<button data-a="ir" data-v="repetidas">Buscar repetidos</button><button data-a="listado">Subir listado</button>' : ''}<button class="main" data-a="nueva">Inscribir niño</button></div>
+    <div class="fila" style="margin-top:18px"><input class="crece" id="buscap" type="search" placeholder="Buscar niño, acudiente o teléfono" aria-label="Buscar niño">${filtroG('grupop')}
+
+    <label class="check"><input type="checkbox" id="inact">Mostrar retirados</label></div><div id="res"></div>`;
+  listaPersonas(); } };
+/* Años cumplidos a hoy. Sin fecha de nacimiento, la edad que traía el listado de Excel. */
+const edad = f => { const n = f && /^\d{4}-/.test(f) ? E.hoy.slice(0, 4) - f.slice(0, 4) - (E.hoy.slice(5) < f.slice(5) ? 1 : 0) : -1; return n < 0 ? '' : n === 0 ? 'menos de 1 año' : n === 1 ? '1 año' : n + ' años'; };
+const edadDe = p => { const n = edad(p.nacimiento), l = !n && /Edad en el listado: (\d{1,2})\b/.exec(p.notas || ''); return n || (l ? l[1] + ' años' : ''); };
+function listaPersonas() {
+  const ps = E.personas.filter(p => coincide(p, $('#buscap').value) && enGrupo(p) && ($('#inact').checked || p.activo === 'si'));
+  $('#res').innerHTML = ps.length ? `<ul class="lista">${ps.map(p => `<li class="decurso"${conColor(colorG(p.grupo))}>${bicho(p.id)}<div class="quien"><button data-a="persona" data-id="${esc(p.id)}">${esc(p.nombre)}</button>
+    <div class="chico soft">${edadDe(p) ? esc(edadDe(p)) + ' · ' : ''}<span class="chip">${esc(nombreG(p.grupo))}</span></div><div class="chico soft">${[p.acudiente, p.telefono].filter(Boolean).map(esc).join(' · ') || 'Sin datos de contacto'}</div>${CUIDA(p)}
+    ${p.activo === 'si' ? '' : '<span class="tag">Retirado</span>'}${p.activo === 'si' && !p.salud ? '<span class="tag E">Faltan datos de salud</span>' : ''}${p.activo === 'si' && fuera(p) ? '<span class="tag E">&#x1F388; Por su edad le toca otro curso</span>' : ''}${p.telefono && p.verificado !== 'si' ? tagWa(p) : ''}</div>
+    ${p.telefono && p.verificado !== 'si' ? `<button data-a="verificar" data-id="${esc(p.id)}">Verificar WhatsApp</button>` : ''}<button data-a="editar" data-id="${esc(p.id)}" aria-label="Editar a ${esc(p.nombre)}">Editar</button>
+    ${admin() ? `<select class="grupop" data-asigna="${esc(p.id)}" aria-label="Curso de ${esc(p.nombre)}">${eligeG(p.grupo)}</select>` : ''}</li>`).join('')}</ul>`
+    : `<div class="vacio"><h2>${E.personas.length ? 'Sin resultados' : 'Aún no hay niños inscritos'}</h2><p>${E.personas.length ? 'Prueba con otro nombre.' : 'Usa "Inscribir niño" para empezar.'}</p></div>`;
+}
+const abrir = (h, ficha) => { const d = $('#dlg');
+  d.dataset.volver = d.open ? d.dataset.ficha || '' : ''; d.dataset.ficha = ficha || '';
+  d.innerHTML = (/^<(form|div class="conv")/.test(h) ? `<button type="button" class="volver" data-a="volver">${icono('atras')}Regresar</button>` : '') + h; if (!d.open) d.showModal(); d.scrollTop = 0; };
+const campo = (n, t, v, x) => { const i = `<input id="c-${n}" name="${n}" value="${esc(v)}" ${x || ''}>`; return `<label>${t}${/type="password"/.test(x) ? conOjo(i) : i}</label>`; };
+const SEXO = { F: 'Niña', M: 'Niño' };
+const elige = (n, t, l, v, x = 'required') => `<label>${t}<select id="c-${n}" name="${n}" ${x}><option value="">Elige</option>${l.map(o => { const [k, y] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}"${String(k) === String(v ?? '') ? ' selected' : ''}>${esc(y)}</option>`; }).join('')}</select></label>`;
+const PARIENTES = ['Mamá', 'Papá', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Hermana', 'Hermano', 'Otro'];
+/* Edades de un curso y si a un niño ya le toca otro. */
+const edades = g => g.desde === '' ? '' : g.desde === g.hasta ? `${g.desde} ${g.desde === '1' ? 'año' : 'años'}` : `${g.desde} a ${g.hasta} años`;
+const fuera = p => { const g = E.grupos.find(x => x.id === p.grupo), n = /^menos/.test(edadDe(p)) ? 0 : parseInt(edadDe(p)); return g && g.desde !== '' && n >= 0 && (n < +g.desde || n > +g.hasta); };
+const CUIDA = p => p.salud && p.salud !== 'Ninguna' ? `<span class="cuida">&#x26A0;&#xFE0F; ${esc(p.salud)}</span>` : '';
+const pie = (t, extra) => `<p class="err" role="alert"></p><div class="fila"><button class="main">${t}</button><button type="button" data-a="cerrar">Cancelar</button>${extra || ''}</div>`;
+
+/* Fichas repetidas (solo administrador) */
+VISTAS.repetidas = async () => { const d = await api('repetidas'); E.parejas = d.parejas; return () => {
+  const ficha = f => `<div class="gemela">${bicho(f.id)}<div><strong>${esc(f.nombre)}</strong>${f.retirada ? ' <span class="tag">Retirado</span>' : ''}<div class="chico soft">${esc(f.grupo)}<br>Celular: ${esc(f.telefono) || 'sin dato'}<br>Nacimiento: ${corta(f.nacimiento) || 'sin dato'}<br>Inscripción: ${corta(f.inscrita) || 'sin dato'}<br>Vino ${f.vino} ${f.vino === 1 ? 'vez' : 'veces'}, ${f.seguimientos} ${f.seguimientos === 1 ? 'seguimiento' : 'seguimientos'}</div></div></div>`;
+  $('#vista').innerHTML = `<button class="volver" data-a="ir" data-v="personas">${icono('atras')}Regresar</button><h1>Buscar repetidos</h1>
+    <p class="soft" style="margin-top:8px">Niños con nombre parecido o la misma fecha de nacimiento. A los hermanos no se les confunde por compartir el celular. Revisa cada pareja y decide.</p>
+    ${d.total > d.parejas.length ? `<p>Hay ${d.total} parejas. Aquí salen las ${d.parejas.length} más parecidas; al resolverlas aparecen las demás.</p>` : ''}
+    ${d.parejas.length ? d.parejas.map((x, i) => `<article class="reu"><p style="margin:0 0 12px"><span class="tag E">${x.igual ? 'Casi seguro es el mismo' : 'Puede ser el mismo'}</span> Coincide: ${esc(juntos(x.porque))}</p><div class="gemelas">${x.fichas.map(ficha).join('')}</div>
+      <div class="acc" style="margin-top:14px"><button class="main" data-a="unir" data-i="${i}">Es el mismo, unir</button><button data-a="distintas" data-i="${i}">Son distintos</button></div></article>`).join('')
+      : '<div class="vacio"><h2>No hay fichas repetidas</h2><p>Si más adelante aparece alguna parecida, la verás aquí.</p></div>'}`; }; };
+function formUnir(x) {
+  const mas = x.fichas[1].vino + x.fichas[1].seguimientos > x.fichas[0].vino + x.fichas[0].seguimientos ? 1 : 0;
+  abrir(`<form id="f-unir" data-a1="${esc(x.fichas[0].id)}" data-b1="${esc(x.fichas[1].id)}"><h2>Unir dos fichas</h2><fieldset><legend>¿Cuáles datos se conservan?</legend>
+    ${x.fichas.map((f, i) => `<label class="check" style="margin-top:10px"><input type="radio" name="queda" value="${esc(f.id)}"${i === mas ? ' checked' : ''}><span><strong>${esc(f.nombre)}</strong><br><span class="chico soft">${esc([f.telefono, corta(f.nacimiento), f.grupo].filter(Boolean).join(', '))}</span></span></label>`).join('')}</fieldset>
+    <p>La asistencia y los seguimientos de las dos quedan juntos en esa ficha. Si algún dato no coincide, el otro se guarda en las notas.</p>
+    <p><strong>La otra ficha se borra y esto no se puede deshacer.</strong></p>${pie('Unir fichas')}</form>`);
+}
+
+/* Informes (solo administrador) */
+const verDato = (v, t) => v === '' ? '' : t === 'f' ? v.split('-').reverse().join('/') : t === '%' ? v + '%' : String(v);
+/* Historial de cambios */
+VISTAS.historial = async () => { E.his = { tipo: E.hisTipo || '', busca: '', cuantos: 50 }; E.hisTipo = ''; const d = await api('historial', { tipo: E.his.tipo, cuantos: 50 }); return () => {
+  $('#vista').innerHTML = `<button class="volver" data-a="ir" data-v="ajustes">${icono('atras')}Regresar a Ajustes</button><h1>Historial de cambios</h1><p class="soft" style="margin-top:8px">Quién cambió qué y cuándo, desde que se agregó esta opción. Se conservan los últimos 5.000 cambios.</p>
+    <div class="fila" style="margin-top:18px"><input class="crece" id="his-busca" type="search" placeholder="Buscar por nombre o cambio" aria-label="Buscar en el historial"><select class="crece" id="his-tipo" aria-label="Filtrar por tema"><option value="">Todos los temas</option>${d.tipos.map(t => `<option${t === E.his.tipo ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div><div id="his" aria-live="polite"></div>`;
+  pintaHistorial(d); }; };
+function pintaHistorial(d) {
+  let dia = '';
+  $('#his').innerHTML = d.cambios.length ? d.cambios.map(c => { const f = c.cuando.slice(0, 10), t = f === dia ? '' : `${dia ? '</ul>' : ''}<h2 style="margin-top:22px;font-size:20px">${f === E.hoy ? 'Hoy' : f === mover(E.hoy, -1) ? 'Ayer' : fechaTxt(f, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h2><ul class="lista">`; dia = f;
+    return `${t}<li><div class="quien"><strong>${esc(c.quien)}</strong><div>${esc(c.que)}</div><div class="soft chico">${esc(c.cuando.slice(11, 16))} · ${esc(c.tipo)}</div></div></li>`; }).join('') + '</ul>' + (d.total > d.cambios.length ? `<button data-a="masH" style="margin-top:14px;width:100%">Ver más (${d.total - d.cambios.length})</button>` : '')
+    : `<div class="vacio"><h2>${E.his.tipo || E.his.busca ? 'Nada con esa búsqueda' : 'Todavía no hay cambios'}</h2></div>`;
+}
+async function buscaHistorial() { if (!$('#his')) return; const v = E.his.vez = (E.his.vez || 0) + 1, { tipo, busca, cuantos } = E.his; try { const d = await api('historial', { tipo, busca, cuantos }, true); if (E.his.vez === v && $('#his')) pintaHistorial(d); } catch (x) { aviso(x.message); } }
+let espereH;
+VISTAS.informes = async () => {
+  const rs = E.reuniones = await api('reuniones'), hoy = E.hoyR = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), pasadas = rs.filter(r => r.cuando <= 0);
+  E.inf = E.inf || { tipo: 'general', anio: '', mes: hoy.slice(0, 7), grupo: '', dia: (pasadas.find(r => !r.cancelada) || { fecha: hoy }).fecha };
+  const dias = [...new Map(pasadas.map(r => [r.fecha, r])).values()];
+  if (dias.length && !dias.some(r => r.fecha === E.inf.dia)) E.inf.dia = dias[0].fecha;
+  if (E.inf.grupo !== '-' && !E.grupos.some(g => g.id === E.inf.grupo)) E.inf.grupo = '';
+  const d = await api('informe', E.inf), i = E.inf, primero = pasadas.length ? pasadas[pasadas.length - 1].fecha : hoy, meses = [], anios = [];
+  for (let m = hoy.slice(0, 7); m >= primero.slice(0, 7) || !meses.length;) { meses.push(m); if (!anios.includes(m.slice(0, 4))) anios.push(m.slice(0, 4)); m = mover(m + '-01', -1).slice(0, 7); }
+  E.informe = d;
+  return () => {
+    const op = (l, v, t) => l.map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${t ? t(x) : x}</option>`).join('');
+    $('#vista').innerHTML = `<h1>Informes</h1><div class="fila" style="margin-top:18px">${[['general', 'General'], ['mes', 'Por mes'], ['dia', 'Por día de clase']].map(([k, t]) => `<button data-a="tipoInf" data-t="${k}" class="${i.tipo === k ? 'elegido' : ''}" aria-pressed="${i.tipo === k}">${t}</button>`).join('')}
+      ${i.tipo === 'general' ? `<select id="inf-anio" class="corto" aria-label="Año"><option value="">Todas las fechas</option>${op(anios, i.anio)}</select>` : i.tipo === 'mes' ? `<select id="inf-mes" class="corto" aria-label="Mes">${op(meses, i.mes, m => fechaTxt(m + '-01', { month: 'long', year: 'numeric' }))}</select>` : dias.length ? `<select id="inf-dia" class="corto ancho" aria-label="Día de clase">${dias.map(r => `<option value="${r.fecha}"${r.fecha === i.dia ? ' selected' : ''}>${fechaTxt(r.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${r.cancelada ? ' (cancelada)' : ''}</option>`).join('')}</select>` : ''}
+      <select id="inf-grupo" class="corto" aria-label="Curso"><option value="">Todos los cursos</option>${opcionesG(i.grupo)}<option value="-"${i.grupo === '-' ? ' selected' : ''}>Sin curso</option></select></div>
+      <div class="fila" style="margin-top:12px"><button class="main" data-a="bajar" data-f="pdf">Descargar PDF</button><button data-a="bajar" data-f="xlsx">Descargar Excel</button></div>
+      <h2 class="tit">${esc(d.titulo)}: ${esc(d.periodo)}</h2>
+      ${d.canceladas.map(c => `<p class="nov"><strong>Clase cancelada.</strong> ${esc(c)}</p>`).join('')}${d.sinReunion && !d.canceladas.length ? '<p class="nov">Ese día no hubo clase.</p>' : ''}
+      <dl class="cifras">${d.resumen.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${d.tablas.map(t => `<h3 style="margin-top:26px">${esc(t.nombre)}</h3><div class="tabla" tabindex="0" role="region" aria-label="${esc(t.nombre)}"><table><thead><tr>${t.columnas.map(c => `<th${c[2] === 'n' || c[2] === '%' ? ' class="num"' : ''}>${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${t.filas.slice(0, 15).map(f => `<tr>${f.map((v, j) => `<td${['n', '%'].includes(t.columnas[j][2]) ? ' class="num"' : ''}>${esc(verDato(v, t.columnas[j][2]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        ${t.filas.length > 15 ? `<p class="soft chico">Aquí salen 15 de ${t.filas.length}. El PDF y el Excel las traen todas.</p>` : ''}`).join('')}`;
+  };
+};
+const bajar = (partes, tipo, nombre) => { const u = URL.createObjectURL(new Blob(partes, { type: tipo })), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+
+/* PDF hecho aquí mismo: hoja A4 horizontal con la letra Helvetica, que todo lector de PDF ya trae. */
+const ANCHOS = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const RAROS = { '\u2013': '-', '\u2014': '-', '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"', '\u2026': '...', '\u2022': '-', '\u20ac': 'EUR' };
+const limpiaPdf = t => [...String(t).normalize('NFC').replace(/[\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2022\u20ac]/g, c => RAROS[c]).replace(/\s+/g, ' ')].filter(c => { const n = c.codePointAt(0); return n >= 32 && n < 256 && !(n > 126 && n < 160); }).join('');
+const anchoPdf = (t, tam, negra) => [...t].reduce((n, c) => n + (ANCHOS[c.normalize('NFD').charCodeAt(0) - 32] || 556), 0) * tam / 1000 * (negra ? 1.08 : 1);
+function renglones(t, ancho, tam, negra) {
+  const l = []; let r = '';
+  for (let p of limpiaPdf(t).trim().split(' ')) {
+    if (r && anchoPdf(r + ' ' + p, tam, negra) <= ancho) { r += ' ' + p; continue; }
+    if (r) l.push(r);
+    while (anchoPdf(p, tam, negra) > ancho && p.length > 1) { let n = p.length - 1; while (n > 1 && anchoPdf(p.slice(0, n), tam, negra) > ancho) n--; l.push(p.slice(0, n)); p = p.slice(n); }
+    r = p;
+  }
+  if (r || !l.length) l.push(r);
+  return l;
+}
+function hacerPdf(d, grupo) {
+  const W = 842, H = 595, M = 36, util = W - 2 * M, hojas = []; let c, y;
+  const hex = t => '<' + [...t].map(x => x.charCodeAt(0).toString(16).padStart(2, '0')).join('') + '>';
+  const txt = (t, x, yy, tam, negra, color) => { t = limpiaPdf(t); c.push(`BT ${color || '0.09 0.08 0.23'} rg /F${negra ? 2 : 1} ${tam} Tf ${x.toFixed(1)} ${(H - yy).toFixed(1)} Td ${hex(t)} Tj ET`); };
+  const caja = (x, yy, w, h, color) => c.push(`${color} rg ${x.toFixed(1)} ${(H - yy - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+  const hoja = () => { hojas.push(c = []); y = M; };
+  hoja(); caja(0, 0, W, 74, '0.18 0.23 1');
+  txt(d.titulo + ': ' + d.periodo, M, 36, 20, true, '1 1 1'); txt(renglones(grupo, util, 11)[0], M, 56, 11, false, '1 1 1'); y = 92;
+  const w = util / d.resumen.length;
+  d.resumen.forEach(([k, v], i) => { caja(M + i * w, y, w - 6, 48, '0.93 0.94 1'); txt(v, M + i * w + 8, y + 22, 15, true); renglones(k, w - 18, 7.5).slice(0, 2).forEach((l, j) => txt(l, M + i * w + 8, y + 33 + j * 9, 7.5)); });
+  y += 66;
+  d.canceladas.forEach(t => renglones('Clase cancelada. ' + t, util, 10).forEach(l => { txt(l, M, y + 4, 10); y += 13; }));
+  if (d.sinReunion && !d.canceladas.length) { txt('Ese día no hubo clase.', M, y + 4, 10); y += 16; }
+  d.tablas.forEach(t => {
+    const suma = t.columnas.reduce((n, k) => n + k[1], 0), an = t.columnas.map(k => k[1] / suma * util), xs = an.map((_, i) => M + an.slice(0, i).reduce((a, b) => a + b, 0)), num = i => ['n', '%'].includes(t.columnas[i][2]);
+    const pinta = (celdas, negra, fondo) => { const alto = Math.max(...celdas.map(l => l.length)) * 10 + 7; if (fondo) caja(M, y, util, alto, fondo);
+      celdas.forEach((ls, i) => ls.forEach((l, j) => txt(l, num(i) ? xs[i] + an[i] - 6 - anchoPdf(l, 8, negra) : xs[i] + 5, y + 11 + j * 10, 8, negra))); y += alto; };
+    const cab = t.columnas.map((k, i) => renglones(k[0], an[i] - 11, 8, true)), altoCab = Math.max(...cab.map(l => l.length)) * 10 + 7;
+    const titulo = sigue => { txt(t.nombre + (sigue ? ' (continuación)' : ''), M, y + 12, 13, true); y += 20; pinta(cab, true, '0.82 0.86 1'); };
+    const filas = t.filas.map(f => f.map((v, i) => { const l = renglones(verDato(v, t.columnas[i][2]), an[i] - 11, 8); return l.length > 35 ? l.slice(0, 34).concat('... (completo en el Excel)') : l; }));
+    const alto = f => Math.max(...f.map(l => l.length)) * 10 + 7;
+    if (y + 20 + altoCab + alto(filas[0]) > H - 40) hoja();
+    titulo();
+    filas.forEach((f, n) => { if (y + alto(f) > H - 40) { hoja(); titulo(true); } pinta(f, false, n % 2 ? '0.965 0.968 0.99' : ''); });
+    y += 18;
+  });
+  hojas.forEach((h, i) => { c = h; txt(`Generado el ${verDato(d.generado, 'f')}. Contiene datos personales: compártelo solo con quien deba verlo.`, M, H - 18, 7.5, false, '0.35 0.35 0.45'); const p = `Página ${i + 1} de ${hojas.length}`; txt(p, W - M - anchoPdf(p, 7.5), H - 18, 7.5, false, '0.35 0.35 0.45'); });
+  const obj = ['<</Type/Catalog/Pages 2 0 R/Lang(es)>>', `<</Type/Pages/Count ${hojas.length}/Kids[${hojas.map((_, i) => 6 + i * 2 + ' 0 R').join(' ')}]>>`, ...['Helvetica', 'Helvetica-Bold'].map(f => `<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`), `<</Title${hex(limpiaPdf(d.titulo + ' ' + d.periodo))}>>`];
+  hojas.forEach((h, i) => { const s = h.join('\n'); obj.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${7 + i * 2} 0 R>>`, `<</Length ${s.length}>>\nstream\n${s}\nendstream`); });
+  let s = '%PDF-1.4\n'; const pos = obj.map((o, i) => { const n = s.length; s += `${i + 1} 0 obj\n${o}\nendobj\n`; return n; }), x = s.length;
+  return s + `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n${pos.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${obj.length + 1}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${x}\n%%EOF`;
+}
+
+/* Excel hecho aquí mismo: un .xlsx es un zip con textos dentro. Una hoja por tabla. */
+function hacerZip(archivos) {
+  const e = new TextEncoder(), tabla = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), partes = [], centro = []; let pos = 0;
+  const num = l => { const b = new Uint8Array(l.reduce((n, x) => n + x[0], 0)), v = new DataView(b.buffer); let i = 0; l.forEach(([t, n]) => { t === 2 ? v.setUint16(i, n, true) : v.setUint32(i, n, true); i += t; }); return b; };
+  archivos.forEach(([nombre, texto]) => { const n = e.encode(nombre), b = e.encode(texto); let crc = 0xffffffff; for (const x of b) crc = tabla[(crc ^ x) & 255] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
+    const datos = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 33], [4, crc], [4, b.length], [4, b.length], [2, n.length], [2, 0]];
+    partes.push(num([[4, 0x04034b50], ...datos]), n, b); centro.push(num([[4, 0x02014b50], [2, 20], ...datos, [2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n); pos += 30 + n.length + b.length; });
+  const largo = centro.reduce((n, b) => n + b.length, 0);
+  return [...partes, ...centro, num([[4, 0x06054b50], [2, 0], [2, 0], [2, archivos.length], [2, archivos.length], [4, largo], [4, pos], [2, 0]])];
+}
+function hacerExcel(d, grupo) {
+  const x = v => esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')), letra = i => String.fromCharCode(65 + i), cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', P = 'http://schemas.openxmlformats.org/', X = P + 'spreadsheetml/2006/main', R = P + 'officeDocument/2006/relationships';
+  const celda = (v, ref, s, t) => v === '' ? '' : t === 'f' ? `<c r="${ref}" s="2"><v>${Date.parse(v) / 864e5 + 25569}</v></c>` : t === '%' ? `<c r="${ref}" s="3"><v>${v / 100}</v></c>` : typeof v === 'number' ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const usados = {}, titulo = n => { const b = n.replace(/[\[\]:*?\/\\']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28); let t = b, i = 2; while (usados[t.toLowerCase()]) t = b + ' ' + i++; usados[t.toLowerCase()] = 1; return t; };
+  const info = [['Curso', grupo], ['Informe', d.titulo], ['Periodo', d.periodo], ['Generado', verDato(d.generado, 'f')], ...d.canceladas.map(c => ['Clase cancelada', c]), ...d.resumen];
+  const hojas = [[titulo('Resumen'), `<cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="2" width="44" customWidth="1"/></cols><sheetData>${info.map((f, i) => `<row r="${i + 1}">${celda(f[0], 'A' + (i + 1), 4)}${celda(f[1], 'B' + (i + 1), 5)}</row>`).join('')}</sheetData>`],
+    ...d.tablas.map(t => { const u = letra(t.columnas.length - 1); return [titulo(t.nombre), `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${t.columnas.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.max(13, c[0].length + 4, c[2] ? 0 : Math.min(60, c[1] * 1.3))}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${t.columnas.map((c, i) => celda(c[0], letra(i) + 1, 1)).join('')}</row>${t.filas.map((f, n) => `<row r="${n + 2}">${f.map((v, i) => celda(v, letra(i) + (n + 2), typeof v === 'number' ? 0 : 5, t.columnas[i][2])).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${u}${t.filas.length + 1}"/>`]; })];
+  const fmt = (n, f, r, a) => `<xf numFmtId="${n}" fontId="${f}" fillId="${r}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top"${a || ''}/></xf>`;
+  return hacerZip([['[Content_Types].xml', `${cab}<Types xmlns="${P}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `${cab}<Relationships xmlns="${P}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${cab}<workbook xmlns="${X}" xmlns:r="${R}"><sheets>${hojas.map((h, i) => `<sheet name="${x(h[0])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${cab}<Relationships xmlns="${P}package/2006/relationships">${hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${hojas.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `${cab}<styleSheet xmlns="${X}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F3BFF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">${fmt(0, 0, 0)}${fmt(0, 1, 2, ' wrapText="1"')}${fmt(164, 0, 0)}${fmt(9, 0, 0)}${fmt(0, 2, 0)}${fmt(0, 0, 0, ' horizontal="left" wrapText="1"')}</cellXfs></styleSheet>`],
+    ...hojas.map((h, i) => [`xl/worksheets/sheet${i + 1}.xml`, `${cab}<worksheet xmlns="${X}">${h[1]}</worksheet>`])]);
+}
+
+/* Avisa si la persona parece estar ya inscrita. Al guardar, además, pide decidir. */
+function pintaParecidas(g, decidir) {
+  const c = $('#parecidas'); if (!c) return;
+  c.hidden = !g.parecidas.length;
+  c.innerHTML = `<strong>&#x26A0;&#xFE0F; ${g.bloqueada ? 'Este niño ya está inscrito' : 'Puede que ya esté inscrito'}</strong>
+    <ul style="margin:8px 0;padding-left:20px">${g.parecidas.map(x => `<li><strong>${esc(x.nombre)}</strong>, ${esc(x.grupo)}${x.retirada ? ' (retirado: el administrador puede reactivarlo)' : ''}<br><span class="chico">Coincide: ${esc(juntos(x.porque))}</span></li>`).join('')}</ul>
+    ${g.bloqueada ? '<p>Tiene el mismo nombre y la misma fecha de nacimiento. Si de verdad es otro niño, pídele al administrador que lo inscriba.</p>'
+      : decidir ? '<div class="acc"><button type="button" class="main" data-a="cerrar">Es el mismo, no guardar</button><button type="button" data-a="otraPersona">Es otro niño, guardar</button></div>' : ''}`;
+}
+async function buscaParecidas(f) {
+  const v = k => f.elements[k].value.trim();
+  if (!v('nombre') || !(v('telefono') || v('nacimiento') || v('nombre').includes(' '))) return;
+  try { const g = await api('parecidas', { id: f.dataset.id, nombre: v('nombre'), telefono: v('telefono'), whatsapp: v('mismo') === 'no' ? v('whatsapp') : '', nacimiento: v('nacimiento') }, true);
+    if (f.isConnected && !f.querySelector('.main').disabled) pintaParecidas(g); } catch {}
+}
+function formPersona(p) {
+  p = p || { activo: 'si' }; const cuida = p.salud && p.salud !== 'Ninguna', paso = (e, t, h) => `<section class="paso"><h3><span aria-hidden="true">${e}</span>${t}</h3>${h}</section>`;
+  abrir(`<form id="f-persona" novalidate data-id="${esc(p.id)}"><h2>${p.id ? 'Editar ficha' : 'Inscribir niño'}</h2>
+    <p class="soft chico">Lo que dice "opcional" puede quedar vacío.</p>
+    ${paso('&#x1F9D2;', 'El niño o la niña', `${campo('nombre', 'Nombre completo', p.nombre, 'required maxlength="120"')}
+    <div class="dos">${campo('nacimiento', 'Fecha de nacimiento', p.nacimiento, 'type="date" required')}${elige('sexo', 'Niño o niña', Object.entries(SEXO), p.sexo)}
+    ${campo('colegio', 'Colegio (opcional)', p.colegio, 'maxlength="120"')}${campo('grado', 'Grado (opcional)', p.grado, 'maxlength="40"')}</div>
+    <div id="parecidas" class="avisor" style="margin:0" role="status" hidden></div>
+    ${admin() || (p.id && E.grupos.length > 1) ? `<label>Curso<select id="c-grupo" name="grupo">${admin() ? '<option value="">Automático, según su edad</option>' : ''}${opcionesG(p.grupo)}</select></label>` : p.id ? '' : '<p class="soft chico">La app le asigna el curso según su edad.</p>'}`)}
+    ${paso('&#x1F46A;', 'Acudiente', `<div class="dos">${campo('acudiente', 'Nombre del acudiente', p.acudiente, 'required maxlength="120"')}${elige('parentesco', 'Parentesco', PARIENTES, p.parentesco)}</div>
+    ${campo('telefono', 'Celular del acudiente', p.telefono, 'type="tel" required')}
+    <fieldset><legend>¿Este es el mismo número de WhatsApp?</legend><label class="check"><input type="radio" name="mismo" id="c-mismo-si" value="si"${p.whatsapp ? '' : ' checked'}>Sí</label><label class="check"><input type="radio" name="mismo" id="c-mismo-no" value="no"${p.whatsapp ? ' checked' : ''}>No</label></fieldset>
+    <div id="otrowa"${p.whatsapp ? '' : ' hidden'}>${campo('whatsapp', 'Número de WhatsApp', p.whatsapp, 'type="tel"' + (p.whatsapp ? ' required' : ''))}</div>
+    ${p.id && p.telefono ? `<div>${tagWa(p)}</div>` : ''}
+    <div class="dos">${campo('direccion', 'Dirección', p.direccion, 'required')}${campo('correo', 'Correo (opcional)', p.correo, 'type="email"')}
+    ${campo('acudiente2', 'Otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}</div>`)}
+    ${paso('&#x1F6E1;&#xFE0F;', 'Salud y salida', `${elige('alergias', '¿Tiene alergias o necesita algún cuidado de salud?', [['no', 'No, ninguno'], ['si', 'Sí']], cuida ? 'si' : p.salud ? 'no' : '')}
+    <div id="cualsalud"${cuida ? '' : ' hidden'}><label>¿Cuál? Escribe qué hay que cuidar<textarea id="c-salud" name="salud" maxlength="500"${cuida ? ' required' : ''}>${esc(cuida ? p.salud : '')}</textarea></label></div>
+    <label>¿Quién más lo puede recoger? (opcional)<textarea id="c-recogen" name="recogen" maxlength="300" style="min-height:64px" placeholder="Por ejemplo: su abuela Rosa Díaz">${esc(p.recogen)}</textarea></label>`)}
+    <label>Notas (opcional)<textarea id="c-notas" name="notas">${esc(p.notas)}</textarea></label>
+    ${admin() && p.id ? `<label class="check"><input type="checkbox" name="activo"${p.activo === 'si' ? ' checked' : ''}>Sigue asistiendo a la escuela</label>` : ''}
+    ${pie('Guardar', admin() && p.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : '')}</form>`);
+}
+/* La ficha abre enseguida con los datos que ya se tienen, y la historia llega después. */
+async function verPersona(id) {
+  const m = reciente(llave('personas')), p = m && JSON.parse(m.t).find(x => x.id === id), dlg = $('#dlg');
+  if (!p) return pintaPersona(id, await api('persona', { id }));
+  pintaPersona(id, { persona: p, asistencia: [], seguimientos: [], espera: true });
+  const esta = E.hist; let d;
+  try { d = await api('persona', { id }); } catch (x) { if (E.hist === esta && $('#hist')) $('#hist').innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
+  if (E.hist !== esta) return;  // ya se está viendo otra ficha
+  E.hist = d;
+  if (!dlg.open || dlg.dataset.ficha !== id || !$('#hist')) { E.det = d.persona; return; }
+  if (JSON.stringify(d.persona) !== JSON.stringify(p)) { const v = dlg.dataset.volver; pintaPersona(id, d); dlg.dataset.volver = v; } else $('#hist').innerHTML = historia();
+}
+function pintaPersona(id, d) {
+  const p = d.persona; E.det = p; E.hist = d; E.anio = E.hoy.slice(0, 4); E.mesF = E.hoy.slice(0, 7);
+  const dato = (n, v) => v ? `<div><span class="soft chico">${n}</span><br>${esc(v)}</div>` : '';
+  abrir(`<div style="display:grid;gap:16px">${E.deNombres ? `<div><button data-a="nombres">${icono('atras')}Regresar</button></div>` : ''}<div class="fila ficha">${bicho(p.id)}<h2 style="flex:1 1 130px">${esc(p.nombre)}</h2><button data-a="cerrar">Cerrar</button></div>
+    <div class="acc"><button class="main" data-a="registrar" data-id="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Seguimiento</button>${admin() ? `<button class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : ''}</div>
+    ${p.salud ? CUIDA(p) || '<span class="cuida bien">&#x1F49A; Sin alergias ni cuidados especiales</span>' : '<span class="cuida">Faltan los datos de salud</span>'}
+    <div class="datos">${dato('Edad', edadDe(p))}${dato('Cumpleaños', corta(p.nacimiento))}${dato('Niño o niña', SEXO[p.sexo])}${dato('Curso', nombreG(p.grupo))}${dato('Colegio', p.colegio)}${dato('Grado', p.grado)}</div>
+    <h3>&#x1F46A; Su familia</h3><div>${tagWa(p)}</div>
+    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Correo', p.correo)}${dato('Dirección', p.direccion)}${dato('Otro contacto', [p.acudiente2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
+    ${p.notas ? `<p style="white-space:pre-wrap">${esc(p.notas)}</p>` : ''}
+    <div id="hist">${d.espera ? '<p class="soft">Cargando su historia…</p>' : historia()}</div></div>`, id);
+}
+/* Historia de una persona: resumen del año y, debajo, solo el mes elegido. */
+const MEDIO = { WhatsApp: '&#x1F4AC; Se le escribió por WhatsApp', Llamada: '&#x1F4DE; Se le llamó', SMS: '&#x2709;&#xFE0F; Se le envió un SMS', Visita: '&#x1F3E0; Se le visitó', Otro: '&#x1F4CC; Otro medio' };
+const delMes = m => ({ a: E.hist.asistencia.filter(x => x.fecha.startsWith(m)), s: E.hist.seguimientos.filter(x => x.cuando.startsWith(m)) });
+const mesesCon = y => [...Array(12)].map((_, i) => `${y}-${String(i + 1).padStart(2, '0')}`);
+/* A cuál horario viene más, según lo anotado en el año. */
+const suele = l => { const v = l.filter(a => a.estado === 'A' && a.paso && a.paso.horario), n = {}; v.forEach(a => susHoras(a.paso).forEach(h => { n[h] = (n[h] || 0) + 1; })); const k = Object.keys(n).sort((a, b) => n[b] - n[a]); return k.length ? `<p>&#x1F552; ${k.length > 1 && n[k[0]] === n[k[1]] ? 'Viene igual a varios horarios' : 'Suele venir de <strong>' + horaTxt(k[0]) + '</strong>'}: ${k.sort().map(h => `${n[h]} ${n[h] === 1 ? 'vez' : 'veces'} de ${horaTxt(h)}`).join(', ')}.</p>` : ''; };
+function historia() {
+  const y = E.anio, hoyM = E.hoy.slice(0, 7), fue = l => l.filter(a => a.estado === 'A').length;
+  const anios = [...new Set([hoyM, ...E.hist.asistencia.map(a => a.fecha), ...E.hist.seguimientos.map(x => x.cuando)].map(f => f.slice(0, 4)))].sort().reverse();
+  const l = delMes(y).a, m = E.mesF, d = delMes(m), nombre = fechaTxt(m + '-01', { month: 'long', year: 'numeric' }), vino = fue(d.a), exc = d.a.filter(a => a.estado === 'E').length;
+  const meses = mesesCon(y).map(k => { const { a, s } = delMes(k), corto = fechaTxt(k + '-01', { month: 'short' });
+    return `<button data-a="verMes" data-m="${k}" aria-pressed="${k === m}"${a.length || s.length || k === hoyM ? '' : ' disabled'} aria-label="${fechaTxt(k + '-01', { month: 'long' })}: ${a.length ? `vino ${fue(a)} de ${a.length}` : 'sin clases'}"><span>${corto}</span><b>${a.length ? `${fue(a)}/${a.length}` : '-'}</b><i style="--p:${a.length ? fue(a) / a.length * 100 : 0}%"></i></button>` }).join('');
+  return `<div class="fila"><h3 class="crece">Año ${y}: ${l.length ? `vino ${fue(l)} de ${l.length} (${Math.round(fue(l) / l.length * 100)} %)` : 'sin clases todavía'}</h3>
+    ${anios.length > 1 ? `<select id="anio" aria-label="Elegir año" style="width:auto">${anios.map(a => `<option${a === y ? ' selected' : ''}>${a}</option>`).join('')}</select>` : ''}</div>
+    ${suele(l)}<div class="anio">${meses}</div>
+    <section class="sec" id="delmes"><h2>&#x1F4C5; Asistencia de ${nombre}</h2>${d.a.length ? `<div class="vinof"><div class="tv"><b>${vino}</b>${vino === 1 ? 'vez vino' : 'veces vino'}</div><div class="tf"><b>${d.a.length - vino}</b>${d.a.length - vino === 1 ? 'vez faltó' : 'veces faltó'}${exc ? ` (${exc} con excusa)` : ''}</div></div>
+      <div>${d.a.map(x => `<span class="tag ${x.estado}">${fechaTxt(x.fecha, { weekday: 'short', day: 'numeric', month: 'short' })}: ${x.estado === 'A' ? 'Vino' : ESTADO[x.estado]}</span>`).join('')}</div>${d.a.filter(x => x.paso).map(x => `<p>&#x1F697; ${fechaTxt(x.fecha, { day: 'numeric', month: 'short' })}${x.paso.horario ? `, de ${horasTxt(x.paso.horario)}` : ''}: ${x.paso.trajo ? `lo trajo ${esc(x.paso.trajo)}${hora(x.paso.llego)}` : 'sin anotar quién lo trajo'}. ${x.paso.recogio ? `Lo recogió ${esc(x.paso.recogio)}${hora(x.paso.salio)}.${x.paso.novedad ? ` <strong>No fue quien lo trajo: ${esc(x.paso.novedad)}</strong>` : ''}` : 'Sin anotar quién lo recogió.'}</p>`).join('')}${d.a.filter(x => x.excusa).map(x => `<p>&#x1F4DD; ${fechaTxt(x.fecha, { day: 'numeric', month: 'short' })}, no pudo por: ${esc(x.excusa)}</p>`).join('')}` : '<p class="soft">No hay clases registradas en este mes.</p>'}</section>
+    <section class="sec"><h2>&#x1F4DD; Seguimiento de ${nombre}</h2>${d.s.length ? `<ul class="lista">${d.s.map(x => `<li><div class="crece"><strong>${MEDIO[x.canal] || esc(x.canal)}</strong>
+      <div><span class="tag ${x.resultado === 'Contactado' ? 'A' : x.resultado === 'No respondió' ? '' : 'F'}">${esc(x.resultado)}</span>${x.motivo ? `<span class="tag E">Tema: ${esc(x.motivo)}</span>` : ''}</div>${x.nota ? `<p style="white-space:pre-wrap">${esc(x.nota)}</p>` : ''}
+      <div class="chico soft">${corta(x.cuando)} ${esc(x.cuando.slice(11))}, ${esc(x.por)}</div></div></li>`).join('')}</ul>` : `<p class="soft">Todavía no hay seguimientos en este mes.</p>`}</section>`;
+}
+function formSeg(id, nombre) {
+  const s = E.vista === 'semana' && E.sem, q = s && s.personas.find(p => p.id === id);
+  const semana = q && q.semanaPendiente || (s ? (E.hoy < s.desde ? s.desde : E.hoy > s.hasta ? s.hasta : E.hoy) : E.hoy);
+  abrir(`<form id="f-seg" data-id="${esc(id)}" data-semana="${semana}"><h2>Hablar con la familia de ${esc(nombre)}</h2>${E.det.acudiente ? `<p class="soft" style="margin:0">${esc([E.det.acudiente, E.det.parentesco].filter(Boolean).join(', '))}</p>` : ''}
+    <div class="acc">${botones(E.det)}</div>${E.det.telefono && sinSaludo(E.det) ? '<p class="tag A" style="justify-self:start">&#x1F44B; Es el primer mensaje: WhatsApp abre con tu saludo escrito</p>' : ''}
+    <div class="dos"><label>Medio<select id="c-canal" name="canal">${['WhatsApp', 'Llamada', 'SMS', 'Visita', 'Otro'].map(c => `<option>${c}</option>`).join('')}</select></label>
+    <label>Resultado<select id="c-resultado" name="resultado"><option value="Contactado">&#x2705; Contactado</option><option value="No respondió">&#x1F4F5; No respondió</option><option value="Requiere atención">&#x1F198; Requiere atención</option></select></label></div>
+    <label>Tema<select id="c-motivo" name="motivo"><option value="">Sin indicar</option>${['Saber cómo está', 'Salud', 'Familia', 'Comportamiento', 'Avances', 'Colegio', 'Viaje', 'Transporte', 'Necesita apoyo', 'Cumpleaños', 'Faltó a la clase', 'Otro'].map(m => `<option>${m}</option>`).join('')}</select></label>
+    <label>Observaciones<textarea id="c-nota" name="nota" placeholder="Qué contó la familia, qué necesitan, qué quedó pendiente"></textarea></label>${pie('Guardar seguimiento')}</form>`);
+}
+
+/* Reuniones y asistencia */
+/* Horas de inicio y fin; se pueden agregar hasta cuatro. */
+const filaHoras = (h = '') => `<div><input type="time" data-hi value="${h.slice(0, 5)}" aria-label="Desde"><span>a</span><input type="time" data-hf value="${h.slice(6)}" aria-label="Hasta"></div>`;
+const campoHorarios = l => `<div class="horarios">${(l && l.length ? l : ['']).map(filaHoras).join('')}</div><button type="button" class="masH" data-a="masHora">Agregar otro horario</button>`;
+const leeHoras = caja => [...caja.querySelectorAll('.horarios>div')].map(x => [x.querySelector('[data-hi]').value, x.querySelector('[data-hf]').value]).filter(([a, b]) => a || b).map(x => x.join('-'));
+const susHorarios = r => (r.horas || []).length ? `De ${r.horas.map(horaTxt).join(' y de ')}` : '';
+const DIAS = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
+VISTAS.reuniones = async () => { E.reuniones = await api('reuniones'); E.cuantasR = E.cuantasP = 5; return pintaReuniones; };
+function pintaReuniones() {
+  const au = E.config.auto, rs = E.reuniones, hoyT = rs.filter(r => r.cuando === 0), hoy = hoyT.filter(r => !r.cancelada), nohoy = hoyT.filter(r => r.cancelada), prox = rs.filter(r => r.cuando === 1).reverse(), hechas = rs.filter(r => r.cuando === -1);
+  const vivas = prox.filter(r => !r.cancelada), editar = r => admin() ? `<button data-a="reunion" data-id="${esc(r.id)}" aria-label="Editar ${esc(r.nombre)} del ${corta(r.fecha)}">Editar</button>` : '';
+  const dia = r => `${fechaTxt(r.fecha)} de ${r.fecha.slice(0, 4)}`;
+  const linea = (r, extra, boton) => `<li><div class="quien"><strong>${esc(r.nombre)}</strong><div class="soft">${dia(r)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</div>${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${extra}</div><div class="acc">${boton}${editar(r)}</div></li>`;
+  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Pasar lista</h1>${admin() ? '<button data-a="reunion">Nueva clase</button>' : ''}</div>
+    ${hoy.map(r => `<section class="hoyr"><h2>&#x1F4CB; La lista de hoy</h2><p><strong>${esc(r.nombre)}</strong>, ${dia(r)}</p>${susHorarios(r) ? `<p>&#x1F552; ${susHorarios(r)}</p>` : ''}
+      ${r.antes ? `<p>${novedad(r)}</p>` : ''}
+      <div class="acc"><button class="main" data-a="tomar" data-id="${esc(r.id)}">Pasar lista</button>${editar(r)}</div></section>`).join('')
+      || `<section class="hoyr"><h2>&#x1F4CB; Hoy no hay clase</h2>${nohoy.map(r => `<p>${novedad(r)}</p>`).join('')}<p>${vivas.length ? `La próxima es el ${dia(vivas[0])}.` : admin() ? 'Crea una con "Nueva clase" o programa el mes en Ajustes.' : 'Cuando el administrador programe una, aparecerá aquí.'}</p></section>`}
+    <div class="doscol"><section class="cuadro"><h2>&#x1F4C5; Próximas clases</h2>${prox.length ? `<ul class="lista">${prox.slice(0, E.cuantasP).map(r => linea(r, '', '')).join('')}</ul>${prox.length > E.cuantasP ? `<button data-a="masP" style="margin-top:12px;width:100%">Ver más (${prox.length - E.cuantasP})</button>` : ''}` : '<p class="soft">No hay clases programadas.</p>'}
+      ${admin() ? `<p class="soft chico" style="margin-top:12px">${`&#x1F501; ${diasMes(E.hoy.slice(0, 7)).length ? `Este mes se reúnen ${losDias(diasMes(E.hoy.slice(0, 7)))}. ` : ''}Los días de cada mes se eligen en Ajustes. Si una semana no hay, borra esa clase desde Editar.`}</p>` : ''}</section>
+    <section class="cuadro"><h2>&#x2705; Clases realizadas</h2>${hechas.length ? `<ul class="lista">${hechas.slice(0, E.cuantasR).map(r => linea(r, r.cancelada ? '' : `<div>${r.vinieron || r.faltaron ? `<span class="tag A">${r.vinieron} ${r.vinieron === 1 ? 'asistió' : 'asistieron'}</span><span class="tag F">${r.faltaron} ${r.faltaron === 1 ? 'faltó' : 'faltaron'}</span>` : '<span class="tag">No se pasó lista</span>'}</div>`,
+      r.cancelada ? '' : `<button data-a="tomar" data-id="${esc(r.id)}">Ver lista</button>`)).join('')}</ul>${hechas.length > E.cuantasR ? `<button data-a="masR" style="margin-top:12px;width:100%">Ver más (${hechas.length - E.cuantasR})</button>` : ''}` : '<p class="soft">Aquí quedarán las clases que ya pasaron.</p>'}</section></div>`;
+}
+/* Días de reunión de un mes: los ya elegidos o, si no se ha respondido, el día de siempre. */
+const diasMes = m => (E.config.meses || {})[m] || (E.config.auto.dia ? E.config.auto.dia.split(',') : []);
+const SEMANA = [1, 2, 3, 4, 5, 6, 0].map(String);
+const losDias = l => 'los ' + juntos(SEMANA.filter(i => l.includes(i)).map(i => DIAS[i]));
+/* Meses de un año que se pueden programar: los que ya pasaron no salen. */
+const mesesDe = a => Array.from({ length: 12 }, (_, i) => `${a}-${String(i + 1).padStart(2, '0')}`).filter(m => m >= E.hoy.slice(0, 7));
+const elMesP = () => `${$('#c-anioP').value}-${$('#c-mesP').value}`;
+/* Al cambiar el año se conserva el mes elegido, si todavía se puede. */
+function ponMeses(mes) { $('#c-mesP').innerHTML = mesesDe($('#c-anioP').value).map(m => `<option value="${m.slice(5)}"${m.slice(5) === mes ? ' selected' : ''}>${fechaTxt(m + '-01', { month: 'long' })}${(E.config.meses || {})[m] ? ' (ya programado)' : ''}</option>`).join(''); marcaMes(); }
+function formProgramar(mes) {
+  const y = +E.hoy.slice(0, 4), listos = E.config.meses || {}, meses = [y, y + 1].flatMap(a => mesesDe(a));
+  if (!meses.includes(mes)) mes = meses.find(m => !listos[m]) || meses[0];
+  abrir(`<form id="f-programar"><h2>&#x1F4C6; Programar un mes</h2><div class="mesanio"><label>Mes<select id="c-mesP" name="mes"></select></label><label>Año<select id="c-anioP" name="anio">${[y, y + 1].map(a => `<option${+mes.slice(0, 4) === a ? ' selected' : ''}>${a}</option>`).join('')}</select></label></div>
+    <fieldset id="diasP"><legend>¿Qué día o días se reúnen?</legend>${SEMANA.map(i => `<label class="check"><input type="checkbox" name="dias" value="${i}"><span>${DIAS[i][0].toUpperCase() + DIAS[i].slice(1)}</span></label>`).join('')}</fieldset>
+    <p class="nov" id="fechasP" role="status"></p><p class="soft chico">Si quitas un día, se borran sus clases de ese mes que nadie ha usado. Las que ya tienen asignaciones o asistencia se quedan.</p>${pie('Crear las fechas')}</form>`);
+  ponMeses(mes.slice(5));
+}
+function marcaMes() { const d = diasMes(elMesP()); document.querySelectorAll('#diasP input').forEach(i => { i.checked = d.includes(i.value); }); verFechasP(); }
+function verFechasP() {
+  const m = elMesP(), d = [...document.querySelectorAll('#diasP input:checked')].map(i => i.value), fs = [];
+  for (let n = 1; n <= new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(); n++) { const f = `${m}-${String(n).padStart(2, '0')}`; if (f >= E.hoy && d.includes(String(new Date(f + 'T00:00:00Z').getUTCDay()))) fs.push(fechaTxt(f, { weekday: 'short', day: 'numeric' })); }
+  $('#fechasP').textContent = !d.length ? 'Marca al menos un día.' : fs.length ? `${fs.length} ${fs.length === 1 ? 'fecha' : 'fechas'}: ${fs.join(' · ')}` : 'Ya no quedan esos días en este mes.';
+}
+function formReunion(r) {
+  r = r || { fecha: E.hoy, nombre: 'Clase' };
+  const borrar = r.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarReunion" data-id="${esc(r.id)}" data-txt="Borrar clase y su asistencia">Borrar</button>` : '';
+  if (r.cancelada) return abrir(`<div class="conv" style="display:grid;gap:14px"><h2>${esc(r.nombre)}</h2><p>${novedad(r)}</p><div class="acc"><button class="main" data-a="reactivar" data-id="${esc(r.id)}">Reactivar</button>${borrar}</div></div>`);
+  abrir(`<form id="f-reunion" data-id="${esc(r.id)}" data-fecha="${esc(r.id ? r.fecha : '')}" data-antes="${esc(r.antes)}"><h2>${r.id ? 'Cambiar' : 'Nueva'} clase</h2>${campo('nombre', 'Nombre', r.nombre, 'required maxlength="80"')}${campo('fecha', 'Fecha', r.fecha, 'type="date" required')}
+    <label class="check"><input type="checkbox" id="c-otroh" name="otroh"${r.horarios ? ' checked' : ''}><span>Ese día tiene un horario distinto al de siempre</span></label><div id="horasr"${r.horarios ? '' : ' hidden'}>${campoHorarios(r.horas)}<p class="soft chico" style="margin-top:8px">Si ese día hay una sola clase, deja un solo horario y borra las horas del otro.</p></div>
+    <label id="porque" hidden>¿Por qué cambia la fecha?<textarea id="c-cambio" name="cambio" maxlength="300" placeholder="Por ejemplo: es festivo"></textarea></label>
+    <p class="err" role="alert"></p><div class="fila"><button class="main">Guardar</button>${r.id ? `<button type="button" class="peligro" data-a="cancelar" data-id="${esc(r.id)}">Cancelar la clase</button>` : ''}${borrar}</div></form>`);
+}
+function formCancelar(r) {
+  abrir(`<form id="f-cancelar" data-id="${esc(r.id)}"><h2>&#x1F6AB; Cancelar la clase del ${diaMes(r.fecha)}</h2><p>No contará como falta para nadie. Si te equivocas, puedes reactivarla.</p>
+    <label>¿Por qué se cancela?<textarea id="c-motivoC" name="motivo" maxlength="300" required placeholder="Por ejemplo: el curso no está disponible"></textarea></label>
+    <p class="err" role="alert"></p><div class="fila"><button class="main">Cancelar clase</button><button type="button" data-a="cerrar">No cancelar</button></div></form>`);
+}
+async function tomar(id) {
+  const m = reciente(llave('asistencia', { reunion: id })), d = m ? JSON.parse(m.t) : await api('asistencia', { reunion: id }), vez = ++turno;
+  const cola = E.cola = { id, cambios: {}, guardando: false, version: 0 };  // cada lista tiene su propia cola de guardado
+  E.lista = d; E.ver = ''; E.hor = '';
+  $('#vista').innerHTML = `<div class="fila"><div class="crece"><h1>${esc(d.reunion.nombre)}</h1><p class="soft">${fechaTxt(d.reunion.fecha)}</p></div><button data-a="ir" data-v="reuniones">Volver</button></div>
+    <div class="conteo" id="vivo"></div>
+    <div class="horas" id="horas" hidden></div><p class="soft chico" id="notal" style="margin-top:12px"></p>
+    <div class="fila" style="margin-top:14px"><input class="crece" id="buscal" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+    <select class="crece" id="grupol" aria-label="Filtrar por curso"><option value="">Todos los niños</option>${[...new Set(d.personas.map(p => p.grupo))].sort().map(g => `<option value="g${esc(g)}">${esc(g || 'Sin curso')}</option>`).join('')}</select></div>
+    <div id="res"></div><div class="guardar fila"><span class="crece" id="cuenta" role="status"></span><button data-a="reintentar" id="reint" hidden>Reintentar</button></div>`;
+  pintaLista(); estadoGuardado(); scrollTo(0, 0);
+  // Cada 15 segundos trae lo que marcan los demás y reintenta lo que no se haya podido guardar.
+  const trae = async () => {
+    const pendiente = Object.keys(cola.cambios).length, fuera = vez !== turno || !$('#vivo');
+    if (!E.token || (fuera && !pendiente && !cola.guardando)) return clearInterval(ciclo);
+    if (cola.guardando) return;
+    if (pendiente) return guardarLista(cola);
+    if (document.hidden) return;
+    const v = cola.version;
+    try { const n = await api('asistencia', { reunion: id }, true);
+      if (vez !== turno || !$('#vivo') || v !== cola.version) return;
+      const antes = JSON.stringify(E.lista); E.lista = n;
+      if (JSON.stringify(n) !== antes) pintaLista();
+    } catch {}
+  };
+  const ciclo = setInterval(() => { trae();
+  }, 15000);
+  if (m) trae();  // salió de memoria: se pone al día enseguida
+}
+const LLEGA = { A: p => p.estado === 'A', S: p => p.estado !== 'A', F: p => p.estado === 'F' || p.estado === 'E' };
+const enLista = ver => E.lista.personas.filter(p => coincide(p, $('#buscal').value) && (!$('#grupol').value || 'g' + p.grupo === $('#grupol').value) && (!ver || LLEGA[ver](p)));
+function pintaLista() {
+  const todos = enLista(), n = k => todos.filter(LLEGA[k]).length;
+  const hoy = E.lista.abierta, edita = E.lista.editable; $('.guardar').hidden = !edita; if (E.ver === (hoy ? 'F' : 'S')) E.ver = '';
+  $('#notal').textContent = E.lista.reunion.cancelada ? `Esta clase se canceló: ${E.lista.reunion.cancelada}` : hoy ? (dentro => (dentro ? `${dentro === 1 ? 'Falta 1 niño' : `Faltan ${dentro} niños`} por entregar. ` : '') + 'Cuando pase el día, quien siga por llegar queda en Faltaron.')(todos.filter(p => p.estado === 'A' && !p.recogio).length) : todos.some(LLEGA.A) || todos.some(LLEGA.F) ? `Este día ya pasó. ${edita ? 'Si alguien quedó en Faltaron por error, corrígelo aquí.' : 'Solo el administrador puede cambiar la asistencia.'}` : `No se pasó lista en esta clase. ${edita ? 'Marca a quienes asistieron.' : 'Solo el administrador puede completarla.'}`;
+  $('#vivo').innerHTML = [['A', 'a', 'Asistieron'], hoy ? ['S', 's', 'Por llegar'] : ['F', 'f', 'Faltaron']].map(([k, c, t]) =>
+    `<button class="${c}" data-a="verLista" data-f="${k}" aria-pressed="${E.ver === k}"><em aria-hidden="true">${EMOJI[k]}</em><b>${n(k)}</b><span>${t}</span><i style="--p:${todos.length ? n(k) / todos.length * 100 : 0}%"></i></button>`).join('');
+  const orden = p => p.estado === 'A' ? 1 : 0, _ = pintaHoras(todos, hoy), ps = enLista(E.ver).filter(p => !E.hor || p.estado === 'A' && susHoras(p).includes(E.hor)).sort((a, b) => orden(a) - orden(b));
+  const vacio = E.hor ? `Nadie anotado de ${horaTxt(E.hor)}` : E.ver === 'S' && todos.length ? '&#x1F389; Ya llegaron todos' : deLista() && !E.lista.personas.length ? (E.yo.grupos.length ? 'Tus cursos todavía no tienen niños' : 'Todavía no tienes cursos. Pídele al administrador que te asigne uno o varios.') : 'No hay niños para mostrar';
+  $('#res').innerHTML = ps.length ? `<ul class="lista">${ps.map(p => `<li class="decurso"${conColor(p.color)}>${bicho(p.id)}<div style="flex:1 1 150px"><strong>${esc(p.nombre)}</strong><div class="chico soft"><span class="chip">${esc(p.grupo || 'Sin curso')}</span>${susHoras(p).length ? ` <span class="chip hora">&#x1F552; ${horasTxt(p.horario)}</span>` : ''}${p.estado === 'E' && p.excusa ? ` No pudo por: ${esc(p.excusa)}` : hoy && p.estado !== 'A' ? ' Por llegar' : !hoy && !p.estado ? ' Sin registro' : ''}</div>${CUIDA(p)}${pasoTxt(p, hoy)}</div>${!edita ? `<span class="tag ${p.estado}">${ESTADO[p.estado]}</span>` : `<div class="marca3">${p.recogio ? (admin() ? `<button data-a="anulaEntrega" data-id="${esc(p.id)}">Corregir entrega</button>` : '<span class="tag A">Entregado</span>') : (hoy ? p.estado === 'A' ? ['A'] : ['A', 'E'] : ['A', 'F', 'E']).map(e =>
+    `<button data-a="marcar" data-id="${esc(p.id)}" data-e="${e}" aria-pressed="${p.estado === e}">${{ A: '&#x2705;', F: '&#x274C;', E: '&#x1F4DD;' }[e]} ${ESTADO[e]}</button>`).join('') + (p.estado === 'A' && (hoy || p.trajo) ? `<button class="main" data-a="entregar" data-id="${esc(p.id)}">&#x1F3E0; Entregar</button>` : '')}</div>`}</li>`).join('')}</ul>` : `<div class="vacio"><h2>${vacio}</h2></div>`;
+}
+/* Trae la lista otra vez después de una entrega. */
+async function alDia(id) { E.cola.version++; const n = await api('asistencia', { reunion: id }); if ($('#vivo') && E.lista.reunion.id === id) { E.lista = n; pintaLista(); } }
+function estadoGuardado(error) {
+  if (!$('#cuenta')) return;
+  $('#cuenta').textContent = error ? 'No se guardó: ' + error : E.cola.guardando ? 'Guardando…' : 'Todo guardado';
+  $('#reint').hidden = !error;
+}
+/* Horarios de un mismo día: cada niño puede venir a cualquiera; se anota al llegar. */
+const horaTxt = h => { const [a, b] = h.split('-').map(x => { const [n, m] = x.split(':'); return (+n % 12 || 12) + (m === '00' ? '' : ':' + m); }); return a + ' a ' + b + (+h.slice(0, 2) >= 12 ? ' p. m.' : ''); };
+const susHoras = p => (p.horario || '').split(',').filter(Boolean), horasTxt = v => susHoras({ horario: v }).map(horaTxt).join(' y ');
+const varios = () => (E.lista.horarios || []).length > 1, ahoraH = () => new Date().toTimeString().slice(0, 5);
+/* El que toca ahora: el segundo se propone desde su hora de inicio, no antes. */
+const horaDeAhora = () => { const l = E.lista.horarios; return l.filter(h => h.slice(0, 5) <= ahoraH()).pop() || l[0]; };
+const campoHoras = p => { if (!varios()) return ''; const v = susHoras(p), sel = v.length ? v : [horaDeAhora()];
+  return `<fieldset><legend>&#x1F552; ¿A qué horario viene?</legend>${[...new Set([...E.lista.horarios, ...v])].sort().map(h => `<label class="check" style="margin-top:10px"><input type="checkbox" name="hor" value="${h}"${sel.includes(h) ? ' checked' : ''}><span>De ${horaTxt(h)}</span></label>`).join('')}<p class="soft chico" style="margin-top:8px">Si se queda a los dos, marca ambos.</p></fieldset>`; };
+function pintaHoras(ps, hoy) {
+  const caja = $('#horas'); caja.hidden = !varios(); if (caja.hidden) { E.hor = ''; return; }
+  caja.innerHTML = E.lista.horarios.map(h => { const l = ps.filter(p => p.estado === 'A' && susHoras(p).includes(h)), dentro = l.filter(p => !p.recogio && susHoras(p).pop() === h).length, tarde = hoy && dentro && E.lista.reunion.fecha === E.hoy && ahoraH() >= h.slice(6);
+    return `<button type="button" data-a="verHora" data-h="${h}" aria-pressed="${E.hor === h}"><b>&#x1F552; De ${horaTxt(h)}</b><span>${l.length} ${l.length === 1 ? 'niño vino' : 'niños vinieron'}</span>${hoy && l.length ? `<span${tarde ? ' class="tarde"' : ''}>${dentro ? `${dentro} por entregar${tarde ? ', ya terminó' : ''}` : 'Todos entregados'}</span>` : ''}</button>`; }).join('');
+}
+/* Quién trae y quién recoge a cada niño. Debe ser la misma persona; si no, se escribe quién lo autorizó. */
+const hora = h => h ? ` a las ${h}` : '';
+const pasoTxt = (p, hoy) => p.estado !== 'A' ? (p.autorizados && p.autorizados.length ? `<div class="pasop">&#x1F46A; Autorizados: ${esc(p.autorizados.join('; '))}</div>` : '')
+  : `${p.trajo ? `<div class="pasop">&#x1F697; Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}${p.recibio ? `. Recibió ${esc(p.recibio)}` : ''}</div>` : hoy ? '<div class="pasop otro">Falta anotar quién lo trajo. Toca Asistió.</div>' : ''}
+    ${p.recogio ? `<div class="pasop${p.novedad ? ' otro' : ''}">&#x1F3E0; Lo recogió <strong>${esc(p.recogio)}</strong>${hora(p.salio)}${p.entrego ? `. Entregó ${esc(p.entrego)}` : ''}${p.novedad ? `. No fue quien lo trajo: ${esc(p.novedad)}` : ''}</div>` : p.trajo ? `<div class="pasop">&#x1F3E0; ${hoy ? 'Lo debe recoger' : 'No se anotó quién lo recogió. Debía ser'} <strong>${esc(p.trajo)}</strong></div>` : ''}`;
+const quienes = (p, sel, titulo) => { const l = [...new Set([sel, ...(p.autorizados || [])].filter(Boolean))];
+  return `<fieldset><legend>${titulo}</legend>${l.map(x => `<label class="check" style="margin-top:10px"><input type="radio" name="quien" value="${esc(x)}"${x === sel ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('')}
+    <label class="check" style="margin-top:10px"><input type="radio" name="quien" value="-otra"><span>Otra persona</span></label></fieldset><label id="otraq" hidden>Nombre y parentesco<input id="c-otraq" name="otra" maxlength="160" placeholder="Por ejemplo: Eva Díaz (tía)"></label>`; };
+const elegido = d => { if (!d.quien) throw new Error('Elige una persona.'); const q = (d.quien === '-otra' ? d.otra : d.quien).trim(); if (!q) { $('#c-otraq').focus(); throw new Error('Escribe el nombre y el parentesco.'); } return q; };
+function formTrajo(p) {
+  abrir(`<form id="f-trajo" data-id="${esc(p.id)}"><h2>&#x1F697; ¿Quién trajo a ${esc(p.nombre)}?</h2>${CUIDA(p)}${campoHoras(p)}${quienes(p, p.trajo, 'Lo entrega hoy')}
+    <p class="soft chico">Esta misma persona lo debe recoger al salir.</p>${p.estado === 'A' ? `<div><button type="button" data-a="quitarExcusa" data-id="${esc(p.id)}">Quitar la asistencia</button></div>` : ''}${pie(p.estado === 'A' ? 'Guardar' : 'Marcar que asistió')}</form>`);
+}
+function formEntrega(p) {
+  abrir(`<form id="f-entrega" data-id="${esc(p.id)}" data-trajo="${esc(p.trajo || '')}"><h2>&#x1F3E0; Entregar a ${esc(p.nombre)}</h2>
+    <p class="nov">${p.trajo ? `Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}. Es quien lo debe recoger.` : 'No está anotado quién lo trajo.'}</p>${quienes(p, p.trajo, '¿Quién lo recoge?')}
+    <div id="cambioq"${p.trajo ? ' hidden' : ''}>${p.trajo ? '<p class="pasop otro">&#x26A0;&#xFE0F; No es quien lo trajo. Antes de entregarlo, confirma con la familia.</p>' : ''}<label>¿Quién lo autorizó y por qué?<textarea id="c-motivoq" name="motivo" maxlength="300" placeholder="Por ejemplo: la mamá llamó y avisó que viene la abuela"></textarea></label><p class="soft chico">Queda registrado en el historial.</p></div>${pie('Entregar')}</form>`);
+}
+function formExcusa(p) {
+  const op = ['Enfermedad', 'Cita médica', 'Familia', 'Viaje', 'Transporte', 'Colegio'], [m, ...resto] = (p.excusa || '').split(': '), conocida = op.includes(m);
+  abrir(`<form id="f-excusa" data-id="${esc(p.id)}"><h2>&#x1F4DD; ¿Por qué no pudo ${esc(p.nombre)}?</h2>
+    <label>Motivo<select id="c-motivoE" name="motivo" required><option value="">Elige un motivo</option>${op.concat('Otro').map(o => `<option${o === (conocida ? m : p.excusa ? 'Otro' : '') ? ' selected' : ''}>${o}</option>`).join('')}</select></label>
+    <label>Detalle (obligatorio si es otro motivo)<textarea id="c-detalle" name="detalle" maxlength="250">${esc(conocida ? resto.join(': ') : p.excusa || '')}</textarea></label>
+    ${p.estado === 'E' ? `<div><button type="button" data-a="quitarExcusa" data-id="${esc(p.id)}">Quitar la excusa</button></div>` : ''}${pie('Guardar excusa')}</form>`);
+}
+function anotar(ps, e, x = '', t = '', h = '') { ps.forEach(p => { p.horario = e === 'A' ? h || p.horario : ''; p.estado = e; p.excusa = x; if (t) Object.assign(p, { trajo: t, llego: p.llego || new Date().toTimeString().slice(0, 5), recibio: p.recibio || E.yo.nombre }); else if (e !== 'A') Object.assign(p, { trajo: '', llego: '', recibio: '' }); E.cola.cambios[p.id] = { e, x, t, h }; }); E.cola.version++; pintaLista(); guardarLista(E.cola); }
+/* Guarda sola: junta lo que se marque mientras hay un envío en curso y lo manda después. */
+async function guardarLista(cola) {
+  if (cola.guardando) return;
+  let fallo = '';
+  cola.guardando = true;
+  while (!fallo && Object.keys(cola.cambios).length) {
+    const envio = cola.cambios; cola.cambios = {};
+    if (cola === E.cola) estadoGuardado();
+    try { await api('guardarAsistencia', { reunion: cola.id, marcas: Object.fromEntries(Object.entries(envio).map(([k, v]) => [k, v.e])), excusas: Object.fromEntries(Object.entries(envio).map(([k, v]) => [k, v.x])), trajo: Object.fromEntries(Object.entries(envio).filter(([, v]) => v.t).map(([k, v]) => [k, v.t])), horario: Object.fromEntries(Object.entries(envio).filter(([, v]) => v.h).map(([k, v]) => [k, v.h])) }, true); }
+    catch (x) { fallo = x.message; cola.cambios = { ...envio, ...cola.cambios }; }
+  }
+  cola.guardando = false; cola.version++;
+  // El día se cerró antes de alcanzar a guardar: no tiene sentido reintentar.
+  if (/^(Este día ya pasó|Esta clase se canceló|Ese niño ya fue entregado|Uno de los niños ya no)/.test(fallo)) { cola.cambios = {}; aviso(fallo); if (cola === E.cola && $('#vivo')) tomar(cola.id); return; }
+  if (cola === E.cola && $('#vivo')) estadoGuardado(fallo); else if (fallo) aviso('Aún no se guarda la asistencia. Se reintentará: ' + fallo);
+}
+
+/* Asignaciones: quién hace qué en cada reunión */
+const EMOF = { bienvenida: '&#x1F44B;', alabanza: '&#x1F3B5;', historia: '&#x1F4D6;', manualidades: '&#x1F3A8;', juegos: '&#x26BD;', refrigerio: '&#x1F34E;', entrega: '&#x1F46A;', 'oración': '&#x1F64F;', asistencia: '&#x2705;', sonido: '&#x1F50A;', aseo: '&#x1F9F9;' };
+const emoF = f => { f = f.replace(/ \([\d: ]+ a [\d: ]+( p\. m\.)?\)$/, ''); const s = ((E.config.apariencia || {}).emojis || {})[f.toLowerCase()]; return s ? esc(s) : emoBase(f); };
+const emoBase = f => EMOF[Object.keys(EMOF).find(k => f.toLowerCase().startsWith(k))] || '&#x2728;';
+const CUMPLE = { si: ['&#x2705;', 'Cumplió'], no: ['&#x274C;', 'No cumplió'], excusa: ['&#x1F4DD;', 'Con excusa'] }, mal = e => e === 'no' || e === 'excusa';
+const sello = e => CUMPLE[e] ? `<span aria-label="${CUMPLE[e][1]}" title="${CUMPLE[e][1]}">${CUMPLE[e][0]}</span> ` : '';
+VISTAS.asignaciones = async () => { const d = E.asg = await api('asignaciones'); return () => {
+  const fecha = f => `<div class="dia" aria-hidden="true"><span>${fechaTxt(f, { month: 'short' })}</span><b>${+f.slice(8)}</b></div>`;
+  const cuadro = a => { const mia = a.quienes.some(q => q.yo); return `<div class="rol${mia ? ' mia' : ''}"><h3><span aria-hidden="true">${emoF(a.funcion)}</span> ${esc(a.funcion)}</h3>${a.quienes.map(q => `${(q.faltaron || []).map((x, j, t) => `<div class="quienr">${avatar('t:' + x.nombre, x.nombre)}<span>${sello(x.estado)}${esc(x.nombre)}<small>${CUMPLE[x.estado][1]}: ${esc(x.motivo)}</small><small><strong>Tomó su lugar: ${esc((t[j + 1] || q).nombre)}</strong></small></span></div>`).join('')}<div class="quienr">${avatar(q.id, q.nombre)}<span>${sello(q.estado)}${esc(q.nombre)}${q.antes ? `<small>En lugar de ${esc(q.antes)}${q.cambio && !q.faltaron.length ? ': ' + esc(q.cambio) : ''}</small>` : ''}${mal(q.estado) ? `<small>${CUMPLE[q.estado][1]}: ${esc(q.motivo)}</small>` : ''}</span></div>`).join('')}${mia ? '<p class="toca">Te toca a ti</p>' : ''}</div>`; };
+  const tarjeta = (r, tipo) => { const n = r.asignaciones.length; return `<article class="reu${tipo ? ' ' + tipo : ''}${r.cancelada ? ' cancel' : ''}"><div class="fila">${fecha(r.fecha)}<div class="quien"><h2>${r.fecha === d.hoy ? 'Hoy, ' : ''}${diaMes(r.fecha)}</h2><p>${esc(r.nombre)}</p></div>
+      ${admin() && !r.cancelada ? `<div class="acc">${n && r.fecha === d.hoy ? `<button data-a="cambioR" data-id="${esc(r.id)}">Generar cambio</button>` : tipo !== 'pasada' ? `<button${n || tipo ? '' : ' class="main"'} data-a="asignarR" data-id="${esc(r.id)}">${n ? 'Editar' : 'Asignar'}</button>` : ''}${n && r.fecha === d.hoy ? `<button data-a="revisarR" data-id="${esc(r.id)}">¿Se cumplieron?</button>` : ''}</div>` : ''}</div>
+    ${r.cancelada ? `<p class="nov"><strong>&#x1F6AB; Cancelada.</strong> Motivo: ${esc(r.cancelada)}</p>` : n ? `<div class="roles">${r.asignaciones.map(cuadro).join('')}</div>` : '<p class="nov">Todavía no hay asignaciones.</p>'}</article>`; };
+  const sig = d.proximas.find(r => !r.cancelada), resto = d.proximas.filter(r => r !== sig);
+  $('#vista').innerHTML = `<h1>Equipo del día</h1>${admin() ? '<p class="soft" style="margin-top:8px">A cada usuario se le recuerda lo suyo en Esta semana, la semana de la clase. Las funciones se cambian en Ajustes.</p>' : ''}
+    ${sig ? tarjeta(sig, 'sigue') : `<div class="vacio"><h2>No hay clases programadas</h2><p>${admin() ? 'Prográmalas en Ajustes para asignar funciones.' : 'Cuando el administrador las programe, aparecerán aquí.'}</p></div>`}
+    ${resto.length ? `<h2 class="tit">Más adelante</h2>${resto.map(r => tarjeta(r)).join('')}` : ''}
+    ${d.pasadas.length ? `<h2 class="tit">Anteriores</h2>${d.pasadas.map(r => tarjeta(r, 'pasada')).join('')}` : ''}`; }; };
+/* Revisión del administrador: quién cumplió, quién no y quién tomó el lugar de otro. */
+function formRevisar(r, cambio) {
+  E.revR = r; E.soloCambio = !!cambio; E.rev = r.asignaciones.flatMap(a => a.quienes.map(q => ({ ...q, funcion: a.funcion })));
+  const op = cambio ? [['', 'Sigue igual'], ['cambio', 'Lo reemplaza otra persona']] : [['', 'Sin revisar'], ['si', 'Sí cumplió'], ['no', 'No cumplió'], ['excusa', 'Con excusa'], ['cambio', 'Lo reemplazó otra persona']];
+  abrir(`<form id="f-revisar" data-id="${esc(r.id)}"><h2>${cambio ? 'Generar cambio' : '¿Se cumplieron las asignaciones?'}</h2><p class="soft">${diaMes(r.fecha)}, ${esc(r.nombre)}. ${cambio ? 'Elige a quién van a reemplazar y quién toma su lugar. El cronograma se cambia solo al guardar.' : 'Si alguien tomó el lugar de otra persona, el cronograma se cambia solo al guardar. <strong>Solo se puede anotar hoy, el día del servicio.</strong>'}</p>
+    ${!cambio && E.rev.length > 1 ? '<button type="button" data-a="todosSi">Todos cumplieron</button>' : ''}
+    <div style="display:grid;gap:12px;margin-top:12px">${E.rev.map((q, i) => `<div class="func"><strong><span aria-hidden="true">${emoF(q.funcion)}</span> ${esc(q.funcion)}: ${esc(q.nombre)}</strong>${q.antes ? `<div class="chico soft">En lugar de ${esc(q.antes)}</div>` : ''}
+      <select data-rev="${i}" aria-label="${esc(q.funcion)}, ${esc(q.nombre)}" style="margin-top:8px">${op.map(([k, t]) => `<option value="${k}"${!cambio && k === q.estado ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <label id="rn${i}"${mal(q.estado) ? '' : ' hidden'}><span id="rp${i}"></span><input id="rno${i}" maxlength="300" value="${esc(q.motivo)}"></label>
+      <div id="rc${i}"${mal(q.estado) ? '' : ' hidden'}><label><span id="rt${i}">¿Quién tomó su lugar?</span><select id="rq${i}" data-otro="${i}"><option value="">Elige</option>${E.asg.gente.filter(x => x.id !== q.id).map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}<option value="otro">&#x2795; Otra persona</option></select></label>
+        <label id="rl${i}" hidden>Nombre<input id="ro${i}" maxlength="60" placeholder="Nombre de la persona"></label><div id="rk${i}"><label>¿Qué pasó con ${esc(q.nombre)}?<select id="rz${i}"><option value="">Elige</option><option value="excusa"${q.estado === 'excusa' ? ' selected' : ''}>Con excusa</option><option value="no"${q.estado === 'no' ? ' selected' : ''}>No cumplió</option></select></label><label style="margin-top:12px">¿Por qué?<input id="rm${i}" maxlength="300" value="${esc(q.motivo)}"></label></div><div id="rx${i}" role="status"></div></div></div>`).join('')}</div>${pie('Guardar')}</form>`);
+  E.rev.forEach((q, i) => verRev(i));
+}
+const verRev = i => { const v = $(`[data-rev="${i}"]`).value; $('#rn' + i).hidden = !mal(v); $('#rp' + i).textContent = v === 'excusa' ? '¿Cuál fue la excusa?' : '¿Por qué no cumplió?'; $('#rc' + i).hidden = v !== 'cambio' && !mal(v); 
+  if (mal(v) || v === 'cambio') $('#rt' + i).textContent = mal(v) ? '¿Alguien tomó su lugar? (opcional)' : E.soloCambio ? '¿Quién toma su lugar?' : '¿Quién tomó su lugar?'; pintaChoques(); };
+/* Quién entra en lugar de la persona de esa fila, o '' si nadie. Un nombre escrito que coincide con un usuario es ese usuario. */
+const entraRev = i => { const e = $(`[data-rev="${i}"]`).value, v = $('#rq' + i).value; if (e !== 'cambio' && !mal(e)) return ''; if (v !== 'otro') return v;
+  const otro = $('#ro' + i).value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(), u = E.asg.gente.find(x => x.nombre.toLowerCase() === otro.toLowerCase()); return u ? u.id : 't:' + otro; };
+/* Si quien entra ya tiene otra función ese día, contando los cambios de este mismo formulario. */
+function choqueRev(i) {
+  const id = entraRev(i), k = id.toLowerCase(); if (!id || id === 't:') return null;
+  const otras = E.rev.map((q, j) => j !== i && (entraRev(j).replace(/^t:$/, '') || q.id).toLowerCase() === k ? q.funcion : '')
+    .concat(E.asg.proximas.filter(r => r.id !== E.revR.id && r.fecha === E.revR.fecha && !r.cancelada).flatMap(r => r.asignaciones.filter(a => a.quienes.some(q => q.id.toLowerCase() === k)).map(a => `${a.funcion} (${r.nombre})`))).filter((f, j, t) => f && t.indexOf(f) === j);
+  if (!otras.length) return null;
+  const clave = k + '|' + otras.join('|'), g = E.asg.gente.find(x => x.id === id);
+  return { nombre: g ? g.nombre : id.slice(2), otras, clave, misma: otras.includes(E.rev[i].funcion), listo: E.rev[i].doble === clave };
+}
+/* Si vuelve la persona que estaba al principio, solo se deshace el cambio: no hay nada que explicar. */
+const vuelveRev = i => { const id = entraRev(i), g = E.asg.gente.find(x => x.id === id); return !!id && !!E.rev[i].antes && (g ? g.nombre : id.slice(2)).toLowerCase() === E.rev[i].antes.toLowerCase(); };
+function pintaChoques() { E.rev.forEach((q, i) => {
+  $('#rk' + i).hidden = $(`[data-rev="${i}"]`).value !== 'cambio' || vuelveRev(i);
+  const c = choqueRev(i), caja = $('#rx' + i), h = !c ? '' : c.misma ? `<div class="avisor choque"><strong>&#x26A0;&#xFE0F; ${esc(c.nombre)} ya está en ${esc(q.funcion)} ese día.</strong><p>Elige a otra persona.</p></div>`
+    : c.listo ? `<p class="choque">&#x2705; ${esc(c.nombre)} queda con ${esc(juntos(c.otras.concat(q.funcion)))}.</p>`
+    : preguntaDoble(c.nombre, c.otras, q.funcion, 'dobleSi', 'dobleNo', i);
+  if (caja.dataset.h !== h) { caja.dataset.h = h; caja.innerHTML = h; } }); }
+function formAsignar(r) {
+  const hs = (r.horas || []).length > 1 ? r.horas : [], conH = hs.flatMap(h => E.config.funciones.map(f => `${f} (${horaTxt(h)})`)), nombres = (hs.length ? conH : E.config.funciones).concat(r.asignaciones.map(a => a.funcion)).filter((f, i, t) => t.findIndex(x => x.toLowerCase() === f.toLowerCase()) === i);
+  E.asgR = r; E.pide = null; E.dobles = [];
+  E.funcs = nombres.map(f => ({ h: hs.find(h => f.endsWith(` (${horaTxt(h)})`)) || '', funcion: f, quienes: (r.asignaciones.find(a => a.funcion.toLowerCase() === f.toLowerCase()) || { quienes: [] }).quienes.map(q => q.id) }));
+  E.nomAsg = Object.fromEntries(E.asg.gente.map(x => [x.id, x.nombre]).concat(r.asignaciones.flatMap(a => a.quienes.map(q => [q.id, q.nombre]))));
+  abrir(`<form id="f-asignar" data-id="${esc(r.id)}"><h2>&#x1F4CC; ${diaMes(r.fecha)}</h2>${campo('nombre', 'Nombre de este día', r.nombre, 'required maxlength="80" placeholder="Por ejemplo: Noche de alabanza"')}<p class="soft">Si eliges a alguien que ya tiene otra función ese día, la app te avisa. Si no tiene usuario, usa "Agregar otro" y escribe su nombre.</p><div id="funcs" style="display:grid;gap:12px"></div>
+    <div class="fila"><input class="crece" id="otraf" maxlength="60" placeholder="Otra función, solo para este día" aria-label="Otra función"><button type="button" data-a="masFuncion">Agregar</button></div>${pie('Guardar asignaciones')}</form>`);
+  pintaFuncs();
+}
+function pintaFuncs(otro) {
+  $('#funcs').innerHTML = E.funcs.map((f, i) => `<div class="func"><strong><span aria-hidden="true">${emoF(f.funcion)}</span> ${esc(f.funcion)}</strong>
+    ${f.quienes.length ? `<div class="fichas">${f.quienes.map(q => `<button type="button" data-a="quitaDe" data-i="${i}" data-id="${esc(q)}" aria-label="Quitar a ${esc(E.nomAsg[q])} de ${esc(f.funcion)}">${avatar(q, E.nomAsg[q])}${esc(E.nomAsg[q])} &#x2715;</button>`).join('')}</div>` : ''}
+    ${otro === i ? `<div class="fila" style="margin-top:8px"><input class="crece" id="otron" maxlength="60" placeholder="Nombre de la persona" aria-label="Nombre para ${esc(f.funcion)}"><button type="button" data-a="otroListo" data-i="${i}">Agregar</button></div>`
+      : `<select data-func="${i}" aria-label="Agregar a ${esc(f.funcion)}" style="margin-top:8px"><option value="">Elegir usuario</option>${E.asg.gente.filter(x => !f.quienes.includes(x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}<option value="otro">&#x2795; Agregar otro</option></select>`}
+    ${E.pide && E.pide.i === i ? preguntaDoble(E.nomAsg[E.pide.id], E.pide.otras, f.funcion, 'sumaSi', 'sumaNo', i) : ''}</div>`).join('');
+  if (otro !== undefined) $('#otron').focus();
+}
+/* Alguien sin usuario: se escribe el nombre. Si coincide con un usuario, se usa ese para que le llegue el recordatorio. */
+function ponerOtro(i) {
+  const v = $('#otron').value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(); if (!v) return;
+  const u = E.asg.gente.find(x => x.nombre.toLowerCase() === v.toLowerCase()), id = u ? u.id : 't:' + v;
+  E.nomAsg[id] = u ? u.nombre : v; ponerEn(i, id);
+}
+/* Agrega a alguien a una función. Si ya tiene otra ese día, primero pregunta. */
+function ponerEn(i, id) {
+  const k = id.toLowerCase(), esta = f => f.quienes.some(q => (q.id || q).toLowerCase() === k);
+  if (esta(E.funcs[i])) throw new Error(`${E.nomAsg[id]} ya está en ${E.funcs[i].funcion}.`);
+  const otras = E.funcs.filter(esta).map(f => f.funcion).concat(E.asg.proximas.filter(r => r.id !== E.asgR.id && r.fecha === E.asgR.fecha && !r.cancelada).flatMap(r => r.asignaciones.filter(esta).map(a => `${a.funcion} (${r.nombre})`)));
+  // En otro horario puede servir también, sin preguntar.
+  const yaEsta = E.funcs.filter(esta), otroH = E.funcs[i].h && yaEsta.length && yaEsta.length === otras.length && yaEsta.every(f => f.h && f.h !== E.funcs[i].h);
+  if (otroH) E.dobles.push(k);
+  E.pide = otras.length && !otroH ? { i, id, otras } : null; if (!E.pide) E.funcs[i].quienes.push(id); pintaFuncs();
+}
+const preguntaDoble = (nombre, otras, funcion, si, no, i) => `<div class="avisor choque" role="status"><strong>&#x26A0;&#xFE0F; ${esc(nombre)} ya tiene una asignación ese día: ${esc(juntos(otras))}.</strong><p>¿También quieres agregarle ${esc(funcion)}?</p><div class="fila"><button type="button" class="main" data-a="${si}" data-i="${i}">Sí, agregarla</button><button type="button" data-a="${no}" data-i="${i}">No, elegir a otra persona</button></div></div>`;
+
+/* Solicitudes de quienes se registraron por su cuenta */
+const avisoSolicitudes = l => { E.solicitudes = l || []; if (E.conFotos && E.solicitudes.some(u => !(u.id in E.fotos))) { E.solicitudes.forEach(u => { E.fotos[u.id] = E.fotos[u.id] || ''; }); cargarFotos(); } return E.solicitudes.length ? `<section class="avisor" id="solicitudes" style="margin:20px 0 0"><strong>&#x1F64B; ${E.solicitudes.length === 1 ? 'Una persona quiere' : `${E.solicitudes.length} personas quieren`} entrar a la app</strong><p style="margin:4px 0 0">Acepta solo a quien conozcas: podrá ver los datos de los niños de su curso.</p>
+  ${E.solicitudes.map(u => `<div class="fila" style="margin-top:14px">${avatar(u.id, u.nombre)}<div class="quien"><strong>${esc(u.nombre)}</strong><div>Tel. ${esc(u.telefono)} · Usuario: ${esc(u.usuario)}</div></div><div class="acc"><button class="main" data-a="aceptar" data-id="${esc(u.id)}" aria-label="Aceptar a ${esc(u.nombre)}">Aceptar</button><button class="peligro" data-a="rechazar" data-id="${esc(u.id)}" aria-label="Rechazar a ${esc(u.nombre)}">Rechazar</button></div></div>`).join('')}</section>` : ''; };
+const formRechazar = u => abrir(`<form id="f-rechazar" data-id="${esc(u.id)}"><h2>¿Rechazar a ${esc(u.nombre)}?</h2><p>Se borra su solicitud y no podrá entrar. Si fue un error, tendría que registrarse otra vez.</p>${pie('Rechazar')}</form>`);
+const verAceptado = (u, r) => abrir(`<div style="display:grid;gap:14px"><h2>&#x2705; ${esc(u.nombre)} ya puede entrar</h2>
+  <p>Entra con su usuario <strong>${esc(r.usuario)}</strong> y la clave que creó.</p><div class="fila"><a class="btn wa" target="_blank" rel="noopener" href="${wa(u, llenar(`¡Hola, {nombre}! 👋 Soy {quien}. Tu cuenta en la app de {grupo} ya está activa 🌈\n\n👤 Tu usuario: *${r.usuario}*\n🔑 Tu clave: la que creaste al registrarte\n\n¡Qué bueno tenerte en el equipo! Si algo no te abre, me escribes 🙌`, u))}">${icono('chat')}Avisarle por WhatsApp</a><button data-a="cerrar">Cerrar</button></div></div>`);
+
+/* Usuarios y ajustes */
+VISTAS.usuarios = async () => { const d = await api('usuarios'); E.usuarios = d.usuarios; E.grupos = d.grupos; return () => {
+  const cargo = g => E.usuarios.filter(u => u.grupos.includes(g.id)).map(u => u.nombre + (u.rol === 'asistencia' ? ' (asistente)' : '')).join(', ');
+  $('#vista').innerHTML = `${avisoSolicitudes(d.solicitudes)}<div class="fila"><h1 class="crece">Cursos</h1><button data-a="cambiosM">Cambios de maestro</button><button class="main" data-a="grupo">Crear curso</button></div>
+    <p class="soft" style="margin-top:10px">Cada curso recibe unas edades. Al inscribir a un niño, la app lo pone en el curso de su edad; si hay varios, en el que tenga menos. Cuando cumple años y ya le toca otro, te lo avisa en Niños y tú decides el cambio.</p>
+    ${E.grupos.length ? `<ul class="lista cursos">${E.grupos.map(g => `<li class="tcurso"${conColor(g.color)}>${pinta(g)}<div class="quien"><strong>${esc(g.nombre)}</strong>
+      <div class="soft">${pers(d.cuantas[g.id] || 0)}. ${cargo(g) ? 'A cargo de ' + esc(cargo(g)) : 'Nadie a cargo todavía'}</div>${g.desde !== '' ? `<span class="tag A">&#x1F388; ${edades(g)}</span>` : '<span class="tag E">Faltan las edades</span>'}</div>
+      <div class="acc"><button data-a="verGrupo" data-id="${esc(g.id)}">Ver niños</button><button data-a="grupo" data-id="${esc(g.id)}">Editar</button></div></li>`).join('')}</ul>`
+      : `<div class="vacio"><h2>Crea el primer curso</h2><p>Por ejemplo: Semillitas, de 3 a 5 años.</p></div>`}
+    ${d.sinEdad + d.sinSalon ? `<section class="avisor" style="margin-top:14px"><strong>Niños que siguen sin curso:</strong><ul style="margin:8px 0;padding-left:20px">${d.sinEdad ? `<li>${d.sinEdad} sin fecha de nacimiento. Complétala en su ficha y la app les asigna curso.</li>` : ''}${d.sinSalon ? `<li>${d.sinSalon} sin un curso para su edad. Crea el que falte, o cambia las edades de uno, y entran solos.</li>` : ''}</ul><button data-a="verGrupo" data-id="-">Ver quiénes son</button></section>` : ''}
+    <div class="fila sec"><h2 class="crece" style="font-size:32px">Equipo</h2><button class="main" data-a="usuario">Crear usuario</button></div>
+    <ul class="lista">${E.usuarios.map(u => `<li>${avatar(u.id, u.nombre)}<div class="quien"><strong>${esc(u.nombre)}</strong><div class="soft">${esc(u.usuario)}</div>
+      <span class="tag">${u.rol === 'admin' ? 'Administrador general: ve todos los cursos' : (u.rol === 'asistencia' ? 'Asistente, solo pasa lista: ' : 'Maestros: ') + esc(u.grupos.map(nombreG).join(', ') || 'sin curso asignado')}</span>${u.activo === 'si' ? '' : '<span class="tag F">Inactivo</span>'}</div>
+      <div class="acc"><button data-a="usuario" data-id="${esc(u.id)}">Editar</button>${u.id === E.yo.id ? '' : `<button data-a="clave" data-id="${esc(u.id)}">Nueva clave</button><button class="peligro" data-a="borrar" data-que="eliminarUsuario" data-id="${esc(u.id)}" data-txt="Sí, eliminar a ${esc(u.nombre)}">Eliminar</button>`}</div></li>`).join('')}</ul>`; } };
+const casillas = (titulo, nombre, lista, marcada, vacio) => `<div><strong>${titulo}</strong>${lista.length ? lista.map(x => `<label class="check" style="margin-top:10px"><input type="checkbox" name="${nombre}" value="${esc(x.id)}"${marcada(x) ? ' checked' : ''}>${esc(x.nombre)}</label>`).join('') : `<p class="soft">${vacio}</p>`}</div>`;
+const TONOS = ['#7cc8ff', '#ffd23f', '#ff9d7a', '#86dd8f', '#c9b3ff', '#ff9fd0', '#5fd9cf', '#d3e46a', '#ffb84d', '#b9c6d8'];
+function formGrupo(g) {
+  E.foto = undefined; g = g || {}; const usados = E.grupos.filter(x => x.id !== g.id).map(x => x.color), tonos = [...new Set([g.color, ...TONOS].filter(Boolean))].filter(c => !usados.includes(c)), mio = g.color || tonos[0];
+  abrir(`<form id="f-grupo" data-id="${esc(g.id)}"><h2>${g.id ? 'Editar' : 'Crear'} curso</h2>${campo('nombre', 'Nombre del curso', g.nombre, 'required maxlength="80"')}
+    <div class="mesanio" style="grid-template-columns:1fr 1fr">${elige('desde', 'Desde (años)', [...Array(18).keys()], g.desde)}${elige('hasta', 'Hasta (años)', [...Array(18).keys()], g.hasta)}</div>
+    <p class="soft chico">Los niños nuevos de esas edades entran solos a este curso. A quienes ya tienen curso no se les mueve.</p>
+    <fieldset><legend>Color del curso</legend><div class="tonos">${tonos.map((c, i) => `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Color ${i + 1}"${c === mio ? ' checked' : ''}>`).join('')}</div></fieldset>
+    ${campoFoto(g.id, 'Opcional: si no pones una, queda el dibujo del curso.', btnQuitar(g.id, g.nombre || ''))}
+    ${casillas('¿Quiénes están a cargo?', 'usuarios', E.usuarios.filter(u => u.rol !== 'admin' && (u.activo === 'si' || u.grupos.includes(g.id))), u => u.grupos.includes(g.id), 'Aún no hay maestros ni asistentes. Créalos y asígnales este curso.')}
+    ${pie('Guardar', g.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarGrupo" data-id="${esc(g.id)}" data-txt="Borrar curso (sus niños pasan a otro de su edad)">Borrar</button>` : '')}</form>`);
+}
+function formUsuario(u) {
+  E.foto = undefined; const n = !u, pide = !n && u.activo === 'pendiente'; u = u || { rol: 'seguimiento', activo: 'si', grupos: [] };
+  abrir(`<form id="f-usuario" data-id="${esc(u.id)}"${pide ? ' data-pide="1"' : ''}><h2>${pide ? 'Aceptar solicitud' : n ? 'Crear usuario' : 'Editar usuario'}</h2>
+    ${campoFoto(u.id, pide ? '' : 'Opcional: cada quien puede poner la suya en Mi cuenta.')}
+    ${campo('nombre', 'Nombre completo', u.nombre, 'required')}
+    <div class="dos">${campo('usuario', 'Usuario para entrar', u.usuario, 'required autocapitalize="none" autocomplete="off"')}${campo('telefono', 'Teléfono', u.telefono, 'type="tel"')}</div>
+    <label>Tipo<select id="c-rol" name="rol"><option value="seguimiento">Maestros: solo ven sus cursos</option><option value="asistencia"${u.rol === 'asistencia' ? ' selected' : ''}>Asistente: solo pasa la lista de sus cursos</option><option value="admin"${u.rol === 'admin' ? ' selected' : ''}>Administrador general: ve y gestiona todo</option></select></label>
+    <div id="susgrupos">${casillas('Cursos a su cargo (puede tener varios)', 'grupos', E.grupos, g => u.grupos.includes(g.id), 'Todavía no hay cursos. Créalos primero o asígnaselos después.')}</div>
+    ${n || pide ? '' : `<label class="check"><input type="checkbox" name="activo"${u.activo === 'si' ? ' checked' : ''}>Puede entrar a la app</label>`}${pie(pide ? 'Aceptar' : 'Guardar')}</form>`);
+}
+const verClave = r => abrir(`<div style="display:grid;gap:14px"><h2>Clave temporal de ${esc(r.usuario)}</h2><p class="clave">${esc(r.clave)}</p>
+  
+  <p>Envíasela en privado. No se vuelve a mostrar y la app le pedirá cambiarla al entrar.</p><button class="main" data-a="cerrar">Ya la copié</button></div>`);
+VISTAS.ajustes = async () => { [E.reuniones, E.copias] = await Promise.all([api('reuniones'), api('copias')]); return () => { const c = E.config, prox = E.reuniones.filter(r => r.cuando >= 0).reverse();
+  $('#vista').innerHTML = `<h1>Ajustes</h1><div class="ajus"><div><form id="f-config" class="cuadro"><h2>&#x2699;&#xFE0F; General</h2><div class="dos">${campo('grupo', 'Nombre de la escuela (sale en el mensaje)', c.grupo, 'required')}${campo('indicativo', 'Indicativo del país', c.indicativo, 'required inputmode="numeric"')}</div>
+    <label>&#x1F44B; Saludo por WhatsApp<textarea id="c-msgBienvenida" rows="8" name="msgBienvenida" required>${esc(c.msgBienvenida)}</textarea></label>
+    <p class="soft chico">Sale escrito la primera vez que se le escribe a cada familia. Se puede cambiar antes de enviarlo. Se reemplazan solos: {acudiente}, el nombre del acudiente; {nombre}, el del niño; {quien}, los de quien le escribe; {grupo}, el nombre general.</p>
+    ${campo('autoNombre', 'Nombre de la clase', c.auto.nombre, 'maxlength="80"')}
+    <fieldset><legend>&#x1F4C5; Días de clase y horarios</legend>${SEMANA.map(i => { const si = c.auto.dia.split(',').includes(i); return `<div class="diac"><label class="check"><input type="checkbox" name="dia${i}" data-diac="${i}"${si ? ' checked' : ''}><span>${DIAS[i][0].toUpperCase() + DIAS[i].slice(1)}</span></label><div id="horas${i}"${si ? '' : ' hidden'}>${campoHorarios((c.horarios || {})[i])}</div></div>`; }).join('')}
+      <p class="soft chico" style="margin-top:10px">Si un día tiene un solo horario, la app no pregunta nada. Si tiene dos o más, al pasar lista se anota a cuál vino cada niño, y el equipo se asigna por horario.</p></fieldset>
+    <p class="soft chico">Cada mes la app te pregunta qué días se reúnen. Mientras no respondas, usa estos días.</p>
+    <label>&#x1F4CC; Funciones para las asignaciones (una por línea)<textarea id="c-funciones" name="funciones" rows="6" required>${esc(c.funciones.join('\n'))}</textarea></label>
+    <p class="err" role="alert"></p><button class="main">Guardar ajustes</button></form>
+    <section class="cuadro"><h2>&#x1F553; Historial de cambios</h2><p class="soft">Quién cambió qué y cuándo. Solo lo ven los administradores.</p><button data-a="ir" data-v="historial" style="margin-top:12px">Ver el historial</button></section>
+    <section class="cuadro" id="fechas"><h2>&#x1F4C6; Fechas de las clases</h2><p class="soft">Elige los días de cada mes y la app crea las fechas. Si cambias o cancelas una, te pide el motivo y todos lo ven.</p>
+      <button class="main" data-a="programar" style="margin-top:14px;width:100%">Programar un mes</button>
+      ${[...new Set(prox.map(r => r.fecha.slice(0, 7)))].map(m => `<div class="fila" style="margin-top:20px"><h3 class="crece">${mesTxt(m + '-01')}${diasMes(m).length ? `<span class="sub">Se reúnen ${losDias(diasMes(m))}</span>` : ''}</h3><button data-a="programar" data-mes="${m}" aria-label="Cambiar los días de ${mesTxt(m + '-01')}">Cambiar días</button></div><ul class="lista">${prox.filter(r => r.fecha.startsWith(m)).map(r => `<li><div class="quien"><strong>${diaMes(r.fecha)}</strong><div class="soft">${esc(r.nombre)}${r.cuando === 0 ? '. Hoy' : ''}</div>${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}</div><div class="acc">${r.cancelada ? `<button data-a="reactivar" data-id="${esc(r.id)}">Reactivar</button>` : `<button data-a="reunion" data-id="${esc(r.id)}" aria-label="Cambiar la clase del ${corta(r.fecha)}">Cambiar</button><button class="peligro" data-a="cancelar" data-id="${esc(r.id)}" aria-label="Cancelar la clase del ${corta(r.fecha)}">Cancelar</button>`}</div></li>`).join('')}</ul>`).join('')}
+      <button data-a="reunion" style="margin-top:14px;width:100%">Agregar otra fecha</button></section></div>
+    <div><section class="cuadro" id="apariencia">${cuadroApar()}</section>
+    <section class="cuadro" id="copias">${cuadroCopias()}</section></div></div>
+    ${E.tiempo && E.tiempo[1] !== undefined ? `<p class="soft chico" id="rapidez" style="margin-top:18px">&#x23F1;&#xFE0F; La última consulta tardó ${seg(E.tiempo[0])} (${seg(E.tiempo[1])} buscando los datos; el resto es el camino entre tu internet y Google).</p>` : ''}`; }; };
+const seg = ms => (ms / 1000).toLocaleString('es', { maximumFractionDigits: 1 }) + ' s';
+/* Emojis para elegir en cada función */
+const EMOS = '1F3A8 Manualidades,26BD Juegos,1F34E Refrigerio,1F58D+FE0F Crayones,1F9F8 Peluche,1F388 Globo,1F308 Arcoíris,1F4CB Lista,1F4D6 Biblia,271D+FE0F Cruz,1F64F Oración,1F54A+FE0F Paloma,1F451 Corona,1F411 Oveja,26EA Iglesia,1F525 Fuego,1F56F+FE0F Vela,1F91D Manos,1F49D Ofrenda,1F4B0 Dinero,1F381 Regalo,2705 Asistencia,270D+FE0F Escribir,1F6AA Puerta,1F44B Saludo,1F917 Abrazo,1F3B5 Música,1F3A4 Micrófono,1F3B8 Guitarra,1F3B9 Piano,1F941 Batería,1F483 Danza,1F3AD Teatro,1F9D2 Niños,1F46A Familia,1F50A Sonido,1F4BB Computador,1F4FD+FE0F Proyección,1F4F8 Fotos,1F4E3 Anuncios,2615 Café,1F35E Pan,1F377 Copa,1F37D+FE0F Comida,1F9F9 Aseo,1FA91 Sillas,1F697 Transporte,1F33B Flores,1F496 Corazón,2B50 Estrella,2728 Brillos'.split(',').map(x => { const [c, ...n] = x.split(' '); return [String.fromCodePoint(...c.split('+').map(y => parseInt(y, 16))), n.join(' ')]; });
+function cuadroApar() {
+  const ap = E.config.apariencia || {}, c = ap.colores || {}, em = ap.emojis || {}, liso = ap.fondo === 'liso';
+  return `<h2>&#x1F3A8; Apariencia</h2><p class="soft">Lo que cambies se ve aquí al instante. Los demás lo ven cuando guardes y vuelvan a abrir la app.</p>
+    <form id="f-apar" style="margin-top:14px"><div class="colores">${Object.entries(COLORES).map(([k, [t, o]]) => `<label>${t}<input type="color" name="c-${k}" value="${esc(c[k] || o)}"></label>`).join('')}</div>
+    <div id="muestra" inert aria-hidden="true"><div class="conteo">${[['a', 'A', 'Asistieron', 12, 60], ['s', 'S', 'Por llegar', 5, 25], ['f', 'F', 'Faltaron', 3, 15]].map(([k, e, t, n, p]) => `<button type="button" class="${k}"><em>${EMOJI[e]}</em><b>${n}</b><span>${t}</span><i style="--p:${p}%"></i></button>`).join('')}</div><button type="button" class="main">Así se ven los botones</button></div>
+    <fieldset><legend>Fondo</legend><label class="check"><input type="radio" name="fondo" value="dibujos"${liso ? '' : ' checked'}>Con dibujos infantiles</label><label class="check"><input type="radio" name="fondo" value="liso"${liso ? ' checked' : ''}>Liso</label></fieldset>
+    <fieldset class="dos" style="display:grid"><legend>Emoji de cada función de las asignaciones</legend>${E.config.funciones.map((f, i) => { const s = em[f.toLowerCase()] || ''; return `<label>${esc(f)}<select name="e-${i}"><option value="">${emoBase(f)} El de siempre</option>${(s && !EMOS.some(x => x[0] === s) ? [[s, 'Elegido']] : []).concat(EMOS).map(([e, n]) => `<option value="${esc(e)}"${e === s ? ' selected' : ''}>${esc(e)} ${n}</option>`).join('')}</select></label>`; }).join('')}</fieldset>
+    <p class="err" role="alert"></p><div class="fila"><button class="main">Guardar apariencia</button><button type="button" data-a="original">Volver al diseño original</button></div></form>`;
+}
+/* Lo elegido en el formulario; los colores originales no se envían. */
+function leeApar(f) {
+  const d = Object.fromEntries(new FormData(f)), colores = {}, emojis = {};
+  Object.entries(COLORES).forEach(([k, [, o]]) => { const v = d['c-' + k].toLowerCase(); if (v !== o) colores[k] = v; });
+  E.config.funciones.forEach((x, i) => { if (d['e-' + i]) emojis[x.toLowerCase()] = d['e-' + i]; });
+  return { colores, emojis, fondo: d.fondo };
+}
+function cuadroCopias() {
+  const c = E.copias;
+  return `<h2>&#x1F6DF; Copias de seguridad</h2>${c.activas ? `<p>${c.atrasada ? '&#x26A0;&#xFE0F; <strong>Las copias automáticas se detuvieron.</strong> En la hoja de cálculo, usa el menú BSG KIDS > Activar copias automáticas.' : '&#x2705; Se hace una copia cada noche en el Google Drive de quien instaló la app.'}</p>`
+      : '<p>&#x26A0;&#xFE0F; <strong>Todavía no están activas.</strong> Quien instaló la app debe abrir la hoja de cálculo y usar el menú BSG KIDS > Activar copias automáticas.</p>'}
+    <p class="soft">${c.ultima ? `Última copia: ${corta(c.ultima.slice(0, 10))}, ${esc(c.ultima.slice(11))}. ${c.cuantas === 1 ? 'Hay 1 guardada' : `Hay ${c.cuantas} guardadas`}; se conservan las últimas ${c.max}.` : 'Aún no hay copias.'}</p>
+    ${c.activas ? `<div class="acc" style="margin-top:14px"><button data-a="copiar">Hacer copia ahora</button>${c.carpeta ? `<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(c.carpeta)}">Abrir la carpeta</a>` : ''}</div>` : ''}`;
+}
+/* La foto y la clave van aparte: para cambiar la foto no se pide ninguna clave. */
+function miCuenta() {
+  E.foto = undefined;
+  const u = E.yo, dato = (n, v) => v ? `<div><span class="soft chico">${n}</span><br>${esc(v)}</div>` : '';
+  abrir(`<div class="conv" style="display:grid;gap:18px"><form id="f-cuenta"><h2>Mi cuenta</h2>
+    ${campoFoto(E.yo.id, 'Se guarda apenas la eliges.', btnQuitar(E.yo.id, E.yo.nombre))}
+    <div class="datos">${dato('Nombre', u.nombre)}${dato('Usuario', u.usuario)}${dato('Teléfono', u.telefono || 'Sin teléfono')}${dato('Tipo', { admin: 'Administrador general', asistencia: 'Asistente' }[u.rol] || 'Maestros')}${u.rol !== 'admin' ? dato(u.grupos.length > 1 ? 'Cursos a cargo' : 'Curso a cargo', u.grupos.map(nombreG).join(', ') || 'Sin curso todavía') : ''}</div>
+    <p class="err" role="alert"></p><button type="button" data-a="misdatos">Editar mis datos</button>
+    <button type="button" class="main" data-a="cambiaclave" aria-expanded="false" aria-controls="miclave">Cambiar mi clave</button></form><div id="miclave" hidden></div></div>`);
+}
+function formMisDatos() {
+  const u = E.yo;
+  abrir(`<form id="f-misdatos"><h2>Editar mis datos</h2>${campo('nombre', 'Nombre completo', u.nombre, 'required maxlength="120" autocomplete="name"')}
+    ${campo('usuario', 'Usuario para entrar', u.usuario, 'required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username"')}
+    ${campo('telefono', 'Teléfono', u.telefono, 'type="tel" required autocomplete="tel"')}
+    <p class="soft chico">Si cambias el usuario, la próxima vez entras con el nuevo. La clave sigue igual.</p>${pie('Guardar')}</form>`);
+}
+function miClave(forzada) {
+  const f = `<form id="f-clave"${forzada ? ' style="max-width:420px"' : ''}>${forzada ? '<h2>Crea tu propia clave</h2>' : ''}
+    ${campo('actual', forzada ? 'Clave temporal' : 'Clave actual', '', 'type="password" required autocomplete="current-password"')}
+    ${campo('nueva', 'Clave nueva (mínimo 8 caracteres)', '', 'type="password" required minlength="8" autocomplete="new-password"')}
+    ${campo('repite', 'Repite la clave nueva', '', 'type="password" required autocomplete="new-password"')}
+    ${forzada ? '<p class="err" role="alert"></p><button class="main">Guardar clave</button>' : pie('Guardar clave')}</form>`;
+  if (forzada) { $('nav').remove(); $('#vista').innerHTML = f; } else $('#miclave').innerHTML = f;
+}
+
+/* Listado de Excel. El archivo se lee aquí mismo, en el teléfono o computador: a la app solo llegan los datos de cada persona. */
+async function abreZip(archivo) {
+  const b = new Uint8Array(await archivo.arrayBuffer()), v = new DataView(b.buffer), t = new TextDecoder(); let i = b.length - 22;
+  while (i >= 0 && v.getUint32(i, true) !== 0x06054b50) i--;
+  if (i < 0) throw new Error('Ese archivo no es un Excel (.xlsx).');
+  const f = {}; let k = v.getUint32(i + 16, true);
+  for (let n = v.getUint16(i + 10, true); n--;) { const l = v.getUint16(k + 28, true); f[t.decode(b.subarray(k + 46, k + 46 + l))] = [v.getUint16(k + 10, true), v.getUint32(k + 20, true), v.getUint32(k + 42, true)]; k += 46 + l + v.getUint16(k + 30, true) + v.getUint16(k + 32, true); }
+  return async nombre => { const e = f[nombre]; if (!e) return null; const d = e[2] + 30 + v.getUint16(e[2] + 26, true) + v.getUint16(e[2] + 28, true), c = b.subarray(d, d + e[1]);
+    const x = e[0] ? await new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : t.decode(c); return new DOMParser().parseFromString(x, 'text/xml'); };
+}
+async function leeExcel(archivo) {
+  const lee = await abreZip(archivo), todos = (e, n) => [...e.getElementsByTagNameNS('*', n)], libro = await lee('xl/workbook.xml'), rel = await lee('xl/_rels/workbook.xml.rels'); if (!libro || !rel) throw new Error('Ese archivo no es un Excel (.xlsx).');
+  const texto = e => todos(e, 't').filter(x => x.parentNode.localName !== 'rPh').map(x => x.textContent).join(''), hoja = todos(libro, 'sheet')[0], id = [...hoja.attributes].find(a => a.localName === 'id' && a.name !== 'id').value;
+  const ruta = todos(rel, 'Relationship').find(r => r.getAttribute('Id') === id).getAttribute('Target'), h = await lee(ruta[0] === '/' ? ruta.slice(1) : 'xl/' + ruta), ss = await lee('xl/sharedStrings.xml'), comunes = ss ? todos(ss, 'si').map(texto) : [];
+  return todos(h, 'row').map(r => { const o = {}; todos(r, 'c').forEach(c => { const t = c.getAttribute('t'), v = todos(c, 'v')[0]; o[c.getAttribute('r').replace(/\d+/, '')] = (t === 'inlineStr' ? texto(c) : !v ? '' : t === 's' ? comunes[+v.textContent] : v.textContent).trim(); }); return o; });
+}
+/* Fecha escrita como 5/03/2008, 2008-03-05 o como la guarda Excel (un número de días). */
+const aFecha = t => { let m; if (!t) return ''; if (/^\d{4,5}(\.\d+)?$/.test(t)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(t) * 864e5).toISOString().slice(0, 10);
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return `${m[1]}-${m[2].padStart(2, 0)}-${m[3].padStart(2, 0)}`; if ((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t))) return `${m[3]}-${m[2].padStart(2, 0)}-${m[1].padStart(2, 0)}`; return t; };
+async function filasListado(archivo) {
+  const f = await leeExcel(archivo), i = f.findIndex(r => Object.values(r).some(v => /^nombre/i.test(v)) && Object.values(r).some(v => /^(tel|cel)/i.test(sinTilde(v)))); if (i < 0) throw new Error('No encontré los títulos. La primera hoja debe tener las columnas Nombre completo y Celular.');
+  const col = re => Object.keys(f[i]).find(k => re.test(sinTilde(f[i][k]))), c = { nombre: col(/^nombre/), sexo: col(/^sexo/), telefono: col(/^(tel|cel)/), direccion: col(/^direcc/), nacimiento: col(/cumple|nacimiento/), edad: col(/^edad/), acudiente: col(/^(acudiente|mama|papa|responsable)/), salud: col(/^(alergia|salud)/), recogen: col(/recoge/), colegio: col(/^colegio/), grado: col(/^grado/), curso: col(/^(curso|salon)/), confirmar: col(/^por confirmar/), obs: col(/^(observ|nota)/) }, de = (r, k) => (c[k] && r[c[k]]) || '';
+  return f.slice(i + 1).filter(r => de(r, 'nombre') || de(r, 'telefono')).map(r => ({ nombre: de(r, 'nombre'), telefono: de(r, 'telefono').replace(/\.0+$/, ''), direccion: de(r, 'direccion'), nacimiento: aFecha(de(r, 'nacimiento')), acudiente: de(r, 'acudiente'), salud: /^(no|ningun[ao]|n\/a|-)\.?$/i.test(de(r, 'salud')) ? 'Ninguna' : de(r, 'salud'), recogen: de(r, 'recogen'), colegio: de(r, 'colegio'), grado: de(r, 'grado'), curso: de(r, 'curso'), sexo: /^(f|mujer|niña)/i.test(de(r, 'sexo')) ? 'F' : /^(m|h|niño)/i.test(de(r, 'sexo')) ? 'M' : '',
+    notas: [de(r, 'obs'), de(r, 'confirmar') && 'Por confirmar: ' + de(r, 'confirmar'), de(r, 'edad') && 'Edad en el listado: ' + de(r, 'edad')].filter(Boolean).join('. ') }));
+}
+function formListado() {
+  E.filas = null;
+  abrir(`<form id="f-listado"><h2>Subir listado</h2><p>Elige el Excel con las columnas <strong>Nombre completo</strong> y <strong>Celular</strong> del acudiente. También lee Sexo, Fecha de nacimiento o Edad, Acudiente, Dirección, Alergias, Colegio, Grado, Curso y Quién recoge. Se lee la primera hoja. Antes de guardar te muestro cómo quedaría.</p>
+    <label>Archivo de Excel<input type="file" id="xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="resumen" aria-live="polite"></div>${pie('Subir')}</form>`);
+  $('#f-listado .main').disabled = true;
+}
+const pers = n => n === 1 ? '1 niño' : n + ' niños';
+async function revisaListado(archivo) {
+  const f = $('#f-listado'), r = $('#resumen'), b = f.querySelector('.main'), err = f.querySelector('.err'); E.filas = null; b.disabled = true; b.textContent = 'Subir'; err.textContent = ''; r.innerHTML = archivo ? '<p class="soft">Leyendo el archivo…</p>' : ''; if (!archivo) return;
+  try {
+    const filas = await filasListado(archivo), d = await api('revisarListado', { filas }); if (!r.isConnected || $('#xlsx').files[0] !== archivo) return;
+    r.innerHTML = `<h3>Así quedaría</h3><ul style="padding-left:20px;margin:8px 0"><li><strong>${pers(d.nuevas)}</strong> para inscribir.</li>${d.ya ? `<li>${pers(d.ya)} ya ${d.ya === 1 ? 'estaba' : 'estaban'}: no se ${d.ya === 1 ? 'repite' : 'repiten'}${d.completadas ? `, y a ${d.completadas} se le${d.completadas === 1 ? '' : 's'} llenan datos que faltaban` : ''}.</li>` : ''}${d.reparto.map(g => `<li>${esc(g.grupo)}: entran ${g.entran}.</li>`).join('')}</ul>
+      ${d.sin ? `<section class="avisor"><strong>${pers(d.sin)} sin curso</strong><p>No traen la edad, o todavía no hay un curso para ella. Cuando completes la edad o crees el curso, la app los ubica sola.</p></section>` : ''}
+      ${d.malas.length ? `<details><summary>${pers(d.malas.length)} no se ${d.malas.length === 1 ? 'puede' : 'pueden'} subir</summary><ul style="padding-left:20px">${d.malas.map(m => `<li><strong>${esc(m.nombre)}</strong>: ${esc(m.porque)}</li>`).join('')}</ul></details>` : ''}`;
+    if (d.nuevas + d.completadas) { E.filas = filas; b.disabled = false; b.textContent = d.nuevas ? `Subir ${pers(d.nuevas)}` : 'Llenar los datos'; }
+  } catch (e) { if (r.isConnected) { r.innerHTML = ''; err.textContent = e.message; } }
+}
+
+/* Formularios */
+const ENVIOS = {
+  'f-listado': async () => { if (!E.filas) throw new Error('Elige primero el archivo.'); const r = await api('subirListado', { filas: E.filas }); E.filas = null; E.grupo = ''; listo(`Listo: ${pers(r.nuevas)} en la app${r.completadas ? ` y ${r.completadas} con datos completados` : ''}.`); },
+  'f-unir': async (d, f) => { const { a1, b1 } = f.dataset; await api('unirPersonas', { queda: d.queda, sale: d.queda === a1 ? b1 : a1 }); listo('Fichas unidas.'); cargarFotos(); },
+  'f-login': async d => { const r = await api('login', d); E.token = r.token; guarda.set(r.token); Object.assign(E, { inf: null, fotos: {}, conFotos: false, vista: 'semana', periodo: 'semana', fecha: null, grupo: '', filtro: '' }); await iniciar(r.inicio); },
+  'f-persona': async (d, f) => { if (f.elements.activo) d.activo = f.elements.activo.checked;
+    const vacios = [...f.querySelectorAll('[required]')].filter(c => { const no = d.activo !== false && (c.type === 'checkbox' ? !c.checked : !c.value.trim()); c.setAttribute('aria-invalid', no); return no; });
+    if (vacios.length) { vacios[0].focus(); throw new Error('Faltan datos: ' + vacios.map(c => c.parentNode.firstChild.textContent.toLowerCase().replace(/[¿?]/g, '')).join(', ') + '.'); }
+    d.confirmo = f.dataset.confirmo === 'si'; delete f.dataset.confirmo;
+    const g = await api('guardarPersona', d);
+    if (g.parecidas) { pintaParecidas(g, true); $('#parecidas').scrollIntoView({ block: 'center' }); throw new Error('Todavía no se guardó: revisa el aviso de arriba.'); }
+    const txt = 'Ficha guardada.';
+    listo(txt);
+    if (d.id) return;
+    if (!g.grupo || !g.visible) return abrir(`<div style="display:grid;gap:14px"><h2>&#x2705; ${esc(d.nombre.trim())} ya tiene ficha</h2><p>${g.grupo ? `Quedó en <strong>${esc(g.grupo)}</strong>. Ese curso lo tiene otra persona del equipo, por eso no aparece en tu lista.`
+      : `Quedó <strong>sin curso</strong>, porque todavía no hay uno para su edad. Cuando el administrador lo cree, la app se lo asigna.`}</p><button class="main" data-a="cerrar">Entendido</button></div>`);
+    aviso(txt + ` Quedó en ${g.grupo}.`); formVerifica({ id: g.id, nombre: d.nombre.trim(), acudiente: d.acudiente.trim(), telefono: d.telefono.trim(), whatsapp: d.mismo === 'no' ? d.whatsapp.trim() : '' }, true); },
+  'f-anula': async (d, f) => { const id = E.lista.reunion.id; await api('entregarNino', { reunion: id, persona: f.dataset.id, anular: true }); $('#dlg').close(); aviso('Entrega anulada.'); await alDia(id); },
+  'f-trajo': async (d, f) => { const hs = new FormData(f).getAll('hor'); if (varios() && !hs.length) throw new Error('Elige a qué horario viene.'); const q = elegido(d); $('#dlg').close(); anotar([E.lista.personas.find(x => x.id === f.dataset.id)], 'A', '', q, hs.join(',')); },
+  'f-entrega': async (d, f) => { const q = elegido(d), motivo = q === f.dataset.trajo ? '' : d.motivo.trim(), id = E.lista.reunion.id, cola = E.cola;
+    if (q !== f.dataset.trajo && !motivo) { $('#cambioq').hidden = false; $('#c-motivoq').focus(); throw new Error('Escribe quién lo autorizó y por qué.'); }
+    if (cola.guardando || Object.keys(cola.cambios).length) { await guardarLista(cola); for (let i = 0; cola.guardando && i < 100; i++) await new Promise(r => setTimeout(r, 100)); if (cola.guardando || Object.keys(cola.cambios).length) throw new Error('Todavía no se ha guardado la llegada. Intenta en un momento.'); }
+    await api('entregarNino', { reunion: id, persona: f.dataset.id, quien: q, motivo }); $('#dlg').close(); aviso('Entrega registrada.'); await alDia(id); },
+  'f-excusa': async (d, f) => { const t = d.detalle.trim(); if (!d.motivo) throw new Error('Elige el motivo.'); if (d.motivo === 'Otro' && !t) { $('#c-detalle').focus(); throw new Error('Escribe por qué no pudo.'); }
+    $('#dlg').close(); anotar([E.lista.personas.find(x => x.id === f.dataset.id)], 'E', d.motivo === 'Otro' ? t : d.motivo + (t ? ': ' + t : '')); },
+  'f-seg': async (d, f) => { await api('guardarSeguimiento', { ...d, persona: f.dataset.id, semana: f.dataset.semana }); listo('Seguimiento guardado.'); await verPersona(f.dataset.id); },
+  'f-reunion': async (d, f) => { delete d.otroh; d.horarios = $('#c-otroh').checked ? leeHoras($('#horasr')) : []; if ($('#c-otroh').checked && !d.horarios.length) throw new Error('Escribe el horario de ese día.'); await api('guardarReunion', d); listo('Clase guardada.'); },
+  'f-asignar': async (d, f) => { if ($('#otron')) ponerOtro(+$('#otron').parentNode.querySelector('button').dataset.i); if ($('#otraf').value.trim()) CLICS.masFuncion();
+    if (E.pide) { $('.choque').scrollIntoView({ block: 'center' }); throw new Error(`Responde si también le agregas ${E.funcs[E.pide.i].funcion} a ${E.nomAsg[E.pide.id]}.`); }
+    await api('guardarAsignaciones', { reunion: f.dataset.id, nombre: d.nombre, asignaciones: E.funcs, dobles: E.dobles }); listo('Asignaciones guardadas.'); },
+  'f-revisar': async (d, f) => {
+    const marcas = E.rev.map((q, i) => { const estado = $(`[data-rev="${i}"]`).value, c = choqueRev(i);
+      if (c && (c.misma || !c.listo)) { pintaChoques(); $('#rx' + i).scrollIntoView({ block: 'center' }); throw new Error(c.misma ? `${c.nombre} ya está en ${q.funcion}. Elige a otra persona.` : `Responde si también le agregas ${q.funcion} a ${c.nombre}.`); }
+      const cambio = estado === 'cambio' && !vuelveRev(i), que = $('#rz' + i).value, alto = (t, x) => { $(x + i).focus(); throw new Error(t); };
+      if (estado === 'cambio' && ['', 't:'].includes(entraRev(i))) alto(`Elige quién toma el lugar de ${q.nombre}.`, '#rq');
+      if (cambio && !que) alto(`Elige si ${q.nombre} no cumplió o si fue con excusa.`, '#rz');
+      if (cambio && !$('#rm' + i).value.trim()) alto(`Escribe por qué ${q.nombre} ${que === 'no' ? 'no cumplió' : 'no pudo'}.`, '#rm');
+      return { funcion: q.funcion, quien: q.id, estado: cambio ? que : estado, motivo: $((mal(estado) ? '#rno' : '#rm') + i).value, nuevo: entraRev(i), doble: !!c }; }).filter(m => !E.soloCambio || m.estado);
+    if (!marcas.length) throw new Error('Elige al menos un cambio.');
+    const cambios = marcas.some(m => m.estado === 'cambio' || (mal(m.estado) && m.nuevo)); await api('revisarAsignaciones', { reunion: f.dataset.id, marcas, soloCambio: E.soloCambio }); listo(cambios ? 'Guardado. El cronograma ya tiene el cambio.' : 'Guardado.'); },
+  'f-programar': async (d, f) => { const r = await api('programarMes', { mes: `${d.anio}-${d.mes}`, dias: new FormData(f).getAll('dias') }); E.config = r.config;
+    listo([r.creadas ? `${r.creadas === 1 ? 'Se creó 1 fecha' : `Se crearon ${r.creadas} fechas`}.` : 'Mes programado.', r.quitadas ? `${r.quitadas === 1 ? 'Se quitó 1' : `Se quitaron ${r.quitadas}`}.` : '', r.quedan.length ? `Se ${r.quedan.length === 1 ? 'dejó' : 'dejaron'} ${juntos(r.quedan.map(corta))} porque ya ${r.quedan.length === 1 ? 'tiene' : 'tienen'} asignaciones o asistencia.` : ''].filter(Boolean).join(' ')); },
+  'f-cancelar': async d => { await api('cancelarReunion', d); listo('Clase cancelada.'); },
+  'f-grupo': async (d, f) => { d.usuarios = new FormData(f).getAll('usuarios'); const s = E.foto; if (s !== undefined) d.foto = s; const id = await api('guardarGrupo', d); if (s !== undefined) E.fotos[id] = s; listo('Curso guardado.'); },
+
+  'f-usuario': async (d, f) => { d.grupos = new FormData(f).getAll('grupos'); if (f.elements.activo) d.activo = f.elements.activo.checked;
+    const pide = f.dataset.pide; if (pide) d.aceptar = true;
+    const s = E.foto; if (s) d.foto = s;
+    const r = await api('guardarUsuario', d); if (s) pintaFoto(r.id, s); E.grupos = r.grupos; if (pide) { verAceptado(d, r); ir(E.vista); } else if (r.clave) { verClave(r); ir('usuarios'); } else listo('Usuario guardado.'); },
+  'f-misdatos': async d => { E.yo = await api('misDatos', d); marco(); await ir(E.vista); miCuenta(); aviso('Datos guardados.'); },
+  'f-rechazar': async d => { await api('rechazarUsuario', d); listo('Solicitud rechazada.'); },
+  'f-registro': async (d, f) => { if (!E.foto) { $('#previa').setAttribute('aria-invalid', true); $('#previa').scrollIntoView({ block: 'center' }); throw new Error('Falta tu foto.'); } d.foto = E.foto; if (d.clave !== d.repite) throw new Error('Las dos claves no coinciden.'); delete d.repite; await api('registrar', d);
+    f.outerHTML = `<section class="enviada" role="status" tabindex="-1"><h1>&#x1F389; ¡Listo!</h1><p>Tu solicitud fue enviada. Podrás entrar con tu usuario <strong>${esc(d.usuario.trim())}</strong> cuando el administrador te acepte.</p><p>Avísale para que la revise.</p><button class="main" data-a="alogin">Volver a la entrada</button></section>`; $('.enviada').focus(); scrollTo(0, 0); },
+  'f-config': async d => { const si = SEMANA.filter(i => { const x = $(`[data-diac="${i}"]`).checked; delete d['dia' + i]; return x; }); d.autoDia = si.join(); d.horarios = Object.fromEntries(si.map(i => [i, leeHoras($('#horas' + i))])); E.config = await api('guardarConfig', d); marco(); ir('ajustes'); aviso('Ajustes guardados.'); },
+  'f-apar': async (d, f) => { E.config = await api('guardarApariencia', leeApar(f)); probando = false; aplicar(E.config.apariencia); aviso('Apariencia guardada.'); },
+  'f-clave': async d => { if (d.nueva !== d.repite) throw new Error('Las dos claves nuevas no coinciden.');
+    await api('cambiarClave', d); if ($('#dlg').open) $('#dlg').close(); aviso('Clave actualizada.'); if (E.debeCambiar) await iniciar(); }
+};
+const listo = t => { $('#dlg').close(); aviso(t); ir(E.vista); };
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('.fila > .main') || f.querySelector('.main'), err = f.querySelector('.err');
+  if (b.disabled) return;
+  const d = Object.fromEntries(new FormData(f)); if (f.dataset.id) d.id = f.dataset.id;
+  b.disabled = true; err.textContent = '';
+  try { await ENVIOS[f.id](d, f); } catch (x) { err.textContent = x.message; } finally { b.disabled = false; }
+});
+
+/* Botones */
+const saludada = async p => { await api('bienvenida', { id: p.id }); [p, E.det, ...(E.personas || [])].forEach(x => { if (x && x.id === p.id) x.bienvenida = 'si'; }); };
+const CLICS = {
+  ir: async b => { if (E.deGrupos) { E.deGrupos = false; E.grupo = ''; } if (b.dataset.v === 'semana') { E.filtro = ''; E.fecha = null; E.periodo = 'semana'; } await ir(b.dataset.v); scrollTo(0, 0); }, cerrar: () => $('#dlg').close(),
+  volver: () => { const id = $('#dlg').dataset.volver; return id ? verPersona(id) : $('#dlg').close(); }, masH: () => { E.his.cuantos += 100; return buscaHistorial(); }, misdatos: () => formMisDatos(), miclave: () => E.debeCambiar ? miClave(true) : miCuenta(), 
+  // Se despliega ahí mismo; otro toque la vuelve a guardar.
+  cambiaclave: b => { const c = $('#miclave'), abre = c.hidden; c.hidden = !abre; b.setAttribute('aria-expanded', abre); b.classList.toggle('main', !abre); if (!abre) { c.innerHTML = ''; return; } miClave(false); c.scrollIntoView({ block: 'nearest' }); $('#c-actual').focus(); },
+  // El primer toque pregunta; el segundo la quita.
+  cambiosM: () => { E.hisTipo = 'Cambios de maestro'; return ir('historial'); },
+  quitarFoto: async b => { const id = b.dataset.id; if (b.closest('#f-grupo')) { E.foto = ''; b.hidden = true; $('#previa').innerHTML = '&#x1F4F7;'; return; } if (b.textContent === 'Quitar foto') { b.textContent = 'Sí, quitar mi foto'; return; }
+    await api('miFoto', { foto: '' }); E.foto = undefined; E.fotos[id] = ''; document.querySelectorAll(`.av[data-p="${id}"]`).forEach(a => { a.outerHTML = avatar(id, b.dataset.n); });
+    b.hidden = true; b.textContent = 'Quitar foto'; $('#previa').innerHTML = '&#x1F4F7;'; aviso('Foto quitada.'); },
+  salir: async () => { try { await api('salir') } catch {} E.token = null; olvidar(); guarda.set(null); entrar(); },
+  semana: b => { E.fecha = E.sem.mes ? (b.dataset.n < 0 ? mover(E.sem.desde, -1) : mover(E.sem.hasta, 1)) : mover(E.sem.desde, +b.dataset.n); return ir('semana'); },
+  hoy: () => { E.fecha = null; return ir('semana'); },
+  periodo: b => { E.periodo = b.dataset.p; if (E.sem.desde <= E.hoy && E.hoy <= E.sem.hasta) E.fecha = null; return ir('semana'); },
+  grupo: b => formGrupo(E.grupos.find(g => g.id === b.dataset.id)), verGrupo: async b => { E.grupo = b.dataset.id; E.deGrupos = true; await ir('personas'); scrollTo(0, 0); },
+  filtro: b => { E.filtro = b.dataset.f; verNombres(); }, nombres: () => verNombres(),
+  contacto: b => { $('#c-canal').value = b.dataset.canal; if (b.dataset.canal === 'WhatsApp' && sinSaludo(E.det)) return saludada(E.det); },
+  bienvenida: () => saludada(E.ver1),
+  registrar: b => formSeg(b.dataset.id, b.dataset.nombre),
+  persona: b => { E.deNombres = !!b.closest('#nombres'); return verPersona(b.dataset.id); }, nueva: () => formPersona(), editar: b => formPersona(E.personas.find(p => p.id === b.dataset.id)),
+  verMes: b => { E.mesF = b.dataset.m; $('#hist').innerHTML = historia(); $(`.anio [data-m="${E.mesF}"]`).focus({ preventScroll: true }); $('#delmes').scrollIntoView({ block: 'nearest' }); },
+  verificar: b => formVerifica(E.personas.find(p => p.id === b.dataset.id)),
+  verificado: async b => { await api('verificar', { id: E.ver1.id, estado: b.dataset.v }); aviso(b.dataset.v === 'si' ? 'WhatsApp verificado.' : 'Anotado: ese WhatsApp no funciona. Pide el número correcto y edita la ficha.');
+    const id = $('#dlg').dataset.volver; if (id) await verPersona(id); else $('#dlg').close(); ir(E.vista); },
+  cancelar: b => formCancelar(E.reuniones.find(r => r.id === b.dataset.id)), reactivar: async b => { await api('reactivarReunion', { id: b.dataset.id }); listo('Clase reactivada.'); },
+  revisarR: b => formRevisar(E.asg.proximas.find(r => r.id === b.dataset.id)),
+  cambioR: b => formRevisar(E.asg.proximas.find(r => r.id === b.dataset.id), true),
+  ojo: b => { const i = b.previousElementSibling, ve = i.type === 'password', t = ve ? 'Ocultar la clave' : 'Ver la clave'; i.type = ve ? 'text' : 'password'; b.innerHTML = icono(ve ? 'nover' : 'ver'); b.setAttribute('aria-label', t); b.title = t; },
+  original: () => { const f = $('#f-apar'); Object.entries(COLORES).forEach(([k, [, o]]) => { f.elements['c-' + k].value = o; }); f.elements.fondo.value = 'dibujos'; f.querySelectorAll('select').forEach(s => { s.value = ''; });
+    probando = true; aplicar(leeApar(f)); aviso('Este es el diseño original. Toca Guardar apariencia para dejarlo.'); },
+  copiar: async () => { E.copias = await api('copiarAhora'); $('#copias').innerHTML = cuadroCopias(); aviso('Copia guardada en Google Drive.'); },
+  revisarHoy: async b => { const id = b.dataset.id; await ir('asignaciones', true); scrollTo(0, 0); const r = E.vista === 'asignaciones' && E.asg.proximas.find(x => x.id === id); if (r) formRevisar(r); },
+  dobleSi: b => { const i = +b.dataset.i, c = choqueRev(i); if (c) E.rev[i].doble = c.clave; pintaChoques(); },
+  dobleNo: b => { const i = b.dataset.i; $('#rq' + i).value = ''; $('#ro' + i).value = ''; $('#rl' + i).hidden = true; pintaChoques(); $('#rq' + i).focus(); },
+  todosSi: () => E.rev.forEach((q, i) => { const s = $(`[data-rev="${i}"]`); if (!s.value) s.value = 'si'; verRev(i); }),
+  asignarR: b => formAsignar(E.asg.proximas.find(r => r.id === b.dataset.id)),
+  otroListo: b => { if (!$('#otron').value.trim()) return pintaFuncs(); ponerOtro(+b.dataset.i); },
+  sumaSi: () => { const { i, id } = E.pide; E.pide = null; E.dobles.push(id); E.funcs[i].quienes.push(id); pintaFuncs(); },
+  sumaNo: b => { E.pide = null; pintaFuncs(); $(`[data-func="${b.dataset.i}"]`).focus(); },
+  quitaDe: b => { E.pide = null; const f = E.funcs[b.dataset.i]; f.quienes = f.quienes.filter(q => q !== b.dataset.id); pintaFuncs(); },
+  masFuncion: () => { const i = $('#otraf'), v = i.value.trim(); if (!v) return i.focus(); if (!E.funcs.some(f => f.funcion.toLowerCase() === v.toLowerCase())) E.funcs.push({ funcion: v, quienes: [] }); i.value = ''; pintaFuncs(); },
+  otraPersona: b => { const f = b.form; f.dataset.confirmo = 'si'; f.requestSubmit(f.querySelector('.fila > .main')); },
+  tipoInf: b => { E.inf.tipo = b.dataset.t; return ir('informes'); },
+  bajar: b => { const d = E.informe, n = 'Informe-' + d.archivo; if (b.dataset.f === 'pdf') bajar([hacerPdf(d, E.config.grupo)], 'application/pdf', n + '.pdf'); else bajar(hacerExcel(d, E.config.grupo), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', n + '.xlsx'); aviso('Informe listo. Búscalo en tus descargas.'); },
+  unir: b => formUnir(E.parejas[+b.dataset.i]),
+  distintas: async b => { const [x, y] = E.parejas[+b.dataset.i].fichas; await api('noRepetidas', { a: x.id, b: y.id }); aviso('Listo: no vuelven a salir juntas.'); return ir('repetidas'); },
+  programar: b => formProgramar(b.dataset.mes), masP: () => { E.cuantasP += 10; pintaReuniones(); },
+  masR: () => { E.cuantasR += 10; pintaReuniones(); },
+  reunion: b => formReunion(E.reuniones.find(r => r.id === b.dataset.id)), tomar: b => tomar(b.dataset.id),
+  quitarExcusa: b => { $('#dlg').close(); anotar([E.lista.personas.find(x => x.id === b.dataset.id)], ''); },
+  entregar: b => formEntrega(E.lista.personas.find(x => x.id === b.dataset.id)),
+  anulaEntrega: b => { const p = E.lista.personas.find(x => x.id === b.dataset.id); abrir(`<form id="f-anula" data-id="${esc(p.id)}"><h2>Corregir la entrega de ${esc(p.nombre)}</h2><p>Se borra que lo recogió ${esc(p.recogio)} para que la anotes otra vez. En el historial queda el registro.</p>${pie('Anular entrega')}</form>`); },
+  marcar: b => { const p = E.lista.personas.find(x => x.id === b.dataset.id); if (b.dataset.e === 'E') return formExcusa(p); if (b.dataset.e === 'A' && E.lista.abierta) return formTrajo(p); anotar([p], p.estado === b.dataset.e ? '' : b.dataset.e); },
+  masHora: b => { const c = b.previousElementSibling; c.insertAdjacentHTML('beforeend', filaHoras()); if (c.children.length > 3) b.hidden = true; c.lastElementChild.querySelector('input').focus(); },
+  verHora: b => { E.hor = E.hor === b.dataset.h ? '' : b.dataset.h; pintaLista(); },
+  verLista: b => { E.ver = E.ver === b.dataset.f ? '' : b.dataset.f; pintaLista(); },
+  reintentar: () => guardarLista(E.cola),
+  registro, alogin: () => entrar(), aceptar: b => formUsuario(E.solicitudes.find(u => u.id === b.dataset.id)), rechazar: b => formRechazar(E.solicitudes.find(u => u.id === b.dataset.id)),
+  listado: () => formListado(), usuario: b => formUsuario(E.usuarios.find(u => u.id === b.dataset.id)),
+  clave: async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar clave nueva'; return; } verClave(await api('restablecerClave', { id: b.dataset.id })); ir('usuarios'); },
+  borrar: async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = b.dataset.txt; return; } await api(b.dataset.que, { id: b.dataset.id }); listo('Borrado.'); }
+};
+document.addEventListener('click', async e => {
+  // En las listas de personas, tocar la foto abre lo mismo que tocar el nombre.
+  const av = !e.target.closest('[data-a]') && e.target.closest('li .av'), b = av ? av.closest('li').querySelector('[data-a=persona]') : e.target.closest('[data-a]'); if (!b) return;
+  const enlace = b.tagName === 'A'; if (!enlace) b.disabled = true;
+  try { await CLICS[b.dataset.a](b); } catch (x) { aviso(x.message); } finally { if (!enlace) b.disabled = false; }
+});
+document.addEventListener('input', e => {
+  if (e.target.form && e.target.form.id === 'f-apar') { probando = true; return aplicar(leeApar(e.target.form)); }
+  const i = e.target.id;
+  if (i === 'his-tipo') { E.his.tipo = e.target.value; E.his.cuantos = 50; buscaHistorial(); }
+  if (i === 'his-busca') { E.his.busca = e.target.value; E.his.cuantos = 50; clearTimeout(espereH); espereH = setTimeout(buscaHistorial, 350); }
+  if (i === 'buscap' || i === 'inact') listaPersonas();
+  if (i === 'buscal' || i === 'grupol') pintaLista();
+  if (i === 'grupop') { E.grupo = e.target.value; listaPersonas(); }
+  if (i === 'anio') { E.anio = e.target.value; E.mesF = mesesCon(E.anio).reverse().find(k => delMes(k).a.length || delMes(k).s.length) || E.anio + '-01'; $('#hist').innerHTML = historia(); }
+  if (i === 'c-otroh') $('#horasr').hidden = !e.target.checked;
+  if (e.target.dataset.diac) $('#horas' + e.target.dataset.diac).hidden = !e.target.checked;
+  if (i === 'c-fecha') { const f = e.target.form, no = !f.dataset.fecha || [f.dataset.fecha, f.dataset.antes].includes(e.target.value); $('#porque').hidden = no; $('#c-cambio').required = !no; }
+  if (i === 'c-mesP') marcaMes();
+  if (i === 'c-anioP') ponMeses($('#c-mesP').value);
+  if (e.target.name === 'dias') verFechasP();
+  if (i === 'fecha' && /^20\d\d-/.test(e.target.value)) { E.fecha = e.target.value; ir('semana'); }
+  if (i === 'mes') { E.fecha = e.target.value; ir('semana'); }
+  if (e.target.id === 'c-alergias') { const si = e.target.value === 'si'; $('#cualsalud').hidden = !si; $('#c-salud').required = si; if (si) $('#c-salud').focus(); }
+  if (e.target.name === 'mismo') { const no = e.target.value === 'no'; $('#otrowa').hidden = !no; $('#c-whatsapp').required = no; if (no) $('#c-whatsapp').focus(); }
+  if (e.target.name === 'quien' || i === 'c-otraq') { const f = e.target.form, v = f.elements.quien.value, otra = v === '-otra'; $('#otraq').hidden = !otra; if (otra && e.target.name === 'quien') $('#c-otraq').focus(); if ($('#cambioq')) $('#cambioq').hidden = !!f.dataset.trajo && v === f.dataset.trajo; }
+  if (i === 'grupo') { E.grupo = e.target.value; pintaSemana(); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'xlsx') return revisaListado(e.target.files[0]);
+  if (e.target.dataset.rev) return verRev(e.target.dataset.rev);
+  if (e.target.dataset.otro) { const o = $('#rl' + e.target.dataset.otro); o.hidden = e.target.value !== 'otro'; if (!o.hidden) o.querySelector('input').focus(); pintaChoques(); return; }
+  if (/^ro\d+$/.test(e.target.id)) return pintaChoques();
+  if (/^inf-(anio|mes|dia|grupo)$/.test(e.target.id)) { if (e.target.value || /anio|grupo/.test(e.target.id)) { E.inf[e.target.id.slice(4)] = e.target.value; ir('informes'); } return; }
+  if (['c-nombre', 'c-telefono', 'c-whatsapp', 'c-nacimiento'].includes(e.target.id) && e.target.form && e.target.form.id === 'f-persona') return buscaParecidas(e.target.form);
+  if (e.target.id === 'c-foto' && e.target.files[0]) {
+    const f = e.target.form, err = f.querySelector('.err'), boton = f.querySelector('.main'); err.textContent = ''; boton.disabled = true;
+    try { const s = await reducir(e.target.files[0]); if (f.id === 'f-cuenta') { await api('miFoto', { foto: s }); pintaFoto(E.yo.id, s); $('#quitaf').hidden = false; $('#quitaf').textContent = 'Quitar foto'; aviso('Foto guardada.'); }
+      if ($('#previa')) { E.foto = s; const i = new Image(); i.alt = 'Foto elegida'; i.src = s; $('#previa').replaceChildren(i); $('#previa').removeAttribute('aria-invalid'); } }
+    catch (x) { err.textContent = x.message; } finally { boton.disabled = false; e.target.value = ''; }
+    return;
+  }
+  if (e.target.dataset.func) { const i = +e.target.dataset.func; E.pide = null; if (e.target.value === 'otro') return pintaFuncs(i); if (e.target.value) { ponerEn(i, e.target.value); $(E.pide ? '.choque .main' : `[data-func="${i}"]`).focus(); } return; }
+  const id = e.target.dataset.asigna; if (!id) return;
+  const p = E.personas.find(x => x.id === id), v = e.target.value;
+  try { await api('asignar', { id, grupo: v }); p.grupo = v; aviso('Curso actualizado.'); }
+  catch (x) { e.target.value = p.grupo; aviso(x.message); }
+});
+iniciar();
+}
+</script>
+</body>
+</html>

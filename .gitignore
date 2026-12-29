@@ -1,0 +1,11 @@
+node_modules/
+demo*.html
+*.png
+*.pdf
+1-Codigo.txt
+2-Index.txt
+.clasp.json
+.clasprc.json
+*llave*.json
+*.whl
+BSG-KIDS-*

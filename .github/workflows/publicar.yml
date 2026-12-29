@@ -1,0 +1,43 @@
+name: Probar y publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: bash pruebas/todas.sh
+  publicar:
+    needs: probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+      DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+    steps:
+      - id: listo
+        run: |
+          if [ -n "$CLASPRC_JSON" ] && [ -n "$SCRIPT_ID" ] && [ -n "$DEPLOYMENT_ID" ]; then echo "si=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Todavía no se publica: faltan los secretos CLASPRC_JSON, SCRIPT_ID o DEPLOYMENT_ID."; fi
+      - if: steps.listo.outputs.si
+        uses: actions/checkout@v4
+      - if: steps.listo.outputs.si
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: steps.listo.outputs.si
+        run: npm ci --ignore-scripts
+      - if: steps.listo.outputs.si
+        run: node publicar/publicar.js
