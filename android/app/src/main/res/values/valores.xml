@@ -1,0 +1,10 @@
+<resources>
+  <string name="app_name">BSG KIDS</string>
+  <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://bsg-kids.github.io\"}}]</string>
+  <color name="azul">#1565c8</color>
+  <color name="blanco">#ffffff</color>
+  <style name="Theme.App" parent="Theme.AppCompat.Light.NoActionBar">
+    <item name="android:windowBackground">@color/azul</item>
+    <item name="android:statusBarColor">@color/azul</item>
+  </style>
+</resources>

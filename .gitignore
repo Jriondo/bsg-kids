@@ -9,3 +9,7 @@ demo*.html
 *llave*.json
 *.whl
 BSG-KIDS-*
+
+android/llave/
+!android/app/src/main/res/**/*.png
+!celular/*.png
