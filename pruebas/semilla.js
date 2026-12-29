@@ -42,6 +42,14 @@
     leer_('Asistencia').filter(a => a.estado === 'A' && f[a.reunion]).forEach(a => { const [q, i] = gente[a.persona], hoyes = f[a.reunion] === hoy_(), otra = i === 2 && f[a.reunion] === sumar_(l, -14) || hoyes && i === 4;
       const tarde = i % 3 === 1, dos = i === 2; Object.assign(a, { codigo: hoyes ? String(482913 + i) : '', horario: dos ? '07:00-09:00,09:00-11:00' : tarde ? '09:00-11:00' : '07:00-09:00', trajo: q, llego: f[a.reunion] + (tarde ? ' 08:5' : ' 06:5') + i, recibio: i % 2 ? 'Marta Ríos' : 'Nora Gil' }); if (!hoyes || i === 4 || i === 0) Object.assign(a, { recogio: otra ? 'Nelly Díaz (abuela)' : q, salio: f[a.reunion] + (tarde || dos ? ' 11:0' : ' 09:0') + i, entrego: 'Marta Ríos', novedad: otra ? 'La mamá llamó y avisó que venía la abuela' : '' }); escribir_('Asistencia', a); });
   }
+  // La muestra trae material de apoyo en la clase de hoy: un PDF y dos videos
+  if (!prueba) {
+    const h = leer_('Reuniones').find(x => x.fecha === hoy_()).id, linea = 'BT /F1 24 Tf 60 760 Td (Manualidad: la canasta de Moises) Tj ET', p = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>', `<</Length ${linea.length}>>stream\n${linea}\nendstream`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+    let pdf = '%PDF-1.4\n'; const pos = p.map((o, i) => { const n = pdf.length; pdf += `${i + 1} 0 obj${o}endobj\n`; return n; }), x = pdf.length; pdf += `xref\n0 6\n0000000000 65535 f \n${pos.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+    ok(api('guardarMaterial', t, { reunion: h, grupo: gs[0], clase: 'archivo', titulo: 'Manualidad: la canasta de Moisés', nombreArchivo: 'canasta.pdf', archivo: btoa(pdf) }));
+    ok(api('guardarMaterial', t, { reunion: h, grupo: gs[0], clase: 'video', titulo: 'La historia de Moisés para niños', enlace: 'https://www.youtube.com/results?search_query=historia+de+moises+para+ni%C3%B1os' }));
+    ok(api('guardarMaterial', t, { reunion: h, grupo: '', clase: 'video', titulo: 'Canciones para comenzar la clase', enlace: 'https://www.youtube.com/results?search_query=canciones+cristianas+para+ni%C3%B1os', siempre: true }));
+  }
   // Asignaciones de hoy y de la próxima semana
   const prox = ok(api('asignaciones', t)).proximas, U = i => 'u:' + us[i], pone = (r, l) => ok(api('guardarAsignaciones', t, { reunion: r.id, asignaciones: l.map(([funcion, quienes]) => ({ funcion, quienes })) }));
   if (!prueba) prox.filter(r => r.horas.length > 1).slice(0, 2).forEach((r, n) => pone(r, [['Bienvenida (7 a 9)', ['t:Natalyn']], ['Historia bíblica (7 a 9)', [U(n)]], ['Refrigerio (7 a 9)', ['t:Gabriela']], ['Entrega de niños (7 a 9)', ['t:Felipe']], ['Bienvenida (9 a 11)', ['t:Carlos']], ['Historia bíblica (9 a 11)', [U(1 - n)]], ['Refrigerio (9 a 11)', ['t:Juana']], ['Entrega de niños (9 a 11)', ['t:Pepito']]]));
