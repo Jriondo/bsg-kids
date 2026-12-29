@@ -10,12 +10,12 @@ const TABLAS = {
   Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos'],
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
-  Reuniones: ['id', 'fecha', 'nombre', 'auto', 'antes', 'cambio', 'cancelada', 'horarios'],  // horarios: solo si ese día son distintos de los de siempre; antes: fecha original; cambio y cancelada: el porqué
+  Reuniones: ['id', 'fecha', 'nombre', 'auto', 'antes', 'cambio', 'cancelada', 'horarios', 'coordina'],  // coordina: id de quien coordina toda la clase; horarios: solo si ese día son distintos de los de siempre; antes: fecha original; cambio y cancelada: el porqué
   Asistencia: ['reunion', 'persona', 'estado', 'por', 'cuando', 'excusa', 'trajo', 'llego', 'recibio', 'recogio', 'salio', 'entrego', 'novedad', 'horario', 'codigo'],  // codigo: las 6 cifras que se entregan al recibir al niño y se piden al recogerlo; horario: a cuál vino (07:00-09:00) o a cuáles, con coma; trajo y recogio: nombre de quien lo llevó y de quien se lo llevó; recibio y entrego: quién del equipo; novedad: por qué lo recogió otra persona
   Asignaciones: ['reunion', 'funcion', 'quienes', 'novedades'],  // quienes: u:id (usuario), p:id (persona inscrita) o t:nombre (otro), separados por coma. novedades: por cada uno, si cumplió, por qué no y a quién reemplaza
   Seguimientos: ['id', 'persona', 'usuario', 'semana', 'cuando', 'canal', 'resultado', 'nota', 'motivo'],
   Material: ['id', 'reunion', 'grupo', 'tipo', 'titulo', 'enlace', 'archivo', 'peso', 'usuario', 'nombre', 'cuando'],  // apoyo para los maestros. reunion vacía: sirve para todas las clases; grupo vacío: para todos los cursos; tipo: pdf, doc, docx o video; archivo: id en Google Drive; nombre: quién lo subió
-  Planes: ['reunion', 'grupo', 'tema', 'versiculo', 'actividades', 'maestro', 'nombre', 'cuando'],  // cronograma: qué se da en cada clase y curso; maestro: id de quien la da; nombre: quién lo escribió
+  Planes: ['reunion', 'grupo', 'tema', 'versiculo', 'actividades', 'maestro', 'nombre', 'cuando'],  // cronograma: qué se da en cada clase y curso; maestro: id de quien la da, o uno por horario (07:00-09:00=id,09:00-11:00=id); nombre: quién lo escribió
   Historial: ['cuando', 'quien', 'tipo', 'que']  // quién cambió qué. Dice qué datos cambiaron, no los datos mismos
 };
 const CONFIG_INICIAL = {
@@ -34,7 +34,7 @@ const COLORES_CURSO = ['#7cc8ff', '#ffd23f', '#ff9d7a', '#86dd8f', '#c9b3ff', '#
 const CURSOS = ['Moisés', 'Samuel', 'Josué', 'Timoteo'];  // los que trae la app al instalarla
 const PARENTESCOS = ['Mamá', 'Papá', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Hermana', 'Hermano', 'Otro'], EDAD_MAX = 17;
 const MOTIVOS = ['', 'Saber cómo está', 'Salud', 'Familia', 'Comportamiento', 'Avances', 'Colegio', 'Viaje', 'Transporte', 'Necesita apoyo', 'Cumpleaños', 'Faltó a la clase', 'Otro'];
-const SOLO_ADMIN = ['guardarReunion', 'cancelarReunion', 'reactivarReunion', 'eliminarReunion', 'eliminarPersona', 'eliminarUsuario', 'asignar', 'usuarios', 'guardarGrupo', 'eliminarGrupo', 'guardarAsignaciones', 'revisarAsignaciones',
+const SOLO_ADMIN = ['guardarCoordinador', 'guardarReunion', 'cancelarReunion', 'reactivarReunion', 'eliminarReunion', 'eliminarPersona', 'eliminarUsuario', 'asignar', 'usuarios', 'guardarGrupo', 'eliminarGrupo', 'guardarAsignaciones', 'revisarAsignaciones',
   'guardarUsuario', 'rechazarUsuario', 'restablecerClave', 'guardarConfig', 'programarMes', 'guardarApariencia', 'subirListado', 'revisarListado', 'repetidas', 'unirPersonas', 'noRepetidas', 'informe', 'copias', 'copiarAhora', 'historial'];
 // Asistente: solo pasa la lista de sus cursos; no inscribe ni ve fichas. Todo lo que no esté aquí se le niega, también lo que se agregue después.
 const DE_ASISTENCIA = ['inicio', 'precarga', 'salir', 'cambiarClave', 'reuniones', 'asistencia', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'cronograma', 'material', 'abrirMaterial', 'fotos', 'miFoto', 'misDatos'];
@@ -43,7 +43,7 @@ function permiso_(yo, accion) {
   if (yo.rol === 'asistencia' && !DE_ASISTENCIA.includes(accion)) error_('Tu usuario es solo para pasar lista.');
 }
 const ESCRIBEN = SOLO_ADMIN.filter(a => !['revisarListado', 'repetidas', 'informe', 'copias', 'historial'].includes(a))
-  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarPlan', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
+  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarCoordinador', 'guardarPlan', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
 
 /* ---------- Copias de seguridad ---------- */
 
@@ -597,7 +597,7 @@ const ACCIONES = {
     leer_('Asignaciones').forEach(a => {
       (por[a.reunion] = por[a.reunion] || []).push({ funcion: a.funcion, quienes: a.quienes.split(',').filter(q => quien_(n, q)).map(q => { const v = nov_(a)[q] || {}; return Object.assign({ id: q, nombre: quien_(n, q), yo: q === 'u:' + yo.id, antes: v.antes ? quien_(n, v.antes) || 'otra persona' : '' }, yo.rol === 'admin' ? { estado: v.estado || '', motivo: v.motivo || '', cambio: v.cambio || '', faltaron: cadena_(v).map(x => ({ nombre: quien_(n, x.antes) || 'otra persona', estado: x.falto === 'excusa' ? 'excusa' : 'no', motivo: x.cambio })) } : {}); }) });
     });
-    const todas = leer_('Reuniones').sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => ({ id: r.id, fecha: r.fecha, nombre: r.nombre, cancelada: r.cancelada, horas: horasDe_(r), asignaciones: por[r.id] || [] }));
+    const todas = leer_('Reuniones').sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => ({ id: r.id, fecha: r.fecha, nombre: r.nombre, cancelada: r.cancelada, horas: horasDe_(r), clase: claseDe_(r, yo), asignaciones: por[r.id] || [] }));
     return {
       hoy, proximas: todas.filter(r => r.fecha >= hoy), pasadas: todas.filter(r => r.fecha < hoy && r.asignaciones.length).reverse().slice(0, 10),
       gente: yo.rol !== 'admin' ? [] : leer_('Usuarios').filter(x => x.activo === 'si' && x.rol !== 'asistencia').map(x => ({ id: 'u:' + x.id, nombre: x.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
@@ -870,6 +870,14 @@ const ACCIONES = {
       if (quedan !== a.quienes) { a.quienes = quedan; escribir_('Asignaciones', a); }
     });
     borrar_('Asignaciones', a => !a.quienes);
+    // Tampoco sigue como coordinador ni dando clases de hoy en adelante; los temas se quedan.
+    const libres = leer_('Reuniones').filter(r => r.fecha >= hoy);
+    libres.filter(r => r.coordina === u.id).forEach(r => { r.coordina = ''; escribir_('Reuniones', r); });
+    leer_('Planes').filter(p => p.maestro && libres.some(r => r.id === p.reunion)).forEach(p => {
+      const quedan = p.maestro.split(',').filter(x => x.split('=').pop() !== u.id).join(',');
+      if (quedan !== p.maestro) { p.maestro = quedan; escribir_('Planes', p); }
+    });
+    borrar_('Planes', p => !p.tema && !p.maestro);
     Object.assign(u, { activo: 'eliminado', usuario: '', telefono: '', clave: '', sal: '', grupos: '', debeCambiar: '' });
     escribir_('Usuarios', u);
     ponerFoto_(u.id, '');
@@ -944,23 +952,38 @@ const ACCIONES = {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) error_('Elige un mes.');
     const us = leer_('Usuarios'), cursos = grupos_(yo).map(g => ({ id: g.id, nombre: g.nombre, color: g.color, maestros: maestrosDe_(us, g.id) }));
     us.forEach(u => { gente[u.id] = u.nombre; });
-    leer_('Planes').forEach(p => { if (cursos.some(g => g.id === p.grupo)) (planes[p.reunion] = planes[p.reunion] || {})[p.grupo] = { tema: p.tema, versiculo: p.versiculo, actividades: p.actividades, maestro: p.maestro, quien: gente[p.maestro] || '' }; });
-    return { mes, cursos, clases: leer_('Reuniones').filter(r => r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => { const suyo = mat.filter(m => !m.reunion || m.reunion === r.id), n = {};
+    leer_('Planes').forEach(p => { if (cursos.some(g => g.id === p.grupo)) (planes[p.reunion] = planes[p.reunion] || {})[p.grupo] = { tema: p.tema, versiculo: p.versiculo, actividades: p.actividades, maestro: p.maestro }; });
+    const equipo = yo.rol === 'admin' ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia').map(u => ({ id: u.id, nombre: u.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) : [];
+    return { mes, cursos, equipo, clases: leer_('Reuniones').filter(r => r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => { const suyo = mat.filter(m => !m.reunion || m.reunion === r.id), n = {};
       cursos.forEach(g => { n[g.id] = suyo.filter(m => !m.grupo || m.grupo === g.id).length; });
-      return Object.assign(limpio_(r), { horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
+      Object.values(planes[r.id] || {}).forEach(p => { p.da = quienDa_(p, r); p.quien = daTxt_(p.da, gente); p.da.forEach(x => { x.nombre = gente[x.id] || ''; }); });
+      return Object.assign(limpio_(r), { coordinador: gente[r.coordina] || '', horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
   },
 
-  /** El plan de un curso en una clase. Si se deja todo vacío, se quita. */
+  /** Quién coordina toda la clase de ese día. Vacío: nadie todavía. */
+  guardarCoordinador: (yo, d) => {
+    const r = buscar_('Reuniones', d.reunion), id = String(d.usuario || '');
+    if (r.cancelada) error_('Esta clase está cancelada.');
+    if (r.fecha < hoy_()) error_(YA_PASO);
+    if (id && id !== r.coordina && !leer_('Usuarios').some(u => u.id === id && u.activo === 'si' && u.rol !== 'asistencia')) error_('Elige a alguien del equipo.');
+    r.coordina = id; escribir_('Reuniones', r);
+    return true;
+  },
+
+  /** El plan de un curso en una clase: quién la da (uno, o uno por horario), tema y actividades. Si se deja todo vacío, se quita. */
   guardarPlan: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion), grupo = String(d.grupo || ''), es = p => p.reunion === r.id && p.grupo === grupo;
     if (r.cancelada) error_('Esta clase está cancelada.');
     if (r.fecha < hoy_()) error_(YA_PASO);
     if (!grupos_(yo).some(g => g.id === grupo)) error_('Solo puedes planear las clases de tus cursos.');
-    const p = leer_('Planes').find(es) || { reunion: r.id, grupo }, maestro = String(d.maestro || '');
-    if (maestro && maestro !== p.maestro && !maestrosDe_(leer_('Usuarios'), grupo).some(m => m.id === maestro)) error_('Ese maestro no es de este curso.');
+    const p = leer_('Planes').find(es) || { reunion: r.id, grupo }, horas = horasDe_(r), us = leer_('Usuarios');
+    const da = Array.isArray(d.maestros) && horas.length > 1 ? horas.map((h, i) => String(d.maestros[i] || '')) : [String(d.maestro || (Array.isArray(d.maestros) && d.maestros[0]) || '')];
+    const estaban = quienDa_(p, r).map(x => x.id), pueden = yo.rol === 'admin' ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia') : maestrosDe_(us, grupo);
+    if (da.some(id => id && !estaban.includes(id) && !pueden.some(m => m.id === id))) error_('Ese maestro no es de este curso.');
+    const maestro = da.every(id => id === da[0]) ? da[0] : horas.map((h, i) => da[i] && h + '=' + da[i]).filter(Boolean).join(',');
     Object.assign(p, { tema: texto_(d.tema, 160), versiculo: texto_(d.versiculo, 160), actividades: texto_(d.actividades, 2000), maestro, nombre: yo.nombre, cuando: ahora_() });
-    if (!p.tema && (p.versiculo || p.actividades || p.maestro)) error_('Escribe el tema de la clase.');
-    if (p.tema) escribir_('Planes', p); else borrar_('Planes', es);
+    if (!p.tema && (p.versiculo || p.actividades)) error_('Escribe el tema de la clase.');
+    if (p.tema || p.maestro) escribir_('Planes', p); else borrar_('Planes', es);
     return true;
   },
 
@@ -1118,7 +1141,8 @@ function relato_(accion, yo, d) {
     case 'eliminarGrupo': return di('Equipo y cursos', `Borró el curso ${grupo(d.id)}`);
     case 'guardarReunion': { const a = d.id ? de('Reuniones', d.id) : null; return di('Clases', () => { const n = { nombre: texto_(d.nombre, 80), fecha: d.fecha }; return !a ? `Creó la clase ${dia(n)}` : a.fecha !== d.fecha ? `Pasó la clase ${dia(a)} al ${fechaCorta_(d.fecha)}` : a.nombre !== n.nombre ? `Cambió el nombre de la clase ${dia(a)} a ${n.nombre}` : ''; }); }
     case 'cancelarReunion': return di('Clases', `Canceló la clase ${dia(de('Reuniones', d.id))}: ${texto_(d.motivo, 300)}`);
-    case 'guardarPlan': return di('Clases', `${texto_(d.tema, 160) ? 'Planeó' : 'Quitó el plan de'} ${dia(de('Reuniones', d.reunion))} (${grupo(d.grupo)})${texto_(d.tema, 160) ? ': ' + texto_(d.tema, 160) : ''}`);
+    case 'guardarPlan': return di('Clases', `${texto_(d.tema, 160) ? 'Planeó' : d.maestro || (d.maestros || []).some(Boolean) ? 'Eligió quién da' : 'Quitó el plan de'} ${dia(de('Reuniones', d.reunion))} (${grupo(d.grupo)})${texto_(d.tema, 160) ? ': ' + texto_(d.tema, 160) : ''}`);
+    case 'guardarCoordinador': { const u = d.usuario && de('Usuarios', d.usuario); return di('Clases', u ? `Eligió a ${u.nombre} para coordinar ${dia(de('Reuniones', d.reunion))}` : `Quitó a quien coordinaba ${dia(de('Reuniones', d.reunion))}`); }
     case 'guardarMaterial': return di('Clases', `Subió material para ${d.siempre ? 'todas las clases' : dia(de('Reuniones', d.reunion))} (${d.grupo ? grupo(d.grupo) : 'todos los cursos'}): ${texto_(d.titulo, 120)}`);
     case 'quitarMaterial': { const m = de('Material', d.id); return di('Clases', `Quitó el material ${m.titulo} (${m.grupo ? grupo(m.grupo) : 'todos los cursos'})`); }
     case 'reactivarReunion': return di('Clases', `Reactivó la clase ${dia(de('Reuniones', d.id))}`);
@@ -1315,6 +1339,24 @@ const YA_PASO = 'Esta clase ya pasó: su tema y sus actividades ya no se pueden 
 const CARPETA_MATERIAL = 'Material de apoyo de BSG KIDS', MAX_ARCHIVO = 10 * 1024 * 1024, MAX_MATERIAL = 2000;
 // firma: cómo empieza de verdad cada tipo de archivo, ya en base64
 const ARCHIVOS = { pdf: { mime: 'application/pdf', firma: 'JVBER' }, doc: { mime: 'application/msword', firma: '0M8R4' }, docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', firma: 'UEsDB' } };
+/** Quién da un curso en cada horario de esa clase. Sin horarios o con uno solo, h queda vacío. */
+function quienDa_(p, r) {
+  const hs = horasDe_(r), v = p.maestro || '', por = {}, varios = v.includes('=');
+  v.split(',').filter(Boolean).forEach(x => { const [h, id] = x.split('='); por[h] = id; });
+  return hs.length > 1 ? hs.map(h => ({ h, id: varios ? por[h] || '' : v })) : [{ h: '', id: varios ? por[hs[0]] || Object.values(por)[0] : v }];
+}
+function daTxt_(da, n) {
+  const van = da.filter(x => n[x.id]);
+  return van.length === da.length && van.every(x => x.id === van[0].id) ? n[van[0].id] : van.map(x => `${n[x.id]} (${horaTxt_(x.h)})`).join(' y ');
+}
+/** Lo que se elige en Clases, para mostrarlo en Equipo del día y recordárselo a cada uno: coordinador y maestros. */
+function claseDe_(r, yo) {
+  const n = nombres_(), planes = leer_('Planes').filter(p => p.reunion === r.id), l = n[r.coordina] ? [{ funcion: 'Coordinador general', id: r.coordina }] : [];
+  leer_('Grupos').forEach(g => { const p = planes.find(x => x.grupo === g.id); if (!p) return;
+    const da = quienDa_(p, r).filter(x => n[x.id]), uno = da.length === quienDa_(p, r).length && da.every(x => x.id === da[0].id);
+    (uno ? da.slice(0, 1) : da).forEach(x => l.push({ funcion: `Clase de ${g.nombre}${uno ? '' : ` (${horaTxt_(x.h)})`}`, id: x.id, tema: p.tema })); });
+  return l.map(x => Object.assign(x, { nombre: n[x.id], yo: x.id === yo.id }));
+}
 function maestrosDe_(us, grupo) { return us.filter(u => u.activo === 'si' && u.rol !== 'asistencia' && misGrupos_(u).includes(grupo)).map(u => ({ id: u.id, nombre: u.nombre })); }
 function material_(yo) { const mios = misGrupos_(yo); return leer_('Material').filter(m => yo.rol === 'admin' || !m.grupo || mios.includes(m.grupo)); }
 function quitaMaterial_(yo, m) { return yo.rol === 'admin' || yo.rol !== 'asistencia' && m.usuario === yo.id; }
@@ -1509,7 +1551,8 @@ function porRevisar_() {
 function tareas_(yo) {
   const mio = 'u:' + yo.id, hoy = hoy_(), n = quienes_(), asignadas = leer_('Asignaciones').filter(a => a.quienes.split(',').includes(mio));
   return leer_('Reuniones').filter(r => !r.cancelada && r.fecha >= hoy && r.fecha <= sumar_(lunes_(hoy), 6)).sort((a, b) => a.fecha < b.fecha ? -1 : 1)
-    .map(r => ({ fecha: r.fecha, nombre: r.nombre, funciones: asignadas.filter(a => a.reunion === r.id).map(a => ({ funcion: a.funcion, con: a.quienes.split(',').filter(q => q !== mio && quien_(n, q)).map(q => quien_(n, q)) })) }))
+    .map(r => ({ fecha: r.fecha, nombre: r.nombre, funciones: asignadas.filter(a => a.reunion === r.id).map(a => ({ funcion: a.funcion, con: a.quienes.split(',').filter(q => q !== mio && quien_(n, q)).map(q => quien_(n, q)) }))
+      .concat(claseDe_(r, yo).filter(x => x.yo).map(x => ({ funcion: x.funcion + (x.tema ? ': ' + x.tema : ''), con: [] }))) }))
     .filter(r => r.funciones.length);
 }
 function nombres_() { const n = {}; leer_('Usuarios').forEach(u => { n[u.id] = u.nombre; }); return n; }
