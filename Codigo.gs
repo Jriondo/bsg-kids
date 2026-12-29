@@ -11,7 +11,7 @@ const TABLAS = {
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
   Reuniones: ['id', 'fecha', 'nombre', 'auto', 'antes', 'cambio', 'cancelada', 'horarios'],  // horarios: solo si ese día son distintos de los de siempre; antes: fecha original; cambio y cancelada: el porqué
-  Asistencia: ['reunion', 'persona', 'estado', 'por', 'cuando', 'excusa', 'trajo', 'llego', 'recibio', 'recogio', 'salio', 'entrego', 'novedad', 'horario'],  // horario: a cuál vino (07:00-09:00) o a cuáles, con coma; trajo y recogio: nombre de quien lo llevó y de quien se lo llevó; recibio y entrego: quién del equipo; novedad: por qué lo recogió otra persona
+  Asistencia: ['reunion', 'persona', 'estado', 'por', 'cuando', 'excusa', 'trajo', 'llego', 'recibio', 'recogio', 'salio', 'entrego', 'novedad', 'horario', 'codigo'],  // codigo: las 6 cifras que se entregan al recibir al niño y se piden al recogerlo; horario: a cuál vino (07:00-09:00) o a cuáles, con coma; trajo y recogio: nombre de quien lo llevó y de quien se lo llevó; recibio y entrego: quién del equipo; novedad: por qué lo recogió otra persona
   Asignaciones: ['reunion', 'funcion', 'quienes', 'novedades'],  // quienes: u:id (usuario), p:id (persona inscrita) o t:nombre (otro), separados por coma. novedades: por cada uno, si cumplió, por qué no y a quién reemplaza
   Seguimientos: ['id', 'persona', 'usuario', 'semana', 'cuando', 'canal', 'resultado', 'nota', 'motivo'],
   Historial: ['cuando', 'quien', 'tipo', 'que']  // quién cambió qué. Dice qué datos cambiaron, no los datos mismos
@@ -35,13 +35,13 @@ const MOTIVOS = ['', 'Saber cómo está', 'Salud', 'Familia', 'Comportamiento', 
 const SOLO_ADMIN = ['guardarReunion', 'cancelarReunion', 'reactivarReunion', 'eliminarReunion', 'eliminarPersona', 'eliminarUsuario', 'asignar', 'usuarios', 'guardarGrupo', 'eliminarGrupo', 'guardarAsignaciones', 'revisarAsignaciones',
   'guardarUsuario', 'rechazarUsuario', 'restablecerClave', 'guardarConfig', 'programarMes', 'guardarApariencia', 'subirListado', 'revisarListado', 'repetidas', 'unirPersonas', 'noRepetidas', 'informe', 'copias', 'copiarAhora', 'historial'];
 // Asistente: solo pasa la lista de sus cursos; no inscribe ni ve fichas. Todo lo que no esté aquí se le niega, también lo que se agregue después.
-const DE_ASISTENCIA = ['inicio', 'precarga', 'salir', 'cambiarClave', 'reuniones', 'asistencia', 'guardarAsistencia', 'entregarNino', 'fotos', 'miFoto', 'misDatos'];
+const DE_ASISTENCIA = ['inicio', 'precarga', 'salir', 'cambiarClave', 'reuniones', 'asistencia', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'fotos', 'miFoto', 'misDatos'];
 function permiso_(yo, accion) {
   if (SOLO_ADMIN.includes(accion) && yo.rol !== 'admin') error_('Solo el administrador puede hacer esto.');
   if (yo.rol === 'asistencia' && !DE_ASISTENCIA.includes(accion)) error_('Tu usuario es solo para pasar lista.');
 }
 const ESCRIBEN = SOLO_ADMIN.filter(a => !['revisarListado', 'repetidas', 'informe', 'copias', 'historial'].includes(a))
-  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
+  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
 
 /* ---------- Copias de seguridad ---------- */
 
@@ -540,7 +540,7 @@ const ACCIONES = {
     if (!dia) {
       const de2 = {}, porId = {}; hechas.forEach(r => { de2[r.id] = r; }); personas.forEach(p => { porId[p.id] = p; });
       const otros = leer_('Asistencia').filter(a => a.novedad && de2[a.reunion] && porId[a.persona]);
-      if (otros.length) tabla('Lo recogió otra persona', [['Fecha', 10, 'f'], ['Niño', 18], ['Lo trajo', 18], ['Lo recogió', 18], ['Lo entregó', 14], ['Motivo', 22]], otros.map(a => [de2[a.reunion].fecha, nombre(porId[a.persona]), a.trajo, a.recogio, a.entrego, a.novedad]).sort((a, b) => a[0] < b[0] ? 1 : -1));
+      if (otros.length) tabla('Entregas con novedad', [['Fecha', 10, 'f'], ['Niño', 18], ['Lo trajo', 18], ['Lo recogió', 18], ['Lo entregó', 14], ['Motivo', 22]], otros.map(a => [de2[a.reunion].fecha, nombre(porId[a.persona]), a.trajo, a.recogio, a.entrego, a.novedad]).sort((a, b) => a[0] < b[0] ? 1 : -1));
     }
     const RES = ['Contactado', 'No respondió', 'Requiere atención'];
     tabla('Seguimiento por usuario', [['Usuario', 34], ['Seguimientos', 12, 'n']].concat(RES.map(t => [t, 14, 'n'])), [...new Set(seg.map(s => s.usuario))].map(u => { const l = seg.filter(s => s.usuario === u); return [nombres[u] || 'Usuario eliminado', l.length].concat(RES.map(t => l.filter(s => s.resultado === t).length)); }));
@@ -699,7 +699,7 @@ const ACCIONES = {
   },
 
   guardarAsistencia: (yo, d) => {
-    const r = buscar_('Reuniones', d.reunion), permitidas = {}, previas = {}, nuevas = [], horarios = horasDe_(r);
+    const r = buscar_('Reuniones', d.reunion), permitidas = {}, previas = {}, nuevas = [], horarios = horasDe_(r), codigos = [];
     if (r.cancelada) error_('Esta clase se canceló. No se puede pasar lista.');
     if (r.fecha < hoy_() && yo.rol !== 'admin') error_('Este día ya pasó. Solo el administrador puede cambiar la asistencia.');
     deSuLista_(yo).forEach(p => { permitidas[p.id] = true; });
@@ -719,13 +719,23 @@ const ACCIONES = {
       if (hs.some(h => !horarios.includes(h) && !suyos.includes(h))) error_('Ese horario ya no existe. Vuelve a abrir la lista.');
       if (estado === 'A' && !hs.length && !fila.horario && horarios.length === 1) fila.horario = horarios[0];  // un solo horario ese día: no hay nada que preguntar
       if (estado === 'A' && hs.length) fila.horario = [...new Set(hs)].sort().join(',');
+      if (estado === 'A' && fila.trajo && !fila.codigo) { fila.codigo = codigoPara_(id, fila, Object.values(previas)); codigos.push(verCodigo_(yo, id, fila.codigo)); }
+      previas[id] = fila;
       if (fila._f) escribir_('Asistencia', fila); else if (estado) nuevas.push(fila);
     });
     agregar_('Asistencia', nuevas);
-    return true;
+    return { codigos };
   },
 
-  /** Entrega del niño al salir. Debe recogerlo quien lo trajo; si es otra persona, se escribe quién lo autorizó y queda en el historial. */
+  /** Volver a ver el código: solo el administrador o quien recibió al niño. Queda en el historial. */
+  codigoNino: (yo, d) => {
+    const a = leer_('Asistencia').find(x => x.reunion === d.reunion && x.persona === d.persona);
+    if (!a || !a.codigo || !deSuLista_(yo).some(p => p.id === d.persona)) error_('Ese niño no tiene código.');
+    if (yo.rol !== 'admin' && a.recibio !== yo.nombre) error_('El código solo lo puede ver quien recibió al niño o el administrador.');
+    return verCodigo_(yo, d.persona, a.codigo);
+  },
+
+  /** Entrega del niño al salir. Se pide el código que se dio al recibirlo. Debe recogerlo quien lo trajo; si es otra persona, se escribe quién lo autorizó y queda en el historial. */
   entregarNino: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion);
     if (r.cancelada) error_('Esta clase se canceló.');
@@ -739,8 +749,10 @@ const ACCIONES = {
       Object.assign(a, { recogio: '', salio: '', entrego: '', novedad: '' });
     } else {
       if (a.recogio) error_('Ya se había entregado a ' + a.recogio + '.');
-      const quien = texto_(d.quien, 160), igual = !!a.trajo && llaveNombre_(a.trajo) === llaveNombre_(quien), novedad = igual ? '' : texto_(d.motivo, 300);
+      const quien = texto_(d.quien, 160), igual = !!a.trajo && llaveNombre_(a.trajo) === llaveNombre_(quien), dado = String(d.codigo || '').replace(/\D/g, ''), sinCodigo = !!a.codigo && !dado, motivo = texto_(d.motivo, 280), novedad = igual && !sinCodigo ? '' : motivo && (sinCodigo ? 'Sin código. ' : '') + motivo;
       if (!quien) error_('Elige quién lo recoge.');
+      if (a.codigo && dado && dado !== a.codigo) error_('Ese código no es el de este niño. No lo entregues hasta confirmar.');
+      if (igual && !novedad && sinCodigo) error_('Escribe el código. Si no lo tiene, anota por qué se entrega sin él.');
       if (!igual && !novedad) error_(a.trajo ? 'No es quien lo trajo. Escribe quién lo autorizó y por qué.' : 'No está anotado quién lo trajo. Escribe quién autorizó la entrega.');
       Object.assign(a, { recogio: quien, salio: ahora_(), entrego: yo.nombre, novedad });
     }
@@ -1039,6 +1051,7 @@ function registro_(accion, d) {
       if (a.recogio && !y.recogio) l.push(`Anuló la entrega de ${n} a ${a.recogio}`);
       if (y.recogio && y.recogio !== a.recogio && y.novedad) l.push(`Entregó a ${n} a ${y.recogio}, y ${y.trajo ? 'lo había traído ' + y.trajo : 'no estaba anotado quién lo trajo'}. Motivo: ${y.novedad}`); }); return l.map(x => ['Entrega de niños', x]); };
   }
+  if (accion === 'codigoNino') { const p = leer_('Personas').find(x => x.id === d.persona); return () => [['Entrega de niños', `Volvió a ver el código de ${p ? p.nombre : 'un niño'}`]]; }
   if (['guardarGrupo', 'eliminarGrupo', 'guardarUsuario', 'eliminarUsuario'].includes(accion)) {
     const ve = () => { const o = {}; leer_('Grupos').forEach(g => { o[g.id] = { nombre: g.nombre, gente: {} }; }); leer_('Usuarios').forEach(u => { if (u.activo === 'si') misGrupos_(u).forEach(g => { if (o[g]) o[g].gente[u.id] = u.nombre + (u.rol === 'asistencia' ? ' (asistente)' : ''); }); }); return o; }, antes = ve();
     return () => { const ya = ve(), l = []; Object.keys(Object.assign({}, antes, ya)).forEach(g => { const a = (antes[g] || { gente: {} }).gente, y = (ya[g] || { gente: {} }).gente, no = (x, z) => Object.keys(x).filter(u => !z[u]).map(u => x[u]).join(', '), sale = no(a, y), entra = no(y, a);
@@ -1188,7 +1201,16 @@ function visibles_(yo) {
 /** A quiénes puede marcar: un asistente, solo a los de sus cursos; los demás, a todos. */
 function deSuLista_(yo) { const mios = misGrupos_(yo); return ordenadas_().filter(p => yo.rol !== 'asistencia' || mios.includes(p.grupo)); }
 /** Llegada y salida de un niño. entero: tal como está en la hoja; si no, solo la hora. */
-function paso_(a, entero) { const h = v => entero ? v || '' : (v || '').slice(11, 16); return { trajo: a.trajo || '', llego: h(a.llego), recibio: a.recibio || '', recogio: a.recogio || '', salio: h(a.salio), entrego: a.entrego || '', novedad: a.novedad || '', horario: a.horario || '' }; }
+function paso_(a, entero) { const h = v => entero ? v || '' : (v || '').slice(11, 16); return { trajo: a.trajo || '', llego: h(a.llego), recibio: a.recibio || '', recogio: a.recogio || '', salio: h(a.salio), entrego: a.entrego || '', novedad: a.novedad || '', horario: a.horario || '', [entero ? 'codigo' : 'conCodigo']: entero ? a.codigo || '' : !!a.codigo }; }
+/** Un código nuevo de 6 cifras, distinto de los de ese día. Los hermanos que trae la misma persona comparten uno solo. */
+function codigoPara_(id, fila, delDia) {
+  const gente = {}; leer_('Personas').forEach(p => { gente[p.id] = p; }); const yo = gente[id] || {};
+  const hermano = delDia.find(x => x.codigo && !x.recogio && x.persona !== id && yo.telefono && (gente[x.persona] || {}).telefono === yo.telefono && llaveNombre_(x.trajo) === llaveNombre_(fila.trajo));
+  if (hermano) return hermano.codigo;
+  for (;;) { const c = String(100000 + Math.floor(Math.random() * 900000)); if (!delDia.some(x => x.codigo === c)) return c; }
+}
+/** El celular del acudiente va solo a quien ya puede ver su ficha; un asistente no lo recibe. */
+function verCodigo_(yo, id, codigo) { const p = visibles_(yo).find(x => x.id === id); return { id, codigo, telefono: p ? p.telefono : '', whatsapp: p ? p.whatsapp : '' }; }
 function llaveNombre_(n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function autorizados_(p) { return [p.acudiente && p.acudiente + (p.parentesco ? ' (' + p.parentesco.toLowerCase() + ')' : ''), p.acudiente2].concat((p.recogen || '').split(/[,;\n]/)).map(x => (x || '').trim()).filter((x, i, l) => x && l.indexOf(x) === i); }
 function grupos_(yo) {

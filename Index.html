@@ -133,6 +133,7 @@ dialog{border-radius:32px}
 @media(min-width:641px){.cursos{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.tcurso .quien{flex:1 1 100%}}
 .tonos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tonos input{appearance:none;-webkit-appearance:none;width:44px;height:44px;padding:0;margin:0;border-radius:50%;border:3px solid var(--card);background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--line)}.tonos input:checked{box-shadow:0 0 0 4px var(--ink)}.tonos input:focus-visible{outline:3px solid var(--foco);outline-offset:5px}
 .pasop{margin-top:6px;font-size:15px}.pasop.otro{padding:6px 12px;border-radius:14px;background:var(--f);color:var(--ftx);font-weight:700}
+.codigo{font:800 clamp(44px,14vw,64px)/1.1 var(--f2);letter-spacing:.06em;text-align:center;background:var(--act);color:var(--acttx);border-radius:26px;padding:20px 8px;user-select:all}#c-codigo{font:800 30px/1.2 var(--f1);letter-spacing:.18em;text-align:center}
 .horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.horas button{border-radius:22px;align-content:start;text-align:left;display:grid;gap:2px;padding:12px 16px;font-weight:400}.horas b{font-size:18px}.horas [aria-pressed=true]{background:var(--act);color:var(--acttx)}.horas .tarde{color:var(--error);font-weight:700}.chip.hora{background:#e4dcff}
 .horarios{display:grid;gap:10px;margin-top:8px}.horarios div{display:flex;gap:8px;align-items:center}.horarios input{flex:1 1 0;min-width:0}.horarios input{padding-inline:10px}.diac{margin-top:10px;flex:1 1 100%}.diac>div{margin:0 0 14px}.diac button,.masH{margin-top:8px}
 /* En el computador el menú va a la izquierda, como un cuaderno; en el celular, abajo, flotando */
@@ -767,7 +768,7 @@ function historia() {
     ${anios.length > 1 ? `<select id="anio" aria-label="Elegir año" style="width:auto">${anios.map(a => `<option${a === y ? ' selected' : ''}>${a}</option>`).join('')}</select>` : ''}</div>
     ${suele(l)}<div class="anio">${meses}</div>
     <section class="sec" id="delmes"><h2>&#x1F4C5; Asistencia de ${nombre}</h2>${d.a.length ? `<div class="vinof"><div class="tv"><b>${vino}</b>${vino === 1 ? 'vez vino' : 'veces vino'}</div><div class="tf"><b>${d.a.length - vino}</b>${d.a.length - vino === 1 ? 'vez faltó' : 'veces faltó'}${exc ? ` (${exc} con excusa)` : ''}</div></div>
-      <div>${d.a.map(x => `<span class="tag ${x.estado}">${fechaTxt(x.fecha, { weekday: 'short', day: 'numeric', month: 'short' })}: ${x.estado === 'A' ? 'Vino' : ESTADO[x.estado]}</span>`).join('')}</div>${d.a.filter(x => x.paso).map(x => `<p>&#x1F697; ${fechaTxt(x.fecha, { day: 'numeric', month: 'short' })}${x.paso.horario ? `, de ${horasTxt(x.paso.horario)}` : ''}: ${x.paso.trajo ? `lo trajo ${esc(x.paso.trajo)}${hora(x.paso.llego)}` : 'sin anotar quién lo trajo'}. ${x.paso.recogio ? `Lo recogió ${esc(x.paso.recogio)}${hora(x.paso.salio)}.${x.paso.novedad ? ` <strong>No fue quien lo trajo: ${esc(x.paso.novedad)}</strong>` : ''}` : 'Sin anotar quién lo recogió.'}</p>`).join('')}${d.a.filter(x => x.excusa).map(x => `<p>&#x1F4DD; ${fechaTxt(x.fecha, { day: 'numeric', month: 'short' })}, no pudo por: ${esc(x.excusa)}</p>`).join('')}` : '<p class="soft">No hay clases registradas en este mes.</p>'}</section>
+      <div>${d.a.map(x => `<span class="tag ${x.estado}">${fechaTxt(x.fecha, { weekday: 'short', day: 'numeric', month: 'short' })}: ${x.estado === 'A' ? 'Vino' : ESTADO[x.estado]}</span>`).join('')}</div>${d.a.filter(x => x.paso).map(x => `<p>&#x1F697; ${fechaTxt(x.fecha, { day: 'numeric', month: 'short' })}${x.paso.horario ? `, de ${horasTxt(x.paso.horario)}` : ''}: ${x.paso.trajo ? `lo trajo ${esc(x.paso.trajo)}${hora(x.paso.llego)}` : 'sin anotar quién lo trajo'}. ${x.paso.recogio ? `Lo recogió ${esc(x.paso.recogio)}${hora(x.paso.salio)}.${x.paso.novedad ? ` <strong>${novTxt(x.paso)}</strong>` : ''}` : 'Sin anotar quién lo recogió.'}</p>`).join('')}${d.a.filter(x => x.excusa).map(x => `<p>&#x1F4DD; ${fechaTxt(x.fecha, { day: 'numeric', month: 'short' })}, no pudo por: ${esc(x.excusa)}</p>`).join('')}` : '<p class="soft">No hay clases registradas en este mes.</p>'}</section>
     <section class="sec"><h2>&#x1F4DD; Seguimiento de ${nombre}</h2>${d.s.length ? `<ul class="lista">${d.s.map(x => `<li><div class="crece"><strong>${MEDIO[x.canal] || esc(x.canal)}</strong>
       <div><span class="tag ${x.resultado === 'Contactado' ? 'A' : x.resultado === 'No respondió' ? '' : 'F'}">${esc(x.resultado)}</span>${x.motivo ? `<span class="tag E">Tema: ${esc(x.motivo)}</span>` : ''}</div>${x.nota ? `<p style="white-space:pre-wrap">${esc(x.nota)}</p>` : ''}
       <div class="chico soft">${corta(x.cuando)} ${esc(x.cuando.slice(11))}, ${esc(x.por)}</div></div></li>`).join('')}</ul>` : `<p class="soft">Todavía no hay seguimientos en este mes.</p>`}</section>`;
@@ -845,7 +846,7 @@ function formCancelar(r) {
 }
 async function tomar(id) {
   const m = reciente(llave('asistencia', { reunion: id })), d = m ? JSON.parse(m.t) : await api('asistencia', { reunion: id }), vez = ++turno;
-  const cola = E.cola = { id, cambios: {}, guardando: false, version: 0 };  // cada lista tiene su propia cola de guardado
+  const cola = E.cola = { id, cambios: {}, codigos: {}, guardando: false, version: 0 };  // cada lista tiene su propia cola de guardado
   E.lista = d; E.ver = ''; E.hor = '';
   $('#vista').innerHTML = `<div class="fila"><div class="crece"><h1>${esc(d.reunion.nombre)}</h1><p class="soft">${fechaTxt(d.reunion.fecha)}</p></div><button data-a="ir" data-v="reuniones">Volver</button></div>
     <div class="conteo" id="vivo"></div>
@@ -907,21 +908,31 @@ function pintaHoras(ps, hoy) {
 }
 /* Quién trae y quién recoge a cada niño. Debe ser la misma persona; si no, se escribe quién lo autorizó. */
 const hora = h => h ? ` a las ${h}` : '';
+const novTxt = x => (x.recogio.toLowerCase() === x.trajo.toLowerCase() ? 'Novedad: ' : 'No fue quien lo trajo: ') + esc(x.novedad);
 const pasoTxt = (p, hoy) => p.estado !== 'A' ? (p.autorizados && p.autorizados.length ? `<div class="pasop">&#x1F46A; Autorizados: ${esc(p.autorizados.join('; '))}</div>` : '')
   : `${p.trajo ? `<div class="pasop">&#x1F697; Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}${p.recibio ? `. Recibió ${esc(p.recibio)}` : ''}</div>` : hoy ? '<div class="pasop otro">Falta anotar quién lo trajo. Toca Asistió.</div>' : ''}
-    ${p.recogio ? `<div class="pasop${p.novedad ? ' otro' : ''}">&#x1F3E0; Lo recogió <strong>${esc(p.recogio)}</strong>${hora(p.salio)}${p.entrego ? `. Entregó ${esc(p.entrego)}` : ''}${p.novedad ? `. No fue quien lo trajo: ${esc(p.novedad)}` : ''}</div>` : p.trajo ? `<div class="pasop">&#x1F3E0; ${hoy ? 'Lo debe recoger' : 'No se anotó quién lo recogió. Debía ser'} <strong>${esc(p.trajo)}</strong></div>` : ''}`;
+    ${p.recogio ? `<div class="pasop${p.novedad ? ' otro' : ''}">&#x1F3E0; Lo recogió <strong>${esc(p.recogio)}</strong>${hora(p.salio)}${p.entrego ? `. Entregó ${esc(p.entrego)}` : ''}${p.novedad ? `. ${novTxt(p)}` : ''}</div>` : p.trajo ? `<div class="pasop">&#x1F3E0; ${hoy ? 'Lo debe recoger' : 'No se anotó quién lo recogió. Debía ser'} <strong>${esc(p.trajo)}</strong></div>` : ''}`;
 const quienes = (p, sel, titulo) => { const l = [...new Set([sel, ...(p.autorizados || [])].filter(Boolean))];
   return `<fieldset><legend>${titulo}</legend>${l.map(x => `<label class="check" style="margin-top:10px"><input type="radio" name="quien" value="${esc(x)}"${x === sel ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('')}
     <label class="check" style="margin-top:10px"><input type="radio" name="quien" value="-otra"><span>Otra persona</span></label></fieldset><label id="otraq" hidden>Nombre y parentesco<input id="c-otraq" name="otra" maxlength="160" placeholder="Por ejemplo: Eva Díaz (tía)"></label>`; };
 const elegido = d => { if (!d.quien) throw new Error('Elige una persona.'); const q = (d.quien === '-otra' ? d.otra : d.quien).trim(); if (!q) { $('#c-otraq').focus(); throw new Error('Escribe el nombre y el parentesco.'); } return q; };
 function formTrajo(p) {
   abrir(`<form id="f-trajo" data-id="${esc(p.id)}"><h2>&#x1F697; ¿Quién trajo a ${esc(p.nombre)}?</h2>${CUIDA(p)}${campoHoras(p)}${quienes(p, p.trajo, 'Lo entrega hoy')}
-    <p class="soft chico">Esta misma persona lo debe recoger al salir.</p>${p.estado === 'A' ? `<div><button type="button" data-a="quitarExcusa" data-id="${esc(p.id)}">Quitar la asistencia</button></div>` : ''}${pie(p.estado === 'A' ? 'Guardar' : 'Marcar que asistió')}</form>`);
+    <p class="soft chico">Esta misma persona lo debe recoger al salir.</p>${p.estado === 'A' ? `<div><button type="button" data-a="quitarExcusa" data-id="${esc(p.id)}">Quitar la asistencia</button></div>` : ''}${p.conCodigo && (admin() || p.recibio === E.yo.nombre) ? `<div><button type="button" data-a="verCodigo" data-id="${esc(p.id)}">Ver el código otra vez</button></div>` : ''}${pie(p.estado === 'A' ? 'Guardar' : 'Marcar que asistió')}</form>`);
 }
+/* El código que se lleva la familia. Sale al recibir al niño y se pide al entregarlo. */
+function pintaCodigo(p, c) {
+  abrir(`<div style="display:grid;gap:14px"><h2>&#x1F511; Código de ${esc(p.nombre)}</h2><p class="codigo" id="codigo">${c.codigo.slice(0, 3)} ${c.codigo.slice(3)}</p>
+    <p>Dáselo a <strong>${esc(p.trajo)}</strong>. Al recoger tiene que decir este número. Puede anotarlo o tomarle una foto a la pantalla.</p><p class="soft chico">Los hermanos que llegan con la misma persona comparten el código.</p>
+    <div class="fila">${c.telefono ? `<a class="btn wa" target="_blank" rel="noopener" href="${wa(c, `¡Hola! \u{1F308} ${p.nombre} ya está en ${E.config.grupo}.\n\n\u{1F511} Código para la salida: *${c.codigo}*\n\nQuien venga a recoger debe decir este número. Por seguridad, no lo compartas con nadie más.`)}">${icono('chat')}Enviarlo al acudiente</a>` : ''}<button class="main" data-a="cerrar">Listo, ya lo tiene</button></div></div>`);
+}
+/* En la entrega se pide el porqué si es otra persona o si no tiene el código. */
+function pintaCambio(f) { const v = f.elements.quien.value, otra = !!v && v !== f.dataset.trajo || !f.dataset.trajo, sin = !!f.elements.sincodigo && f.elements.sincodigo.checked;
+  $('#cambioq').hidden = !otra && !sin; $('#noes').hidden = !otra || !f.dataset.trajo; if ($('#concodigo')) $('#concodigo').hidden = sin; }
 function formEntrega(p) {
   abrir(`<form id="f-entrega" data-id="${esc(p.id)}" data-trajo="${esc(p.trajo || '')}"><h2>&#x1F3E0; Entregar a ${esc(p.nombre)}</h2>
-    <p class="nov">${p.trajo ? `Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}. Es quien lo debe recoger.` : 'No está anotado quién lo trajo.'}</p>${quienes(p, p.trajo, '¿Quién lo recoge?')}
-    <div id="cambioq"${p.trajo ? ' hidden' : ''}>${p.trajo ? '<p class="pasop otro">&#x26A0;&#xFE0F; No es quien lo trajo. Antes de entregarlo, confirma con la familia.</p>' : ''}<label>¿Quién lo autorizó y por qué?<textarea id="c-motivoq" name="motivo" maxlength="300" placeholder="Por ejemplo: la mamá llamó y avisó que viene la abuela"></textarea></label><p class="soft chico">Queda registrado en el historial.</p></div>${pie('Entregar')}</form>`);
+    <p class="nov">${p.trajo ? `Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}. Es quien lo debe recoger.` : 'No está anotado quién lo trajo.'}</p>${p.conCodigo ? `<label id="concodigo">&#x1F511; Código de 6 cifras<input id="c-codigo" name="codigo" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></label><label class="check"><input type="checkbox" name="sincodigo"><span>No tiene el código</span></label>` : ''}${quienes(p, p.trajo, '¿Quién lo recoge?')}
+    <div id="cambioq"${p.trajo ? ' hidden' : ''}>${p.trajo ? '<p class="pasop otro" id="noes">&#x26A0;&#xFE0F; No es quien lo trajo. Antes de entregarlo, confirma con la familia.</p>' : '<i id="noes" hidden></i>'}<label>¿Quién lo autorizó y por qué?<textarea id="c-motivoq" name="motivo" maxlength="300" placeholder="Por ejemplo: la mamá llamó y avisó que viene la abuela"></textarea></label><p class="soft chico">Queda registrado en el historial.</p></div>${pie('Entregar')}</form>`);
 }
 function formExcusa(p) {
   const op = ['Enfermedad', 'Cita médica', 'Familia', 'Viaje', 'Transporte', 'Colegio'], [m, ...resto] = (p.excusa || '').split(': '), conocida = op.includes(m);
@@ -939,7 +950,8 @@ async function guardarLista(cola) {
   while (!fallo && Object.keys(cola.cambios).length) {
     const envio = cola.cambios; cola.cambios = {};
     if (cola === E.cola) estadoGuardado();
-    try { await api('guardarAsistencia', { reunion: cola.id, marcas: Object.fromEntries(Object.entries(envio).map(([k, v]) => [k, v.e])), excusas: Object.fromEntries(Object.entries(envio).map(([k, v]) => [k, v.x])), trajo: Object.fromEntries(Object.entries(envio).filter(([, v]) => v.t).map(([k, v]) => [k, v.t])), horario: Object.fromEntries(Object.entries(envio).filter(([, v]) => v.h).map(([k, v]) => [k, v.h])) }, true); }
+    try { const r = await api('guardarAsistencia', { reunion: cola.id, marcas: Object.fromEntries(Object.entries(envio).map(([k, v]) => [k, v.e])), excusas: Object.fromEntries(Object.entries(envio).map(([k, v]) => [k, v.x])), trajo: Object.fromEntries(Object.entries(envio).filter(([, v]) => v.t).map(([k, v]) => [k, v.t])), horario: Object.fromEntries(Object.entries(envio).filter(([, v]) => v.h).map(([k, v]) => [k, v.h])) }, true);
+      (r.codigos || []).forEach(c => { cola.codigos[c.id] = c; const p = cola === E.cola && E.lista.personas.find(x => x.id === c.id); if (p) p.conCodigo = true; }); }
     catch (x) { fallo = x.message; cola.cambios = { ...envio, ...cola.cambios }; }
   }
   cola.guardando = false; cola.version++;
@@ -1212,11 +1224,15 @@ const ENVIOS = {
       : `Quedó <strong>sin curso</strong>, porque todavía no hay uno para su edad. Cuando el administrador lo cree, la app se lo asigna.`}</p><button class="main" data-a="cerrar">Entendido</button></div>`);
     aviso(txt + ` Quedó en ${g.grupo}.`); formVerifica({ id: g.id, nombre: d.nombre.trim(), acudiente: d.acudiente.trim(), telefono: d.telefono.trim(), whatsapp: d.mismo === 'no' ? d.whatsapp.trim() : '' }, true); },
   'f-anula': async (d, f) => { const id = E.lista.reunion.id; await api('entregarNino', { reunion: id, persona: f.dataset.id, anular: true }); $('#dlg').close(); aviso('Entrega anulada.'); await alDia(id); },
-  'f-trajo': async (d, f) => { const hs = new FormData(f).getAll('hor'); if (varios() && !hs.length) throw new Error('Elige a qué horario viene.'); const q = elegido(d); $('#dlg').close(); anotar([E.lista.personas.find(x => x.id === f.dataset.id)], 'A', '', q, hs.join(',')); },
-  'f-entrega': async (d, f) => { const q = elegido(d), motivo = q === f.dataset.trajo ? '' : d.motivo.trim(), id = E.lista.reunion.id, cola = E.cola;
-    if (q !== f.dataset.trajo && !motivo) { $('#cambioq').hidden = false; $('#c-motivoq').focus(); throw new Error('Escribe quién lo autorizó y por qué.'); }
+  'f-trajo': async (d, f) => { const hs = new FormData(f).getAll('hor'); if (varios() && !hs.length) throw new Error('Elige a qué horario viene.'); const q = elegido(d), id = f.dataset.id, p = E.lista.personas.find(x => x.id === id), cola = E.cola; anotar([p], 'A', '', q, hs.join(','));
+    // El código lo da el servidor: se espera a que quede guardado para mostrarlo ahí mismo.
+    for (let i = 0; i < 200 && (cola.guardando || Object.keys(cola.cambios).length); i++) { if (!cola.guardando) { $('#dlg').close(); return aviso('Sin conexión: se guardará sola. Después toca Asistió y "Ver el código otra vez".'); } await new Promise(r => setTimeout(r, 50)); }
+    if (!document.contains(f)) return; const c = cola.codigos[id]; delete cola.codigos[id]; if (c) pintaCodigo(p, c); else $('#dlg').close(); },
+  'f-entrega': async (d, f) => { const q = elegido(d), sin = !!d.sincodigo, codigo = sin ? '' : (d.codigo || '').replace(/\D/g, ''), motivo = q === f.dataset.trajo && !sin ? '' : d.motivo.trim(), id = E.lista.reunion.id, cola = E.cola;
+    if (f.elements.codigo && !sin && codigo.length !== 6) { $('#c-codigo').focus(); throw new Error('Escribe las 6 cifras del código.'); }
+    if ((q !== f.dataset.trajo || sin) && !motivo) { $('#cambioq').hidden = false; $('#c-motivoq').focus(); throw new Error('Escribe quién lo autorizó y por qué.'); }
     if (cola.guardando || Object.keys(cola.cambios).length) { await guardarLista(cola); for (let i = 0; cola.guardando && i < 100; i++) await new Promise(r => setTimeout(r, 100)); if (cola.guardando || Object.keys(cola.cambios).length) throw new Error('Todavía no se ha guardado la llegada. Intenta en un momento.'); }
-    await api('entregarNino', { reunion: id, persona: f.dataset.id, quien: q, motivo }); $('#dlg').close(); aviso('Entrega registrada.'); await alDia(id); },
+    await api('entregarNino', { reunion: id, persona: f.dataset.id, quien: q, motivo, codigo }); $('#dlg').close(); aviso('Entrega registrada.'); await alDia(id); },
   'f-excusa': async (d, f) => { const t = d.detalle.trim(); if (!d.motivo) throw new Error('Elige el motivo.'); if (d.motivo === 'Otro' && !t) { $('#c-detalle').focus(); throw new Error('Escribe por qué no pudo.'); }
     $('#dlg').close(); anotar([E.lista.personas.find(x => x.id === f.dataset.id)], 'E', d.motivo === 'Otro' ? t : d.motivo + (t ? ': ' + t : '')); },
   'f-seg': async (d, f) => { await api('guardarSeguimiento', { ...d, persona: f.dataset.id, semana: f.dataset.semana }); listo('Seguimiento guardado.'); await verPersona(f.dataset.id); },
@@ -1314,6 +1330,7 @@ const CLICS = {
   masR: () => { E.cuantasR += 10; pintaReuniones(); },
   reunion: b => formReunion(E.reuniones.find(r => r.id === b.dataset.id)), tomar: b => tomar(b.dataset.id),
   quitarExcusa: b => { $('#dlg').close(); anotar([E.lista.personas.find(x => x.id === b.dataset.id)], ''); },
+  verCodigo: async b => { const p = E.lista.personas.find(x => x.id === b.dataset.id); pintaCodigo(p, await api('codigoNino', { reunion: E.lista.reunion.id, persona: p.id })); },
   entregar: b => formEntrega(E.lista.personas.find(x => x.id === b.dataset.id)),
   anulaEntrega: b => { const p = E.lista.personas.find(x => x.id === b.dataset.id); abrir(`<form id="f-anula" data-id="${esc(p.id)}"><h2>Corregir la entrega de ${esc(p.nombre)}</h2><p>Se borra que lo recogió ${esc(p.recogio)} para que la anotes otra vez. En el historial queda el registro.</p>${pie('Anular entrega')}</form>`); },
   marcar: b => { const p = E.lista.personas.find(x => x.id === b.dataset.id); if (b.dataset.e === 'E') return formExcusa(p); if (b.dataset.e === 'A' && E.lista.abierta) return formTrajo(p); anotar([p], p.estado === b.dataset.e ? '' : b.dataset.e); },
@@ -1351,7 +1368,8 @@ document.addEventListener('input', e => {
   if (i === 'mes') { E.fecha = e.target.value; ir('semana'); }
   if (e.target.id === 'c-alergias') { const si = e.target.value === 'si'; $('#cualsalud').hidden = !si; $('#c-salud').required = si; if (si) $('#c-salud').focus(); }
   if (e.target.name === 'mismo') { const no = e.target.value === 'no'; $('#otrowa').hidden = !no; $('#c-whatsapp').required = no; if (no) $('#c-whatsapp').focus(); }
-  if (e.target.name === 'quien' || i === 'c-otraq') { const f = e.target.form, v = f.elements.quien.value, otra = v === '-otra'; $('#otraq').hidden = !otra; if (otra && e.target.name === 'quien') $('#c-otraq').focus(); if ($('#cambioq')) $('#cambioq').hidden = !!f.dataset.trajo && v === f.dataset.trajo; }
+  if (e.target.name === 'quien' || i === 'c-otraq') { const f = e.target.form, v = f.elements.quien.value, otra = v === '-otra'; $('#otraq').hidden = !otra; if (otra && e.target.name === 'quien') $('#c-otraq').focus(); if ($('#cambioq')) pintaCambio(f); }
+  if (e.target.name === 'sincodigo') { pintaCambio(e.target.form); e.target.form.querySelector('.err').textContent = ''; if (e.target.checked) $('#c-motivoq').focus(); }
   if (i === 'grupo') { E.grupo = e.target.value; pintaSemana(); }
 });
 document.addEventListener('change', async e => {
