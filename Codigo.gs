@@ -221,7 +221,8 @@ const ACCIONES = {
   /** Trae de una vez la primera pantalla, para no hacer esperar por otra consulta. */
   inicio: yo => ({
     yo: publico_(yo), debeCambiar: yo.debeCambiar === 'si', config: config_(), hoy: hoy_(),
-    grupos: grupos_(yo), semana: yo.debeCambiar === 'si' || yo.rol === 'asistencia' ? null : ACCIONES.semana(yo, {})
+    grupos: grupos_(yo), cursos: yo.rol === 'asistencia' ? [] : grupos_({ rol: 'admin' }).map(g => ({ id: g.id, nombre: g.nombre, desde: g.desde, hasta: g.hasta })),  // todos, para poder inscribir en cualquiera
+    semana: yo.debeCambiar === 'si' || yo.rol === 'asistencia' ? null : ACCIONES.semana(yo, {})
   }),
 
   /** Las otras pantallas principales, con los mismos permisos que si se pidieran una por una. */
@@ -345,9 +346,10 @@ const ACCIONES = {
     p.acudiente2 = texto_(d.acudiente2, 120);
     p.telefono2 = telefono_(d.telefono2);
     if (d.parentesco2 !== undefined) p.parentesco2 = p.acudiente2 ? parentesco_(d.parentesco2, d.parentesco2Cual) : '';
-    // El administrador puede elegir el grupo. Si no lo elige, o si inscribe otro usuario, lo asigna la app.
+    // Quien inscribe puede elegir cualquier curso; si no lo elige, lo asigna la app por la edad. Después, un maestro solo lo mueve entre los suyos.
     if (yo.rol === 'admin' ? d.grupo : d.id && d.grupo !== undefined) p.grupo = grupoValido_(yo, d.grupo);
     else if (yo.rol === 'admin' && d.grupo === '') p.grupo = '';
+    else if (!d.id && d.grupo) p.grupo = grupoValido_({ rol: 'admin' }, String(d.grupo));
     if (yo.rol === 'admin') p.activo = d.activo === false ? 'no' : 'si';
     // Retirar a alguien se permite aunque su ficha esté incompleta.
     const faltan = Object.keys(OBLIGATORIOS).filter(c => !p[c] && (p.activo === 'si' || c === 'nombre')).map(c => OBLIGATORIOS[c]);

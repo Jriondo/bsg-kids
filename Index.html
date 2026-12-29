@@ -714,6 +714,16 @@ async function buscaParecidas(f) {
   try { const g = await api('parecidas', { id: f.dataset.id, nombre: v('nombre'), telefono: v('telefono'), whatsapp: v('mismo') === 'no' ? v('whatsapp') : '', nacimiento: v('nacimiento') }, true);
     if (f.isConnected && !f.querySelector('.main').disabled) pintaParecidas(g); } catch {}
 }
+/* Grupo del niño: al poner la fecha de nacimiento se elige solo el de su edad, y se puede cambiar. */
+const cursosPara = p => admin() ? E.grupos : p.id ? E.grupos : E.cursos || E.grupos;
+function pintaGrupo(f, fecha) {
+  const s = f.elements.grupo, n = $('#notag'), nac = f.elements.nacimiento.value; if (!s || !n) return;
+  const t = nac ? edadDe({ nacimiento: nac }) : '', a = /^menos/.test(t) ? 0 : parseInt(t), l = cursosPara({ id: f.dataset.id }), van = a >= 0 ? l.filter(g => g.desde !== '' && a >= +g.desde && a <= +g.hasta) : [];
+  if (fecha && !f.dataset.id && !s.dataset.puesto) s.value = van.length === 1 ? van[0].id : '';
+  const el = l.find(g => g.id === s.value), suyos = van.map(g => g.nombre).join(' o ');
+  n.textContent = !(a >= 0) ? 'Pon la fecha de nacimiento y la app elige el de su edad. También lo puedes elegir tú.' : el ? el.desde === '' || van.includes(el) ? `Tiene ${t}. Queda en ${el.nombre}.` : `Tiene ${t}.${suyos ? ` Por su edad le tocaría ${suyos}.` : ''} Si lo dejas así, queda en ${el.nombre}.`
+    : van.length ? `Tiene ${t}. Puede ir en ${suyos}: si no eliges, la app lo pone en el que tenga menos niños.` : `Tiene ${t}. No hay un grupo para esa edad: elígelo tú, o queda sin grupo.`;
+}
 function formPersona(p) {
   p = p || { activo: 'si' }; const cuida = p.salud && p.salud !== 'Ninguna', paso = (e, t, h) => `<section class="paso"><h3><span aria-hidden="true">${e}</span>${t}</h3>${h}</section>`;
   abrir(`<form id="f-persona" novalidate data-id="${esc(p.id)}"><h2>${p.id ? 'Editar ficha' : 'Inscribir niño'}</h2>
@@ -721,7 +731,7 @@ function formPersona(p) {
     ${paso('&#x1F9D2;', 'El niño o la niña', `${campo('nombre', 'Nombre completo', p.nombre, 'required maxlength="120"')}
     <div class="dos">${campo('nacimiento', 'Fecha de nacimiento', p.nacimiento, 'type="date" required')}${elige('sexo', 'Niño o niña', Object.entries(SEXO), p.sexo)}</div>
     <div id="parecidas" class="avisor" style="margin:0" role="status" hidden></div>
-    ${admin() || (p.id && E.grupos.length > 1) ? `<label>Curso<select id="c-grupo" name="grupo">${admin() ? '<option value="">Automático, según su edad</option>' : ''}${opcionesG(p.grupo)}</select></label>` : p.id ? '' : '<p class="soft chico">La app le asigna el curso según su edad.</p>'}`)}
+    ${admin() || !p.id || E.grupos.length > 1 ? `<div><label>&#x1F392; ¿A qué grupo pertenece?<select id="c-grupo" name="grupo">${admin() || !p.id ? '<option value="">Automático, según su edad</option>' : ''}${cursosPara(p).map(g => `<option value="${esc(g.id)}"${g.id === p.grupo ? ' selected' : ''}>${esc(g.nombre)}${edades(g) ? `, de ${edades(g)}`.replace('de 1 año', '1 año') : ''}</option>`).join('')}</select></label><p class="soft chico" id="notag" role="status" style="margin-top:6px"></p></div>` : `<p>&#x1F392; Grupo: <strong>${esc(nombreG(p.grupo))}</strong></p>`}`)}
     ${paso('&#x1F46A;', 'Acudiente', `<div class="dos">${campo('acudiente', 'Nombre del acudiente', p.acudiente, 'required maxlength="120"')}${parentesco('parentesco', 'Parentesco', p.parentesco)}</div>
     ${campo('telefono', 'Celular del acudiente', p.telefono, 'type="tel" required')}
     <fieldset><legend>¿Este es el mismo número de WhatsApp?</legend><label class="check"><input type="radio" name="mismo" id="c-mismo-si" value="si"${p.whatsapp ? '' : ' checked'}>Sí</label><label class="check"><input type="radio" name="mismo" id="c-mismo-no" value="no"${p.whatsapp ? ' checked' : ''}>No</label></fieldset>
@@ -735,6 +745,7 @@ function formPersona(p) {
     <label>Notas (opcional)<textarea id="c-notas" name="notas">${esc(p.notas)}</textarea></label>
     ${admin() && p.id ? `<label class="check"><input type="checkbox" name="activo"${p.activo === 'si' ? ' checked' : ''}>Sigue asistiendo a la escuela</label>` : ''}
     ${pie('Guardar', admin() && p.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : '')}</form>`);
+  pintaGrupo($('#f-persona'));
 }
 /* La ficha abre enseguida con los datos que ya se tienen, y la historia llega después. */
 async function verPersona(id) {
@@ -1461,6 +1472,8 @@ document.addEventListener('input', e => {
   if (i === 'grupo') { E.grupo = e.target.value; pintaSemana(); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'c-grupo') { e.target.dataset.puesto = e.target.value ? 1 : ''; pintaGrupo(e.target.form); return; }
+  if (e.target.id === 'c-nacimiento' && e.target.form.id === 'f-persona') pintaGrupo(e.target.form, true);
   if (e.target.id === 'aula') { E.aula = e.target.value; return pintaClases(); }
   if (e.target.name === 'clase' && e.target.form.id === 'f-material') { const v = e.target.value === 'video'; $('#matV').hidden = !v; $('#matA').hidden = v; return; }
   if (e.target.id === 'c-archivoM') { const a = e.target.files[0], t = $('#c-titulo'); if (a && !t.value.trim()) t.value = a.name.replace(/\.[^.]+$/, '').replace(/[_\s]+/g, ' ').trim().slice(0, 120); return; }
