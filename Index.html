@@ -134,6 +134,7 @@ dialog{border-radius:32px}
 .tonos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tonos input{appearance:none;-webkit-appearance:none;width:44px;height:44px;padding:0;margin:0;border-radius:50%;border:3px solid var(--card);background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--line)}.tonos input:checked{box-shadow:0 0 0 4px var(--ink)}.tonos input:focus-visible{outline:3px solid var(--foco);outline-offset:5px}
 .pasop{margin-top:6px;font-size:15px}.pasop.otro{padding:6px 12px;border-radius:14px;background:var(--f);color:var(--ftx);font-weight:700}
 .codigo{font:800 clamp(44px,14vw,64px)/1.1 var(--f2);letter-spacing:.06em;text-align:center;background:var(--act);color:var(--acttx);border-radius:26px;padding:20px 8px;user-select:all}#c-codigo{font:800 30px/1.2 var(--f1);letter-spacing:.18em;text-align:center}
+.pila{display:grid;gap:12px;align-content:start}#recogen{display:grid;gap:10px;margin-bottom:10px}.recoge{display:flex;gap:8px;align-items:center}.recoge input{flex:1;min-width:0;margin:0}.recoge button{flex:none;min-width:48px;padding:0 12px}
 .horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.horas button{border-radius:22px;align-content:start;text-align:left;display:grid;gap:2px;padding:12px 16px;font-weight:400}.horas b{font-size:18px}.horas [aria-pressed=true]{background:var(--act);color:var(--acttx)}.horas .tarde{color:var(--error);font-weight:700}.chip.hora{background:#e4dcff}
 .horarios{display:grid;gap:10px;margin-top:8px}.horarios div{display:flex;gap:8px;align-items:center}.horarios input{flex:1 1 0;min-width:0}.horarios input{padding-inline:10px}.diac{margin-top:10px;flex:1 1 100%}.diac>div{margin:0 0 14px}.diac button,.masH{margin-top:8px}
 /* En el computador el menú va a la izquierda, como un cuaderno; en el celular, abajo, flotando */
@@ -553,6 +554,11 @@ const campo = (n, t, v, x) => { const i = `<input id="c-${n}" name="${n}" value=
 const SEXO = { F: 'Niña', M: 'Niño' };
 const elige = (n, t, l, v, x = 'required') => `<label>${t}<select id="c-${n}" name="${n}" ${x}><option value="">Elige</option>${l.map(o => { const [k, y] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}"${String(k) === String(v ?? '') ? ' selected' : ''}>${esc(y)}</option>`; }).join('')}</select></label>`;
 const PARIENTES = ['Mamá', 'Papá', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Hermana', 'Hermano', 'Otro'];
+/* Parentesco: con "Otro" aparece dónde escribir cuál es. */
+const parentesco = (n, t, v, x) => { const suyo = !!v && !PARIENTES.includes(v), otro = suyo || v === 'Otro', r = x === undefined;
+  return `<div class="pila">${elige(n, t, PARIENTES, suyo ? 'Otro' : v, x)}<div id="cual-${n}"${otro ? '' : ' hidden'}>${campo(n + 'Cual', '¿Cuál? Escríbelo', suyo ? v : '', `maxlength="40" placeholder="Por ejemplo: madrina"${r ? ' data-pide' : ''}${r && otro ? ' required' : ''}`)}</div></div>`; };
+/* Una casilla por cada persona que puede recoger al niño. */
+const filaRecoge = v => `<div class="recoge"><input name="recoge" aria-label="Persona que lo puede recoger" maxlength="100" value="${esc(v)}" placeholder="Rosa Díaz (abuela)"><button type="button" data-a="quitarRecoge" aria-label="Quitar a esta persona" title="Quitar">&#x2715;</button></div>`;
 /* Edades de un curso y si a un niño ya le toca otro. */
 const edades = g => g.desde === '' ? '' : g.desde === g.hasta ? `${g.desde} ${g.desde === '1' ? 'año' : 'años'}` : `${g.desde} a ${g.hasta} años`;
 const fuera = p => { const g = E.grupos.find(x => x.id === p.grupo), n = /^menos/.test(edadDe(p)) ? 0 : parseInt(edadDe(p)); return g && g.desde !== '' && n >= 0 && (n < +g.desde || n > +g.hasta); };
@@ -710,20 +716,19 @@ function formPersona(p) {
   abrir(`<form id="f-persona" novalidate data-id="${esc(p.id)}"><h2>${p.id ? 'Editar ficha' : 'Inscribir niño'}</h2>
     <p class="soft chico">Lo que dice "opcional" puede quedar vacío.</p>
     ${paso('&#x1F9D2;', 'El niño o la niña', `${campo('nombre', 'Nombre completo', p.nombre, 'required maxlength="120"')}
-    <div class="dos">${campo('nacimiento', 'Fecha de nacimiento', p.nacimiento, 'type="date" required')}${elige('sexo', 'Niño o niña', Object.entries(SEXO), p.sexo)}
-    ${campo('colegio', 'Colegio (opcional)', p.colegio, 'maxlength="120"')}${campo('grado', 'Grado (opcional)', p.grado, 'maxlength="40"')}</div>
+    <div class="dos">${campo('nacimiento', 'Fecha de nacimiento', p.nacimiento, 'type="date" required')}${elige('sexo', 'Niño o niña', Object.entries(SEXO), p.sexo)}</div>
     <div id="parecidas" class="avisor" style="margin:0" role="status" hidden></div>
     ${admin() || (p.id && E.grupos.length > 1) ? `<label>Curso<select id="c-grupo" name="grupo">${admin() ? '<option value="">Automático, según su edad</option>' : ''}${opcionesG(p.grupo)}</select></label>` : p.id ? '' : '<p class="soft chico">La app le asigna el curso según su edad.</p>'}`)}
-    ${paso('&#x1F46A;', 'Acudiente', `<div class="dos">${campo('acudiente', 'Nombre del acudiente', p.acudiente, 'required maxlength="120"')}${elige('parentesco', 'Parentesco', PARIENTES, p.parentesco)}</div>
+    ${paso('&#x1F46A;', 'Acudiente', `<div class="dos">${campo('acudiente', 'Nombre del acudiente', p.acudiente, 'required maxlength="120"')}${parentesco('parentesco', 'Parentesco', p.parentesco)}</div>
     ${campo('telefono', 'Celular del acudiente', p.telefono, 'type="tel" required')}
     <fieldset><legend>¿Este es el mismo número de WhatsApp?</legend><label class="check"><input type="radio" name="mismo" id="c-mismo-si" value="si"${p.whatsapp ? '' : ' checked'}>Sí</label><label class="check"><input type="radio" name="mismo" id="c-mismo-no" value="no"${p.whatsapp ? ' checked' : ''}>No</label></fieldset>
     <div id="otrowa"${p.whatsapp ? '' : ' hidden'}>${campo('whatsapp', 'Número de WhatsApp', p.whatsapp, 'type="tel"' + (p.whatsapp ? ' required' : ''))}</div>
     ${p.id && p.telefono ? `<div>${tagWa(p)}</div>` : ''}
     <div class="dos">${campo('direccion', 'Dirección', p.direccion, 'required')}${campo('correo', 'Correo (opcional)', p.correo, 'type="email"')}
-    ${campo('acudiente2', 'Otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}${elige('parentesco2', 'Parentesco de ese contacto (opcional)', PARIENTES, p.parentesco2, '')}</div><p class="soft chico">Si es la mamá o el papá, elígelo aquí: son los únicos que pueden recoger sin el código.</p>`)}
+    ${campo('acudiente2', 'Nombre de otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}${parentesco('parentesco2', 'Parentesco de ese contacto (opcional)', p.parentesco2, '')}</div><p class="soft chico">Si es la mamá o el papá, elígelo aquí: son los únicos que pueden recoger sin el código.</p>`)}
     ${paso('&#x1F6E1;&#xFE0F;', 'Salud y salida', `${elige('alergias', '¿Tiene alergias o necesita algún cuidado de salud?', [['no', 'No, ninguno'], ['si', 'Sí']], cuida ? 'si' : p.salud ? 'no' : '')}
     <div id="cualsalud"${cuida ? '' : ' hidden'}><label>¿Cuál? Escribe qué hay que cuidar<textarea id="c-salud" name="salud" maxlength="500"${cuida ? ' required' : ''}>${esc(cuida ? p.salud : '')}</textarea></label></div>
-    <label>¿Quién más lo puede recoger? (opcional)<textarea id="c-recogen" name="recogen" maxlength="300" style="min-height:64px" placeholder="Por ejemplo: su abuela Rosa Díaz">${esc(p.recogen)}</textarea></label>`)}
+    <fieldset><legend>¿Quién más lo puede recoger? (opcional)</legend><div id="recogen">${((p.recogen || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).concat('').filter((x, i, l) => x || l.length === 1)).map(filaRecoge).join('')}</div><button type="button" data-a="otroRecoge">+ Agregar otro</button></fieldset>`)}
     <label>Notas (opcional)<textarea id="c-notas" name="notas">${esc(p.notas)}</textarea></label>
     ${admin() && p.id ? `<label class="check"><input type="checkbox" name="activo"${p.activo === 'si' ? ' checked' : ''}>Sigue asistiendo a la escuela</label>` : ''}
     ${pie('Guardar', admin() && p.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : '')}</form>`);
@@ -746,9 +751,9 @@ function pintaPersona(id, d) {
   abrir(`<div style="display:grid;gap:16px">${E.deNombres ? `<div><button data-a="nombres">${icono('atras')}Regresar</button></div>` : ''}<div class="fila ficha">${bicho(p.id)}<h2 style="flex:1 1 130px">${esc(p.nombre)}</h2><button data-a="cerrar">Cerrar</button></div>
     <div class="acc"><button class="main" data-a="registrar" data-id="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Seguimiento</button>${admin() ? `<button class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : ''}</div>
     ${p.salud ? CUIDA(p) || '<span class="cuida bien">&#x1F49A; Sin alergias ni cuidados especiales</span>' : '<span class="cuida">Faltan los datos de salud</span>'}
-    <div class="datos">${dato('Edad', edadDe(p))}${dato('Cumpleaños', corta(p.nacimiento))}${dato('Niño o niña', SEXO[p.sexo])}${dato('Curso', nombreG(p.grupo))}${dato('Colegio', p.colegio)}${dato('Grado', p.grado)}</div>
+    <div class="datos">${dato('Edad', edadDe(p))}${dato('Cumpleaños', corta(p.nacimiento))}${dato('Niño o niña', SEXO[p.sexo])}${dato('Curso', nombreG(p.grupo))}</div>
     <h3>&#x1F46A; Su familia</h3><div>${tagWa(p)}</div>
-    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Correo', p.correo)}${dato('Dirección', p.direccion)}${dato('Otro contacto', [p.acudiente2, p.parentesco2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
+    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Correo', p.correo)}${dato('Dirección', p.direccion)}${dato('Otro contacto de emergencia', [p.acudiente2, p.parentesco2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
     ${p.notas ? `<p style="white-space:pre-wrap">${esc(p.notas)}</p>` : ''}
     <div id="hist">${d.espera ? '<p class="soft">Cargando su historia…</p>' : historia()}</div></div>`, id);
 }
@@ -1187,13 +1192,13 @@ const aFecha = t => { let m; if (!t) return ''; if (/^\d{4,5}(\.\d+)?$/.test(t))
   if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return `${m[1]}-${m[2].padStart(2, 0)}-${m[3].padStart(2, 0)}`; if ((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t))) return `${m[3]}-${m[2].padStart(2, 0)}-${m[1].padStart(2, 0)}`; return t; };
 async function filasListado(archivo) {
   const f = await leeExcel(archivo), i = f.findIndex(r => Object.values(r).some(v => /^nombre/i.test(v)) && Object.values(r).some(v => /^(tel|cel)/i.test(sinTilde(v)))); if (i < 0) throw new Error('No encontré los títulos. La primera hoja debe tener las columnas Nombre completo y Celular.');
-  const col = re => Object.keys(f[i]).find(k => re.test(sinTilde(f[i][k]))), c = { nombre: col(/^nombre/), sexo: col(/^sexo/), telefono: col(/^(tel|cel)/), direccion: col(/^direcc/), nacimiento: col(/cumple|nacimiento/), edad: col(/^edad/), acudiente: col(/^(acudiente|mama|papa|responsable)/), salud: col(/^(alergia|salud)/), recogen: col(/recoge/), colegio: col(/^colegio/), grado: col(/^grado/), curso: col(/^(curso|salon)/), confirmar: col(/^por confirmar/), obs: col(/^(observ|nota)/) }, de = (r, k) => (c[k] && r[c[k]]) || '';
-  return f.slice(i + 1).filter(r => de(r, 'nombre') || de(r, 'telefono')).map(r => ({ nombre: de(r, 'nombre'), telefono: de(r, 'telefono').replace(/\.0+$/, ''), direccion: de(r, 'direccion'), nacimiento: aFecha(de(r, 'nacimiento')), acudiente: de(r, 'acudiente'), salud: /^(no|ningun[ao]|n\/a|-)\.?$/i.test(de(r, 'salud')) ? 'Ninguna' : de(r, 'salud'), recogen: de(r, 'recogen'), colegio: de(r, 'colegio'), grado: de(r, 'grado'), curso: de(r, 'curso'), sexo: /^(f|mujer|niña)/i.test(de(r, 'sexo')) ? 'F' : /^(m|h|niño)/i.test(de(r, 'sexo')) ? 'M' : '',
+  const col = re => Object.keys(f[i]).find(k => re.test(sinTilde(f[i][k]))), c = { nombre: col(/^nombre/), sexo: col(/^sexo/), telefono: col(/^(tel|cel)/), direccion: col(/^direcc/), nacimiento: col(/cumple|nacimiento/), edad: col(/^edad/), acudiente: col(/^(acudiente|mama|papa|responsable)/), salud: col(/^(alergia|salud)/), recogen: col(/recoge/), curso: col(/^(curso|salon)/), confirmar: col(/^por confirmar/), obs: col(/^(observ|nota)/) }, de = (r, k) => (c[k] && r[c[k]]) || '';
+  return f.slice(i + 1).filter(r => de(r, 'nombre') || de(r, 'telefono')).map(r => ({ nombre: de(r, 'nombre'), telefono: de(r, 'telefono').replace(/\.0+$/, ''), direccion: de(r, 'direccion'), nacimiento: aFecha(de(r, 'nacimiento')), acudiente: de(r, 'acudiente'), salud: /^(no|ningun[ao]|n\/a|-)\.?$/i.test(de(r, 'salud')) ? 'Ninguna' : de(r, 'salud'), recogen: de(r, 'recogen'), curso: de(r, 'curso'), sexo: /^(f|mujer|niña)/i.test(de(r, 'sexo')) ? 'F' : /^(m|h|niño)/i.test(de(r, 'sexo')) ? 'M' : '',
     notas: [de(r, 'obs'), de(r, 'confirmar') && 'Por confirmar: ' + de(r, 'confirmar'), de(r, 'edad') && 'Edad en el listado: ' + de(r, 'edad')].filter(Boolean).join('. ') }));
 }
 function formListado() {
   E.filas = null;
-  abrir(`<form id="f-listado"><h2>Subir listado</h2><p>Elige el Excel con las columnas <strong>Nombre completo</strong> y <strong>Celular</strong> del acudiente. También lee Sexo, Fecha de nacimiento o Edad, Acudiente, Dirección, Alergias, Colegio, Grado, Curso y Quién recoge. Se lee la primera hoja. Antes de guardar te muestro cómo quedaría.</p>
+  abrir(`<form id="f-listado"><h2>Subir listado</h2><p>Elige el Excel con las columnas <strong>Nombre completo</strong> y <strong>Celular</strong> del acudiente. También lee Sexo, Fecha de nacimiento o Edad, Acudiente, Dirección, Alergias, Curso y Quién recoge. Se lee la primera hoja. Antes de guardar te muestro cómo quedaría.</p>
     <label>Archivo de Excel<input type="file" id="xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="resumen" aria-live="polite"></div>${pie('Subir')}</form>`);
   $('#f-listado .main').disabled = true;
 }
@@ -1214,7 +1219,8 @@ const ENVIOS = {
   'f-listado': async () => { if (!E.filas) throw new Error('Elige primero el archivo.'); const r = await api('subirListado', { filas: E.filas }); E.filas = null; E.grupo = ''; listo(`Listo: ${pers(r.nuevas)} en la app${r.completadas ? ` y ${r.completadas} con datos completados` : ''}.`); },
   'f-unir': async (d, f) => { const { a1, b1 } = f.dataset; await api('unirPersonas', { queda: d.queda, sale: d.queda === a1 ? b1 : a1 }); listo('Fichas unidas.'); cargarFotos(); },
   'f-login': async d => { const r = await api('login', d); E.token = r.token; guarda.set(r.token); Object.assign(E, { inf: null, fotos: {}, conFotos: false, vista: 'semana', periodo: 'semana', fecha: null, grupo: '', filtro: '' }); await iniciar(r.inicio); },
-  'f-persona': async (d, f) => { if (f.elements.activo) d.activo = f.elements.activo.checked;
+  'f-persona': async (d, f) => { d.recogen = new FormData(f).getAll('recoge').map(x => x.replace(/[,;\s]+/g, ' ').trim()).filter(Boolean).join(', '); delete d.recoge;
+    if (f.elements.activo) d.activo = f.elements.activo.checked;
     const vacios = [...f.querySelectorAll('[required]')].filter(c => { const no = d.activo !== false && (c.type === 'checkbox' ? !c.checked : !c.value.trim()); c.setAttribute('aria-invalid', no); return no; });
     if (vacios.length) { vacios[0].focus(); throw new Error('Faltan datos: ' + vacios.map(c => c.parentNode.firstChild.textContent.toLowerCase().replace(/[¿?]/g, '')).join(', ') + '.'); }
     d.confirmo = f.dataset.confirmo === 'si'; delete f.dataset.confirmo;
@@ -1324,6 +1330,8 @@ const CLICS = {
   sumaNo: b => { E.pide = null; pintaFuncs(); $(`[data-func="${b.dataset.i}"]`).focus(); },
   quitaDe: b => { E.pide = null; const f = E.funcs[b.dataset.i]; f.quienes = f.quienes.filter(q => q !== b.dataset.id); pintaFuncs(); },
   masFuncion: () => { const i = $('#otraf'), v = i.value.trim(); if (!v) return i.focus(); if (!E.funcs.some(f => f.funcion.toLowerCase() === v.toLowerCase())) E.funcs.push({ funcion: v, quienes: [] }); i.value = ''; pintaFuncs(); },
+  otroRecoge: () => { const vacia = [...document.querySelectorAll('#recogen input')].find(i => !i.value.trim()); if (vacia) return vacia.focus(); $('#recogen').insertAdjacentHTML('beforeend', filaRecoge('')); $('#recogen .recoge:last-child input').focus(); },
+  quitarRecoge: b => { b.parentNode.remove(); if (!$('#recogen input')) $('#recogen').innerHTML = filaRecoge(''); $('#recogen input').focus(); },
   otraPersona: b => { const f = b.form; f.dataset.confirmo = 'si'; f.requestSubmit(f.querySelector('.fila > .main')); },
   tipoInf: b => { E.inf.tipo = b.dataset.t; return ir('informes'); },
   bajar: b => { const d = E.informe, n = 'Informe-' + d.archivo; if (b.dataset.f === 'pdf') bajar([hacerPdf(d, E.config.grupo)], 'application/pdf', n + '.pdf'); else bajar(hacerExcel(d, E.config.grupo), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', n + '.xlsx'); aviso('Informe listo. Búscalo en tus descargas.'); },
@@ -1369,6 +1377,7 @@ document.addEventListener('input', e => {
   if (e.target.name === 'dias') verFechasP();
   if (i === 'fecha' && /^20\d\d-/.test(e.target.value)) { E.fecha = e.target.value; ir('semana'); }
   if (i === 'mes') { E.fecha = e.target.value; ir('semana'); }
+  if (/^c-parentesco2?$/.test(e.target.id)) { const o = e.target.value === 'Otro', c = $('#' + e.target.id + 'Cual'); $('#cual-' + e.target.name).hidden = !o; c.required = o && 'pide' in c.dataset; if (o) c.focus(); }
   if (e.target.id === 'c-alergias') { const si = e.target.value === 'si'; $('#cualsalud').hidden = !si; $('#c-salud').required = si; if (si) $('#c-salud').focus(); }
   if (e.target.name === 'mismo') { const no = e.target.value === 'no'; $('#otrowa').hidden = !no; $('#c-whatsapp').required = no; if (no) $('#c-whatsapp').focus(); }
   if (e.target.name === 'quien' || i === 'c-otraq') { const f = e.target.form, v = f.elements.quien.value, otra = v === '-otra'; $('#otraq').hidden = !otra; if (otra && e.target.name === 'quien') $('#c-otraq').focus(); if ($('#cambioq')) pintaCambio(f); }

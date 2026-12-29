@@ -6,7 +6,7 @@
 const TABLAS = {
   // Los niños. telefono, whatsapp y correo son del acudiente. distintas: fichas parecidas que el administrador ya revisó y son de otro niño. salud: 'Ninguna' o lo que haya que cuidar.
   Personas: ['id', 'nombre', 'nacimiento', 'sexo', 'grupo', 'acudiente', 'parentesco', 'telefono', 'whatsapp', 'verificado', 'correo', 'direccion',
-    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto
+    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto. colegio y grado ya no se piden; sus columnas quedan porque la hoja se lee por posición
   Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos'],
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
@@ -331,14 +331,13 @@ const ACCIONES = {
     p.nacimiento = d.nacimiento ? fecha_(d.nacimiento) : '';
     p.sexo = ['F', 'M'].includes(d.sexo) ? d.sexo : '';
     p.acudiente = texto_(d.acudiente, 120);
-    p.parentesco = PARENTESCOS.includes(d.parentesco) ? d.parentesco : '';
+    p.parentesco = parentesco_(d.parentesco, d.parentescoCual);
+    if (p.parentesco === 'Otro') error_('Escribe cuál es el parentesco del acudiente.');
     p.salud = d.alergias === 'no' ? 'Ninguna' : d.alergias === 'si' ? texto_(d.salud, 500) : '';
-    p.recogen = texto_(d.recogen, 300);
+    p.recogen = texto_(d.recogen, 1000);
     p.acudiente2 = texto_(d.acudiente2, 120);
     p.telefono2 = telefono_(d.telefono2);
-    if (d.parentesco2 !== undefined) p.parentesco2 = PARENTESCOS.includes(d.parentesco2) && p.acudiente2 ? d.parentesco2 : '';
-    p.colegio = texto_(d.colegio, 120);
-    p.grado = texto_(d.grado, 40);
+    if (d.parentesco2 !== undefined) p.parentesco2 = p.acudiente2 ? parentesco_(d.parentesco2, d.parentesco2Cual) : '';
     // El administrador puede elegir el grupo. Si no lo elige, o si inscribe otro usuario, lo asigna la app.
     if (yo.rol === 'admin' ? d.grupo : d.id && d.grupo !== undefined) p.grupo = grupoValido_(yo, d.grupo);
     else if (yo.rol === 'admin' && d.grupo === '') p.grupo = '';
@@ -457,7 +456,7 @@ const ACCIONES = {
     });
     // Los datos que falten se completan; los que no coincidan quedan escritos en las notas.
     const otros = [];
-    [['nombre', 'nombre'], ['telefono', 'celular'], ['whatsapp', 'WhatsApp'], ['correo', 'correo'], ['direccion', 'dirección'], ['nacimiento', 'nacimiento'], ['sexo', ''], ['grupo', ''], ['acudiente', 'acudiente'], ['parentesco', ''], ['salud', 'salud'], ['recogen', 'pueden recoger'], ['acudiente2', 'otro contacto'], ['parentesco2', ''], ['telefono2', 'teléfono del otro contacto'], ['colegio', 'colegio'], ['grado', 'grado']].forEach(([c, t]) => {
+    [['nombre', 'nombre'], ['telefono', 'celular'], ['whatsapp', 'WhatsApp'], ['correo', 'correo'], ['direccion', 'dirección'], ['nacimiento', 'nacimiento'], ['sexo', ''], ['grupo', ''], ['acudiente', 'acudiente'], ['parentesco', ''], ['salud', 'salud'], ['recogen', 'pueden recoger'], ['acudiente2', 'otro contacto'], ['parentesco2', ''], ['telefono2', 'teléfono del otro contacto']].forEach(([c, t]) => {
       if (!s[c] || s[c] === q[c]) return;
       if (c === 'salud' && s[c] === 'Ninguna') return;
       if ((!q[c] || (c === 'salud' && q[c] === 'Ninguna')) && c !== 'whatsapp') q[c] = s[c];
@@ -1000,7 +999,7 @@ function anotar_({ quien, tipo, texto }, r) {
 function relato_(accion, yo, d) {
   const quien = yo.nombre, de = (t, id) => Object.assign({}, leer_(t).find(x => x.id === id)), nom = (t, id) => de(t, id).nombre || 'alguien', grupo = id => id ? de('Grupos', id).nombre || 'otro curso' : 'sin curso';
   const dia = r => `${r.nombre || 'Clase'} del ${fechaCorta_(r.fecha)}`, di = (tipo, texto) => ({ quien, tipo, texto: typeof texto === 'function' ? texto : () => texto });
-  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', correo: 'el correo', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', colegio: 'el colegio', grado: 'el grado', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
+  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', correo: 'el correo', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
   // Compara lo de antes con lo de ahora, campo por campo.
   const cambios = (antes, t, foto) => { const y = de(t, antes.id), l = Object.keys(CAMPOS).filter(k => k in y && k !== 'activo' && (y[k] || '') !== (antes[k] || '')).map(k => CAMPOS[k]);
     if (foto) l.push('la foto');
@@ -1215,6 +1214,12 @@ function codigoPara_(id, fila, delDia) {
 function verCodigo_(yo, id, codigo) { const p = visibles_(yo).find(x => x.id === id); return { id, codigo, telefono: p ? p.telefono : '', whatsapp: p ? p.whatsapp : '' }; }
 /** Mamá y papá, si están registrados así en la ficha: los únicos que pueden recoger sin el código. */
 function padres_(p) { return [[p.acudiente, p.parentesco], [p.acudiente2, p.parentesco2]].filter(([n, q]) => n && ['Mamá', 'Papá'].includes(q)).map(([n, q]) => n + ' (' + q.toLowerCase() + ')'); }
+/** Un parentesco de la lista o, si es Otro, el que se escribió. Si se escribió uno de la lista (o padre, madre), queda como el de la lista. */
+function parentesco_(v, cual) {
+  const t = texto_(cual, 40).replace(/[,;()\n]/g, ' ').replace(/\s+/g, ' ').trim(), k = llaveNombre_(t);
+  if (v !== 'Otro') return PARENTESCOS.includes(v) ? v : '';
+  return { madre: 'Mamá', padre: 'Papá' }[k] || PARENTESCOS.find(x => llaveNombre_(x) === k) || (t ? t[0].toUpperCase() + t.slice(1) : 'Otro');
+}
 function llaveNombre_(n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function autorizados_(p) { return [p.acudiente && p.acudiente + (p.parentesco ? ' (' + p.parentesco.toLowerCase() + ')' : ''), p.acudiente2 && p.acudiente2 + (p.parentesco2 ? ' (' + p.parentesco2.toLowerCase() + ')' : '')].concat((p.recogen || '').split(/[,;\n]/)).map(x => (x || '').trim()).filter((x, i, l) => x && l.indexOf(x) === i); }
 function grupos_(yo) {
@@ -1271,7 +1276,7 @@ function listado_(d, guardar) {
       revisarNumero_(telefono, /^3\d{9}$/, 'El celular debe tener 10 números y empezar por 3.');
       if (nacimiento > hoy) error_('La fecha de nacimiento no puede ser futura.');
       if (edad_({ nacimiento, notas: x.notas }) > EDAD_MAX) error_('Revisa la edad: es mayor de ' + EDAD_MAX + ' años.');
-      const datos = { direccion: texto_(x.direccion, 200), nacimiento, sexo, acudiente: texto_(x.acudiente, 120), salud: texto_(x.salud, 500), recogen: texto_(x.recogen, 300), colegio: texto_(x.colegio, 120), grado: texto_(x.grado, 40), grupo: cursos[palabras_(texto_(x.curso, 80)).join(' ')] || '' }, k = llave(nombre, telefono), p = hay[k];
+      const datos = { direccion: texto_(x.direccion, 200), nacimiento, sexo, acudiente: texto_(x.acudiente, 120), salud: texto_(x.salud, 500), recogen: texto_(x.recogen, 300), grupo: cursos[palabras_(texto_(x.curso, 80)).join(' ')] || '' }, k = llave(nombre, telefono), p = hay[k];
       if (p) {
         ya++;
         Object.keys(datos).forEach(c => { if (!p[c] && datos[c]) { p[c] = datos[c]; if (p._f) cambian[p.id] = true; } });
