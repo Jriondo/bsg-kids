@@ -1,0 +1,4 @@
+    topResumedActivity=ActivityRecord{2873ddb u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+  ResumedActivity: ActivityRecord{2873ddb u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+    topResumedActivity=ActivityRecord{2873ddb u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
+  ResumedActivity: ActivityRecord{2873ddb u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t8}
