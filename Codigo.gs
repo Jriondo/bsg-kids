@@ -6,7 +6,7 @@
 const TABLAS = {
   // Los niños. telefono, whatsapp y correo son del acudiente. distintas: fichas parecidas que el administrador ya revisó y son de otro niño. salud: 'Ninguna' o lo que haya que cuidar.
   Personas: ['id', 'nombre', 'nacimiento', 'sexo', 'grupo', 'acudiente', 'parentesco', 'telefono', 'whatsapp', 'verificado', 'correo', 'direccion',
-    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas'],
+    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto
   Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos'],
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
@@ -336,6 +336,7 @@ const ACCIONES = {
     p.recogen = texto_(d.recogen, 300);
     p.acudiente2 = texto_(d.acudiente2, 120);
     p.telefono2 = telefono_(d.telefono2);
+    if (d.parentesco2 !== undefined) p.parentesco2 = PARENTESCOS.includes(d.parentesco2) && p.acudiente2 ? d.parentesco2 : '';
     p.colegio = texto_(d.colegio, 120);
     p.grado = texto_(d.grado, 40);
     // El administrador puede elegir el grupo. Si no lo elige, o si inscribe otro usuario, lo asigna la app.
@@ -456,7 +457,7 @@ const ACCIONES = {
     });
     // Los datos que falten se completan; los que no coincidan quedan escritos en las notas.
     const otros = [];
-    [['nombre', 'nombre'], ['telefono', 'celular'], ['whatsapp', 'WhatsApp'], ['correo', 'correo'], ['direccion', 'dirección'], ['nacimiento', 'nacimiento'], ['sexo', ''], ['grupo', ''], ['acudiente', 'acudiente'], ['parentesco', ''], ['salud', 'salud'], ['recogen', 'pueden recoger'], ['acudiente2', 'otro contacto'], ['telefono2', 'teléfono del otro contacto'], ['colegio', 'colegio'], ['grado', 'grado']].forEach(([c, t]) => {
+    [['nombre', 'nombre'], ['telefono', 'celular'], ['whatsapp', 'WhatsApp'], ['correo', 'correo'], ['direccion', 'dirección'], ['nacimiento', 'nacimiento'], ['sexo', ''], ['grupo', ''], ['acudiente', 'acudiente'], ['parentesco', ''], ['salud', 'salud'], ['recogen', 'pueden recoger'], ['acudiente2', 'otro contacto'], ['parentesco2', ''], ['telefono2', 'teléfono del otro contacto'], ['colegio', 'colegio'], ['grado', 'grado']].forEach(([c, t]) => {
       if (!s[c] || s[c] === q[c]) return;
       if (c === 'salud' && s[c] === 'Ninguna') return;
       if ((!q[c] || (c === 'salud' && q[c] === 'Ninguna')) && c !== 'whatsapp') q[c] = s[c];
@@ -693,7 +694,7 @@ const ACCIONES = {
     return {
       reunion: limpio_(r), abierta: r.fecha >= hoy_(), editable: !r.cancelada && (r.fecha >= hoy_() || yo.rol === 'admin'), horarios: horasDe_(r),
       personas: deSuLista_(yo).map(p => Object.assign({ id: p.id, nombre: p.nombre, activo: p.activo, grupo: (g[p.grupo] || {}).nombre || '', color: (g[p.grupo] || {}).color || '', estado: (marcas[p.id] || {})[r.id] || '', excusa: ex[p.id] || '',
-        salud: p.salud === 'Ninguna' ? '' : p.salud, autorizados: autorizados_(p) }, paso[p.id]))
+        salud: p.salud === 'Ninguna' ? '' : p.salud, autorizados: autorizados_(p), padres: padres_(p) }, paso[p.id]))
         .filter(p => p.activo === 'si' || p.estado)
     };
   },
@@ -749,10 +750,11 @@ const ACCIONES = {
       Object.assign(a, { recogio: '', salio: '', entrego: '', novedad: '' });
     } else {
       if (a.recogio) error_('Ya se había entregado a ' + a.recogio + '.');
-      const quien = texto_(d.quien, 160), igual = !!a.trajo && llaveNombre_(a.trajo) === llaveNombre_(quien), dado = String(d.codigo || '').replace(/\D/g, ''), sinCodigo = !!a.codigo && !dado, motivo = texto_(d.motivo, 280), novedad = igual && !sinCodigo ? '' : motivo && (sinCodigo ? 'Sin código. ' : '') + motivo;
+      const quien = texto_(d.quien, 160), igual = !!a.trajo && llaveNombre_(a.trajo) === llaveNombre_(quien), dado = String(d.codigo || '').replace(/\D/g, ''), sinCodigo = !!a.codigo && !dado, padre = padres_(buscar_('Personas', d.persona)).find(x => llaveNombre_(x) === llaveNombre_(quien)), motivo = texto_(d.motivo, 280),
+        novedad = sinCodigo ? padre && 'Sin código: es ' + (padre.endsWith('(mamá)') ? 'la mamá' : 'el papá') : igual ? '' : motivo;
       if (!quien) error_('Elige quién lo recoge.');
       if (a.codigo && dado && dado !== a.codigo) error_('Ese código no es el de este niño. No lo entregues hasta confirmar.');
-      if (igual && !novedad && sinCodigo) error_('Escribe el código. Si no lo tiene, anota por qué se entrega sin él.');
+      if (sinCodigo && !padre) error_('Sin el código solo se puede entregar a la mamá o al papá registrados en la ficha.');
       if (!igual && !novedad) error_(a.trajo ? 'No es quien lo trajo. Escribe quién lo autorizó y por qué.' : 'No está anotado quién lo trajo. Escribe quién autorizó la entrega.');
       Object.assign(a, { recogio: quien, salio: ahora_(), entrego: yo.nombre, novedad });
     }
@@ -998,7 +1000,7 @@ function anotar_({ quien, tipo, texto }, r) {
 function relato_(accion, yo, d) {
   const quien = yo.nombre, de = (t, id) => Object.assign({}, leer_(t).find(x => x.id === id)), nom = (t, id) => de(t, id).nombre || 'alguien', grupo = id => id ? de('Grupos', id).nombre || 'otro curso' : 'sin curso';
   const dia = r => `${r.nombre || 'Clase'} del ${fechaCorta_(r.fecha)}`, di = (tipo, texto) => ({ quien, tipo, texto: typeof texto === 'function' ? texto : () => texto });
-  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', correo: 'el correo', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', telefono2: 'el teléfono del otro contacto', colegio: 'el colegio', grado: 'el grado', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
+  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', correo: 'el correo', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', colegio: 'el colegio', grado: 'el grado', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
   // Compara lo de antes con lo de ahora, campo por campo.
   const cambios = (antes, t, foto) => { const y = de(t, antes.id), l = Object.keys(CAMPOS).filter(k => k in y && k !== 'activo' && (y[k] || '') !== (antes[k] || '')).map(k => CAMPOS[k]);
     if (foto) l.push('la foto');
@@ -1211,8 +1213,10 @@ function codigoPara_(id, fila, delDia) {
 }
 /** El celular del acudiente va solo a quien ya puede ver su ficha; un asistente no lo recibe. */
 function verCodigo_(yo, id, codigo) { const p = visibles_(yo).find(x => x.id === id); return { id, codigo, telefono: p ? p.telefono : '', whatsapp: p ? p.whatsapp : '' }; }
+/** Mamá y papá, si están registrados así en la ficha: los únicos que pueden recoger sin el código. */
+function padres_(p) { return [[p.acudiente, p.parentesco], [p.acudiente2, p.parentesco2]].filter(([n, q]) => n && ['Mamá', 'Papá'].includes(q)).map(([n, q]) => n + ' (' + q.toLowerCase() + ')'); }
 function llaveNombre_(n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-function autorizados_(p) { return [p.acudiente && p.acudiente + (p.parentesco ? ' (' + p.parentesco.toLowerCase() + ')' : ''), p.acudiente2].concat((p.recogen || '').split(/[,;\n]/)).map(x => (x || '').trim()).filter((x, i, l) => x && l.indexOf(x) === i); }
+function autorizados_(p) { return [p.acudiente && p.acudiente + (p.parentesco ? ' (' + p.parentesco.toLowerCase() + ')' : ''), p.acudiente2 && p.acudiente2 + (p.parentesco2 ? ' (' + p.parentesco2.toLowerCase() + ')' : '')].concat((p.recogen || '').split(/[,;\n]/)).map(x => (x || '').trim()).filter((x, i, l) => x && l.indexOf(x) === i); }
 function grupos_(yo) {
   const mios = misGrupos_(yo);
   return leer_('Grupos').filter(g => yo.rol === 'admin' || mios.includes(g.id)).map(limpio_).sort((a, b) => (a.desde === '' ? 99 : a.desde) - (b.desde === '' ? 99 : b.desde));  // de menor a mayor; los que no tienen edades, en el orden en que se crearon

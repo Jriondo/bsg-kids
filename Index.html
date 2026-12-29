@@ -720,7 +720,7 @@ function formPersona(p) {
     <div id="otrowa"${p.whatsapp ? '' : ' hidden'}>${campo('whatsapp', 'Número de WhatsApp', p.whatsapp, 'type="tel"' + (p.whatsapp ? ' required' : ''))}</div>
     ${p.id && p.telefono ? `<div>${tagWa(p)}</div>` : ''}
     <div class="dos">${campo('direccion', 'Dirección', p.direccion, 'required')}${campo('correo', 'Correo (opcional)', p.correo, 'type="email"')}
-    ${campo('acudiente2', 'Otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}</div>`)}
+    ${campo('acudiente2', 'Otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}${elige('parentesco2', 'Parentesco de ese contacto (opcional)', PARIENTES, p.parentesco2, '')}</div><p class="soft chico">Si es la mamá o el papá, elígelo aquí: son los únicos que pueden recoger sin el código.</p>`)}
     ${paso('&#x1F6E1;&#xFE0F;', 'Salud y salida', `${elige('alergias', '¿Tiene alergias o necesita algún cuidado de salud?', [['no', 'No, ninguno'], ['si', 'Sí']], cuida ? 'si' : p.salud ? 'no' : '')}
     <div id="cualsalud"${cuida ? '' : ' hidden'}><label>¿Cuál? Escribe qué hay que cuidar<textarea id="c-salud" name="salud" maxlength="500"${cuida ? ' required' : ''}>${esc(cuida ? p.salud : '')}</textarea></label></div>
     <label>¿Quién más lo puede recoger? (opcional)<textarea id="c-recogen" name="recogen" maxlength="300" style="min-height:64px" placeholder="Por ejemplo: su abuela Rosa Díaz">${esc(p.recogen)}</textarea></label>`)}
@@ -748,7 +748,7 @@ function pintaPersona(id, d) {
     ${p.salud ? CUIDA(p) || '<span class="cuida bien">&#x1F49A; Sin alergias ni cuidados especiales</span>' : '<span class="cuida">Faltan los datos de salud</span>'}
     <div class="datos">${dato('Edad', edadDe(p))}${dato('Cumpleaños', corta(p.nacimiento))}${dato('Niño o niña', SEXO[p.sexo])}${dato('Curso', nombreG(p.grupo))}${dato('Colegio', p.colegio)}${dato('Grado', p.grado)}</div>
     <h3>&#x1F46A; Su familia</h3><div>${tagWa(p)}</div>
-    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Correo', p.correo)}${dato('Dirección', p.direccion)}${dato('Otro contacto', [p.acudiente2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
+    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Correo', p.correo)}${dato('Dirección', p.direccion)}${dato('Otro contacto', [p.acudiente2, p.parentesco2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
     ${p.notas ? `<p style="white-space:pre-wrap">${esc(p.notas)}</p>` : ''}
     <div id="hist">${d.espera ? '<p class="soft">Cargando su historia…</p>' : historia()}</div></div>`, id);
 }
@@ -927,11 +927,14 @@ function pintaCodigo(p, c) {
     <div class="fila">${c.telefono ? `<a class="btn wa" target="_blank" rel="noopener" href="${wa(c, `¡Hola! \u{1F308} ${p.nombre} ya está en ${E.config.grupo}.\n\n\u{1F511} Código para la salida: *${c.codigo}*\n\nQuien venga a recoger debe decir este número. Por seguridad, no lo compartas con nadie más.`)}">${icono('chat')}Enviarlo al acudiente</a>` : ''}<button class="main" data-a="cerrar">Listo, ya lo tiene</button></div></div>`);
 }
 /* En la entrega se pide el porqué si es otra persona o si no tiene el código. */
-function pintaCambio(f) { const v = f.elements.quien.value, otra = !!v && v !== f.dataset.trajo || !f.dataset.trajo, sin = !!f.elements.sincodigo && f.elements.sincodigo.checked;
-  $('#cambioq').hidden = !otra && !sin; $('#noes').hidden = !otra || !f.dataset.trajo; if ($('#concodigo')) $('#concodigo').hidden = sin; }
+function pintaCambio(f) { const v = f.elements.quien.value || '', otra = !!v && v !== f.dataset.trajo || !f.dataset.trajo, sin = !!f.elements.sincodigo && f.elements.sincodigo.checked;
+  $('#cambioq').hidden = !otra || sin; if ($('#sinc')) $('#sinc').hidden = !sin;
+  // Sin código solo quedan para elegir la mamá y el papá registrados.
+  const pa = JSON.parse(f.dataset.padres); [...f.elements.quien].forEach(r => { const no = sin && !pa.includes(r.value); r.closest('label').hidden = no; if (no) r.checked = false; }); if (sin) $('#otraq').hidden = true;
+  $('#noes').hidden = !otra || !f.dataset.trajo; if ($('#concodigo')) $('#concodigo').hidden = sin; }
 function formEntrega(p) {
-  abrir(`<form id="f-entrega" data-id="${esc(p.id)}" data-trajo="${esc(p.trajo || '')}"><h2>&#x1F3E0; Entregar a ${esc(p.nombre)}</h2>
-    <p class="nov">${p.trajo ? `Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}. Es quien lo debe recoger.` : 'No está anotado quién lo trajo.'}</p>${p.conCodigo ? `<label id="concodigo">&#x1F511; Código de 6 cifras<input id="c-codigo" name="codigo" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></label><label class="check"><input type="checkbox" name="sincodigo"><span>No tiene el código</span></label>` : ''}${quienes(p, p.trajo, '¿Quién lo recoge?')}
+  abrir(`<form id="f-entrega" data-id="${esc(p.id)}" data-trajo="${esc(p.trajo || '')}" data-padres="${esc(JSON.stringify(p.padres || []))}"><h2>&#x1F3E0; Entregar a ${esc(p.nombre)}</h2>
+    <p class="nov">${p.trajo ? `Lo trajo <strong>${esc(p.trajo)}</strong>${hora(p.llego)}. Es quien lo debe recoger.` : 'No está anotado quién lo trajo.'}</p>${p.conCodigo ? `<label id="concodigo">&#x1F511; Código de 6 cifras<input id="c-codigo" name="codigo" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000"></label><label class="check"><input type="checkbox" name="sincodigo"><span>No tiene el código</span></label><p class="pasop otro" id="sinc" hidden>&#x26A0;&#xFE0F; ${(p.padres || []).length ? 'Sin el código solo se entrega a la mamá o al papá. Confirma con su documento.' : 'Sin el código no se puede entregar: en la ficha no hay mamá ni papá registrados. El administrador o quien recibió al niño puede consultar el código en Asistió.'}</p>` : ''}${quienes({ ...p, autorizados: [...(p.autorizados || []), ...(p.padres || [])] }, p.trajo, '¿Quién lo recoge?')}
     <div id="cambioq"${p.trajo ? ' hidden' : ''}>${p.trajo ? '<p class="pasop otro" id="noes">&#x26A0;&#xFE0F; No es quien lo trajo. Antes de entregarlo, confirma con la familia.</p>' : '<i id="noes" hidden></i>'}<label>¿Quién lo autorizó y por qué?<textarea id="c-motivoq" name="motivo" maxlength="300" placeholder="Por ejemplo: la mamá llamó y avisó que viene la abuela"></textarea></label><p class="soft chico">Queda registrado en el historial.</p></div>${pie('Entregar')}</form>`);
 }
 function formExcusa(p) {
@@ -1228,9 +1231,9 @@ const ENVIOS = {
     // El código lo da el servidor: se espera a que quede guardado para mostrarlo ahí mismo.
     for (let i = 0; i < 200 && (cola.guardando || Object.keys(cola.cambios).length); i++) { if (!cola.guardando) { $('#dlg').close(); return aviso('Sin conexión: se guardará sola. Después toca Asistió y "Ver el código otra vez".'); } await new Promise(r => setTimeout(r, 50)); }
     if (!document.contains(f)) return; const c = cola.codigos[id]; delete cola.codigos[id]; if (c) pintaCodigo(p, c); else $('#dlg').close(); },
-  'f-entrega': async (d, f) => { const q = elegido(d), sin = !!d.sincodigo, codigo = sin ? '' : (d.codigo || '').replace(/\D/g, ''), motivo = q === f.dataset.trajo && !sin ? '' : d.motivo.trim(), id = E.lista.reunion.id, cola = E.cola;
+  'f-entrega': async (d, f) => { if (d.sincodigo && !d.quien) throw new Error('Sin el código solo se puede entregar a la mamá o al papá registrados en la ficha.'); const q = elegido(d), sin = !!d.sincodigo, codigo = sin ? '' : (d.codigo || '').replace(/\D/g, ''), motivo = q === f.dataset.trajo || sin ? '' : d.motivo.trim(), id = E.lista.reunion.id, cola = E.cola;
     if (f.elements.codigo && !sin && codigo.length !== 6) { $('#c-codigo').focus(); throw new Error('Escribe las 6 cifras del código.'); }
-    if ((q !== f.dataset.trajo || sin) && !motivo) { $('#cambioq').hidden = false; $('#c-motivoq').focus(); throw new Error('Escribe quién lo autorizó y por qué.'); }
+    if (q !== f.dataset.trajo && !sin && !motivo) { $('#cambioq').hidden = false; $('#c-motivoq').focus(); throw new Error('Escribe quién lo autorizó y por qué.'); }
     if (cola.guardando || Object.keys(cola.cambios).length) { await guardarLista(cola); for (let i = 0; cola.guardando && i < 100; i++) await new Promise(r => setTimeout(r, 100)); if (cola.guardando || Object.keys(cola.cambios).length) throw new Error('Todavía no se ha guardado la llegada. Intenta en un momento.'); }
     await api('entregarNino', { reunion: id, persona: f.dataset.id, quien: q, motivo, codigo }); $('#dlg').close(); aviso('Entrega registrada.'); await alDia(id); },
   'f-excusa': async (d, f) => { const t = d.detalle.trim(); if (!d.motivo) throw new Error('Elige el motivo.'); if (d.motivo === 'Otro' && !t) { $('#c-detalle').focus(); throw new Error('Escribe por qué no pudo.'); }
@@ -1369,7 +1372,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'c-alergias') { const si = e.target.value === 'si'; $('#cualsalud').hidden = !si; $('#c-salud').required = si; if (si) $('#c-salud').focus(); }
   if (e.target.name === 'mismo') { const no = e.target.value === 'no'; $('#otrowa').hidden = !no; $('#c-whatsapp').required = no; if (no) $('#c-whatsapp').focus(); }
   if (e.target.name === 'quien' || i === 'c-otraq') { const f = e.target.form, v = f.elements.quien.value, otra = v === '-otra'; $('#otraq').hidden = !otra; if (otra && e.target.name === 'quien') $('#c-otraq').focus(); if ($('#cambioq')) pintaCambio(f); }
-  if (e.target.name === 'sincodigo') { pintaCambio(e.target.form); e.target.form.querySelector('.err').textContent = ''; if (e.target.checked) $('#c-motivoq').focus(); }
+  if (e.target.name === 'sincodigo') { pintaCambio(e.target.form); e.target.form.querySelector('.err').textContent = ''; }
   if (i === 'grupo') { E.grupo = e.target.value; pintaSemana(); }
 });
 document.addEventListener('change', async e => {
