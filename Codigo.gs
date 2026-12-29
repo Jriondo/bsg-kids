@@ -952,6 +952,7 @@ const ACCIONES = {
   guardarPlan: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion), grupo = String(d.grupo || ''), es = p => p.reunion === r.id && p.grupo === grupo;
     if (r.cancelada) error_('Esta clase está cancelada.');
+    if (r.fecha < hoy_()) error_(YA_PASO);
     if (!grupos_(yo).some(g => g.id === grupo)) error_('Solo puedes planear las clases de tus cursos.');
     const p = leer_('Planes').find(es) || { reunion: r.id, grupo }, maestro = String(d.maestro || '');
     if (maestro && maestro !== p.maestro && !maestrosDe_(leer_('Usuarios'), grupo).some(m => m.id === maestro)) error_('Ese maestro no es de este curso.');
@@ -964,12 +965,13 @@ const ACCIONES = {
   /** Material de apoyo de una clase: el de ese día y el que sirve para todas. Cada quien ve el de sus cursos. */
   material: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion);
-    return { reunion: { id: r.id, nombre: r.nombre, fecha: r.fecha }, cursos: grupos_(yo).map(g => ({ id: g.id, nombre: g.nombre, color: g.color })),
-      lista: material_(yo).filter(m => !m.reunion || m.reunion === r.id).map(m => ({ id: m.id, grupo: m.grupo, tipo: m.tipo, titulo: m.titulo, enlace: m.enlace, peso: Number(m.peso) || 0, nombre: m.nombre, cuando: m.cuando, siempre: !m.reunion, quita: quitaMaterial_(yo, m) })) };
+    return { abierta: r.fecha >= hoy_(), reunion: { id: r.id, nombre: r.nombre, fecha: r.fecha }, cursos: grupos_(yo).map(g => ({ id: g.id, nombre: g.nombre, color: g.color })),
+      lista: material_(yo).filter(m => !m.reunion || m.reunion === r.id).map(m => ({ id: m.id, grupo: m.grupo, tipo: m.tipo, titulo: m.titulo, enlace: m.enlace, peso: Number(m.peso) || 0, nombre: m.nombre, cuando: m.cuando, siempre: !m.reunion, quita: r.fecha >= hoy_() && quitaMaterial_(yo, m) })) };
   },
 
   guardarMaterial: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion), grupo = String(d.grupo || ''), titulo = texto_(d.titulo, 120).replace(/\s+/g, ' ');
+    if (r.fecha < hoy_()) error_(YA_PASO);
     if (!grupo && yo.rol !== 'admin') error_('Elige el curso.');
     if (grupo && !grupos_(yo).some(g => g.id === grupo)) error_('Solo puedes subir material de tus cursos.');
     if (!titulo) error_('Escribe un título.');
@@ -1003,6 +1005,7 @@ const ACCIONES = {
     const m = material_(yo).find(x => x.id === d.id);
     if (!m) error_('Ese material ya no existe.');
     if (!quitaMaterial_(yo, m)) error_('Solo lo puede quitar quien lo subió o el administrador.');
+    if (m.reunion && (leer_('Reuniones').find(r => r.id === m.reunion) || {}).fecha < hoy_()) error_(YA_PASO);
     borrar_('Material', x => x.id === m.id); botar_(m);
     return true;
   },
@@ -1306,6 +1309,7 @@ function parentesco_(v, cual) {
   return { madre: 'Mamá', padre: 'Papá' }[k] || PARENTESCOS.find(x => llaveNombre_(x) === k) || (t ? t[0].toUpperCase() + t.slice(1) : 'Otro');
 }
 function llaveNombre_(n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+const YA_PASO = 'Esta clase ya pasó: su tema y sus actividades ya no se pueden cambiar.';
 const CARPETA_MATERIAL = 'Material de apoyo de BSG KIDS', MAX_ARCHIVO = 10 * 1024 * 1024, MAX_MATERIAL = 2000;
 // firma: cómo empieza de verdad cada tipo de archivo, ya en base64
 const ARCHIVOS = { pdf: { mime: 'application/pdf', firma: 'JVBER' }, doc: { mime: 'application/msword', firma: '0M8R4' }, docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', firma: 'UEsDB' } };
