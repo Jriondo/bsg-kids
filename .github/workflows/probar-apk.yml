@@ -9,11 +9,11 @@ permissions:
   contents: write
 jobs:
   probar:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - run: |
-          mkdir s; sleep 60; curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 -o app.apk https://bsg-kids.github.io/bsg-kids.apk
+          mkdir s; curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 -o app.apk https://bsg-kids.github.io/bsg-kids.apk
           curl -fsSL https://bsg-kids.github.io/.well-known/assetlinks.json
           U=$(curl -fsSL https://bsg-kids.github.io/ | grep -o 'https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec' | head -1); curl -sL -D s/cab.txt -o s/exec.html -w '%{http_code}\n' "$U" | tee s/exec.txt; grep -io 'x-frame-options.*' s/cab.txt | tee -a s/exec.txt || true; grep -o '<title>[^<]*' s/exec.html | tee -a s/exec.txt || true; rm -f s/exec.html s/cab.txt
           mkdir w && cd w && npm init -y >/dev/null && npm i playwright@1.56 >/dev/null && npx playwright install --with-deps webkit >/dev/null
@@ -22,7 +22,7 @@ jobs:
           await p.goto('https://bsg-kids.github.io/'); await p.waitForTimeout(1500); await p.screenshot({ path: '../s/ios1.png' });
           await p.goto('https://bsg-kids.github.io/?app=1'); await p.waitForTimeout(20000); await p.screenshot({ path: '../s/ios2.png' }); await b.close(); })();
           X
-          node w.js
+          node w.js; cd ..
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
