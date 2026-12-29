@@ -1,0 +1,50 @@
+name: Probar APK
+# Instala el APK publicado en un Android virtual, lo abre y guarda capturas en la rama apk-prueba.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probar-apk.yml']
+permissions:
+  contents: write
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          mkdir s; sleep 60; curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 -o app.apk https://bsg-kids.github.io/bsg-kids.apk
+          curl -fsSL https://bsg-kids.github.io/.well-known/assetlinks.json
+          U=$(curl -fsSL https://bsg-kids.github.io/ | grep -o 'https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec' | head -1); curl -sL -D s/cab.txt -o s/exec.html -w '%{http_code}\n' "$U" | tee s/exec.txt; grep -io 'x-frame-options.*' s/cab.txt | tee -a s/exec.txt || true; grep -o '<title>[^<]*' s/exec.html | tee -a s/exec.txt || true; rm -f s/exec.html s/cab.txt
+          mkdir w && cd w && npm init -y >/dev/null && npm i playwright@1.56 >/dev/null && npx playwright install --with-deps webkit >/dev/null
+          cat > w.js <<'X'
+          const { webkit, devices } = require('playwright'); (async () => { const b = await webkit.launch(), c = await b.newContext({ ...devices['iPhone 14'] }), p = await c.newPage();
+          await p.goto('https://bsg-kids.github.io/'); await p.waitForTimeout(1500); await p.screenshot({ path: '../s/ios1.png' });
+          await p.goto('https://bsg-kids.github.io/?app=1'); await p.waitForTimeout(20000); await p.screenshot({ path: '../s/ios2.png' }); await b.close(); })();
+          X
+          node w.js
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install app.apk
+            adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+            adb shell am set-debug-app --persistent com.android.chrome
+            adb shell dumpsys package com.android.chrome | grep versionName | head -1
+            sleep 25; adb logcat -c
+            adb shell am start -W -n io.github.bsgkids/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 20; adb exec-out screencap -p > s/1.png; adb shell dumpsys activity activities | grep ResumedActivity > s/act.txt || true
+            adb logcat -d > s/log1.txt || true
+            adb shell am start -W -n io.github.bsgkids/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 40; adb exec-out screencap -p > s/2.png; adb shell dumpsys activity activities | grep ResumedActivity >> s/act.txt || true
+            adb shell am force-stop com.android.chrome; sleep 3; adb shell am start -W -n io.github.bsgkids/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 30; adb exec-out screencap -p > s/3.png; adb logcat -d > s/log2.txt || true
+      - if: always()
+        run: |
+          cd s && git init -q -b apk-prueba && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Capturas" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk-prueba
