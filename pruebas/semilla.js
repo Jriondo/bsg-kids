@@ -5,7 +5,9 @@
   let t = entrar('admin', instalar_());
   const temp = instalar_(); t = entrar('admin', temp);
   ok(api('cambiarClave', t, { actual: temp, nueva: 'demo1234' }));
-  ok(api('guardarConfig', t, { ...config_(), grupo: 'BSG KIDS' }));
+  // Las pruebas agregan una función propia; la app ya no la trae, porque quien enseña se elige en cada curso.
+  const HB = location.hash === '#entrar' || window.DESFASE ? 'Historia bíblica' : 'Alabanza'; window.deFabrica = config_().funciones.join();
+  ok(api('guardarConfig', t, { ...config_(), grupo: 'BSG KIDS', funciones: HB === 'Alabanza' ? config_().funciones : ['Bienvenida', 'Alabanza', HB, 'Manualidades', 'Juegos', 'Refrigerio', 'Entrega de niños'] }));
   activarCopias_();
   // La demo usa los cuatro cursos que trae la app, con edades de ejemplo. Las pruebas usan dos inventados.
   const prueba = location.hash === '#entrar' || !!window.DESFASE, traidos = leer_('Grupos'); window.traidos = traidos.map(g => g.nombre + g.desde);
@@ -56,16 +58,16 @@
   }
   // Asignaciones de hoy y de la próxima semana
   const prox = ok(api('asignaciones', t)).proximas, U = i => 'u:' + us[i], pone = (r, l) => ok(api('guardarAsignaciones', t, { reunion: r.id, asignaciones: l.map(([funcion, quienes]) => ({ funcion, quienes })) }));
-  if (!prueba) prox.filter(r => r.horas.length > 1).slice(0, 2).forEach((r, n) => pone(r, [['Bienvenida (7 a 9)', ['t:Natalyn']], ['Historia bíblica (7 a 9)', [U(n)]], ['Refrigerio (7 a 9)', ['t:Gabriela']], ['Entrega de niños (7 a 9)', ['t:Felipe']], ['Bienvenida (9 a 11)', ['t:Carlos']], ['Historia bíblica (9 a 11)', [U(1 - n)]], ['Refrigerio (9 a 11)', ['t:Juana']], ['Entrega de niños (9 a 11)', ['t:Pepito']]]));
+  if (!prueba) prox.filter(r => r.horas.length > 1).slice(0, 2).forEach((r, n) => pone(r, [['Bienvenida (7 a 9)', ['t:Natalyn']], ['Alabanza (7 a 9)', [U(n)]], ['Refrigerio (7 a 9)', ['t:Gabriela']], ['Entrega de niños (7 a 9)', ['t:Felipe']], ['Bienvenida (9 a 11)', ['t:Carlos']], ['Alabanza (9 a 11)', [U(1 - n)]], ['Refrigerio (9 a 11)', ['t:Juana']], ['Entrega de niños (9 a 11)', ['t:Pepito']]]));
   else {
-  pone(prox[0], [['Bienvenida', ['t:Natalyn']], ['Historia bíblica', ['t:Juan']], ['Manualidades', ['t:Juana', 't:Pepito']], ['Juegos', [U(1), 't:Felipe']], ['Refrigerio', [U(0), 't:Gabriela']]]);
-  pone(prox[1], [['Bienvenida', [U(0)]], ['Historia bíblica', [U(1)]], ['Manualidades', ['t:Juana', 't:Pepito']], ['Juegos', ['t:Felipe', 't:Juan']], ['Refrigerio', ['t:Carlos', 't:Gabriela']]]);
+  pone(prox[0], [['Bienvenida', ['t:Natalyn']], [HB, ['t:Juan']], ['Manualidades', ['t:Juana', 't:Pepito']], ['Juegos', [U(1), 't:Felipe']], ['Refrigerio', [U(0), 't:Gabriela']]]);
+  pone(prox[1], [['Bienvenida', [U(0)]], [HB, [U(1)]], ['Manualidades', ['t:Juana', 't:Pepito']], ['Juegos', ['t:Felipe', 't:Juan']], ['Refrigerio', ['t:Carlos', 't:Gabriela']]]);
   }
   // El último domingo, ya revisado: uno no cumplió y otro fue reemplazado
   if (!hoyHay && anc < hoy_()) { const r = leer_('Reuniones').find(x => x.fecha === anc);
     const real = hoy_; hoy_ = () => anc;  // se anota el mismo día del servicio
-    pone(r, [['Bienvenida', [U(1)]], ['Historia bíblica', ['t:Juan']], ['Manualidades', ['t:Juana', 't:Pepito']], ['Juegos', [U(0)]], ['Refrigerio', ['t:Carlos', 't:Gabriela']]]);
-    ok(api('revisarAsignaciones', t, { reunion: r.id, marcas: [['Bienvenida', U(1), 'si'], ['Historia bíblica', 't:Juan', 'cambio', 'Estaba enfermo', 't:Natalyn'], ['Manualidades', 't:Juana', 'si'], ['Manualidades', 't:Pepito', 'no', 'Llegó tarde', 't:Rosa Díaz'], ['Juegos', U(0), 'si']].map(([funcion, quien, estado, motivo, nuevo]) => ({ funcion, quien, estado, motivo, nuevo })) })); hoy_ = real; }
+    pone(r, [['Bienvenida', [U(1)]], [HB, ['t:Juan']], ['Manualidades', ['t:Juana', 't:Pepito']], ['Juegos', [U(0)]], ['Refrigerio', ['t:Carlos', 't:Gabriela']]]);
+    ok(api('revisarAsignaciones', t, { reunion: r.id, marcas: [['Bienvenida', U(1), 'si'], [HB, 't:Juan', 'cambio', 'Estaba enfermo', 't:Natalyn'], ['Manualidades', 't:Juana', 'si'], ['Manualidades', 't:Pepito', 'no', 'Llegó tarde', 't:Rosa Díaz'], ['Juegos', U(0), 'si']].map(([funcion, quien, estado, motivo, nuevo]) => ({ funcion, quien, estado, motivo, nuevo })) })); hoy_ = real; }
   // Seguimientos de meses anteriores
   const M = marcas_(), us2 = leer_('Usuarios'), tipos = [['WhatsApp', 'Contactado', 'Familia', 'Tenían una visita familiar.'], ['Llamada', 'Contactado', 'Salud', 'Tenía gripa. Ya está mejor.'], ['Llamada', 'No respondió', '', 'Volver a intentar el jueves.'], ['WhatsApp', 'Contactado', 'Colegio', 'Tenía una actividad del colegio.']];
   let q = 0; leer_('Reuniones').filter(r => r.fecha < sumar_(l, -7)).forEach(r => ps.forEach((p, j) => { if ((M[p] || {})[r.id] === 'F' && (q++ % 3)) { const [canal, resultado, motivo, nota] = tipos[q % 4];

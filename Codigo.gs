@@ -24,7 +24,7 @@ const CONFIG_INICIAL = {
   indicativo: '57',
   auto: { dia: '0', nombre: 'Clase de niños' },  // días de la semana, con coma: 0 domingo ... 6 sábado; vacío: no crear
   horarios: {},  // por día de la semana, por ejemplo { 0: ['07:00-09:00', '09:00-11:00'], 4: ['19:00-21:00'] }. Si un día tiene uno solo, no se pregunta
-  funciones: ['Bienvenida', 'Alabanza', 'Historia bíblica', 'Manualidades', 'Juegos', 'Refrigerio', 'Entrega de niños'],
+  funciones: ['Bienvenida', 'Alabanza', 'Manualidades', 'Juegos', 'Refrigerio', 'Entrega de niños'],
   msgBienvenida: '¡Hola, {acudiente}! 👋 Soy {quien}, del equipo de {grupo} 🌈\n\n¡Qué alegría tener a {nombre} con nosotros! ⭐ Te escribo para que tengas mi número y estemos en contacto para lo que necesites.'
 };
 // Datos obligatorios para inscribir. Lo demás es opcional.
