@@ -109,6 +109,8 @@ function doGet() {
     .setTitle('BSG KIDS')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);  // para poder mostrarla a pantalla completa en el celular
+  // Logo en la pestaña del navegador. Si la imagen no estuviera disponible, la app abre igual.
+  try { pagina.setFaviconUrl('https://bsg-kids.github.io/pestana.png'); } catch (e) { console.error(e); }
   return pagina;
 }
 

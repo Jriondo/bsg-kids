@@ -17,7 +17,7 @@ const { chromium } = require('playwright'), assert = require('assert'), out = pr
     o.pagina = doGet().h; g({}); o.limpia = 'apariencia' in config_(); o.pagina0 = doGet().h; return o; });
   assert.match(r.usuario, /Solo el administrador/); r.malos.forEach(x => assert.match(x, /no es válido/)); assert(r.igual && r.ascii);
   assert.deepEqual(r.ap, { colores: { top: '#7a1fa2' }, emojis: { bienvenida: '👑' }, fondo: 'liso' }); assert.deepEqual(r.sigue, r.ap); assert.deepEqual(r.msg.apariencia, r.ap); assert.equal(r.msg.msgBienvenida, 'Hola {nombre} 🙌 ¡qué alegría!');
-  assert.equal(r.pagina, 'const APAR0 = {"colores":{"top":"#7a1fa2"},"fondo":"liso"};'); assert.equal(r.icono, undefined); assert.equal(r.limpia, false); assert.equal(r.pagina0, 'const APAR0 = /*APARIENCIA*/null;');
+  assert.equal(r.pagina, 'const APAR0 = {"colores":{"top":"#7a1fa2"},"fondo":"liso"};'); assert.equal(r.icono, 'https://bsg-kids.github.io/pestana.png'); assert.equal(r.limpia, false); assert.equal(r.pagina0, 'const APAR0 = /*APARIENCIA*/null;');
 
   await p.fill('#usuario', 'admin'); await p.fill('#clave', 'demo1234'); await p.click('.main'); await p.waitForSelector('.conteo');
   const est = (s, k) => p.evaluate(([s, k]) => getComputedStyle(document.querySelector(s))[k], [s, k]);

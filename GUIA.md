@@ -43,10 +43,12 @@ Hazlo desde un computador, con la cuenta de Google que será dueña de los datos
 
 ## Usarla en el celular
 
-- **Android:** abre el enlace en **Chrome**, toca los tres puntos ⋮ y elige **Agregar a la pantalla principal**.
-- **iPhone:** abre el enlace en **Safari**, toca **Compartir** y elige **Agregar a inicio**.
+El enlace para todo el equipo es **https://bsg-kids.github.io**.
 
-Si el enlace llega por WhatsApp, ábrelo en Chrome o Safari antes de agregarlo. Hace falta internet.
+- **Android:** ábrelo en **Chrome**, toca **Descargar la app (APK)**, ábrela desde las descargas y toca **Instalar**.
+- **iPhone:** ábrelo en **Safari**, toca **Compartir** y elige **Agregar a inicio**.
+
+Si el enlace llega por WhatsApp, ábrelo en Chrome o Safari antes de instalar. Hace falta internet.
 
 ## Cuidado de los datos
 
