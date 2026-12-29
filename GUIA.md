@@ -20,6 +20,7 @@ Hazlo desde un computador, con la cuenta de Google que será dueña de los datos
 1. Entra como `admin` y crea tu propia clave.
 2. En **Ajustes**, revisa el indicativo del país, el saludo por WhatsApp, las funciones del equipo y el día de siempre de la clase, que viene en domingo. Cada mes la app pregunta en **Esta semana** qué días se reúnen y crea las fechas. Ahí mismo puedes cambiar o cancelar una clase; la app pide el motivo y una clase cancelada no cuenta como falta. En **Apariencia** eliges los colores, el fondo y los emojis.
 3. En **Cursos y equipo** ya están Moisés, Samuel, Josué y Timoteo. Toca **Editar** en cada uno y pon qué edades recibe; mientras no las tenga, la app no puede ubicar a los niños sola. Después crea los usuarios:
+   - **Coordinador:** ve todos los cursos, los niños y los informes. Organiza las clases y el equipo del día, pasa lista, inscribe y anota si todos cumplieron o si hubo un cambio. No maneja usuarios, cursos, ajustes, copias ni historial, ni elimina fichas.
    - **Maestros:** ven a los niños de sus cursos y hablan con las familias.
    - **Asistente:** solo pasa la lista de sus cursos y anota quién trae y quién recoge. No inscribe niños ni ve teléfonos, direcciones o seguimientos.
    - **Administrador general:** ve y cambia todo.
@@ -32,13 +33,13 @@ Hazlo desde un computador, con la cuenta de Google que será dueña de los datos
 
    **Días y horarios:** en **Ajustes > Días de clase y horarios** marca cada día (por ejemplo, domingos de 7 a 9 y de 9 a 11, y jueves de 7 a 9 de la noche). Si un día tiene un solo horario, la app no pregunta nada. Si una fecha suelta es distinta, cámbiala en **Pasar lista > Editar**. Cuando hay dos horarios: No hace falta saber antes a cuál viene cada niño: la lista es una sola y, al marcar **Asistió**, la app propone el horario según la hora: el segundo, desde que empieza. La falta es por día, no por horario. El equipo se asigna por horario.
 
-    Cuando pasa el día, solo el administrador puede corregirla, y quien no se marcó queda en **Faltaron**. Si no se marcó a nadie, la app entiende que no se pasó lista.
-   **Clase (cronograma):** en **Clase** se ve cada mes con sus fechas. El administrador crea las fechas con **Programar fechas**. En cada fecha el administrador elige el coordinador general, y en cada curso se elige quién da la clase (uno por horario si hay varios), el tema, el versículo y las actividades. Dentro de cada fecha está también el **Equipo del día**. Lo de cada uno le sale en **Esta semana**. Los maestros escriben los de sus cursos y los asistentes solo los ven. Cuando la clase pasa, su tema y sus actividades ya no se pueden cambiar, solo ver. **Descargar cronograma** hace un PDF del mes.
+    Cuando pasa el día, solo el administrador o un coordinador puede corregirla, y quien no se marcó queda en **Faltaron**. Si no se marcó a nadie, la app entiende que no se pasó lista.
+   **Clase (cronograma):** en **Clase** se ve cada mes con sus fechas. El administrador o un coordinador crea las fechas con **Programar fechas**. En cada fecha se elige el coordinador general, y en cada curso se elige quién da la clase (uno por horario si hay varios), el tema, el versículo y las actividades. Dentro de cada fecha está también el **Equipo del día**. Lo de cada uno le sale en **Esta semana**. Los maestros escriben los de sus cursos y los asistentes solo los ven. Cuando la clase pasa, su tema y sus actividades ya no se pueden cambiar, solo ver. **Descargar cronograma** hace un PDF del mes.
 
    **Actividades y material:** en **Clase**, toca **Actividades** en el curso (o **Material** en **Pasar lista**) para subir archivos PDF o Word (hasta 10 MB cada uno) y enlaces de video. Cada maestro sube y ve el de sus cursos; el asistente solo lo ve. Con **Mostrarlo en todas las clases del curso** sirve para siempre. Los archivos quedan en la carpeta privada **Material de apoyo de BSG KIDS** de tu Google Drive y ocupan espacio de esa cuenta; las copias de seguridad de la noche no los incluyen. No cambies ni borres nada desde esa carpeta: hazlo en la app.
 6. En **Clase**, dentro de cada fecha, abre **Equipo del día** y elige quién hace cada función: bienvenida, alabanza, historia bíblica, manualidades, juegos, refrigerio y entrega de niños. Se edita hasta el día anterior; el día de la clase se usa **Generar cambio** y **¿Se cumplieron?**.
 7. En **Niños > Buscar repetidos** (solo el administrador) se unen fichas repetidas. Unir no se puede deshacer.
-8. En **Informes** (solo el administrador) hay informe general, por mes y por día de clase, de todos los cursos o de uno, en PDF y Excel.
+8. En **Informes** (administrador y coordinadores) hay informe general, por mes y por día de clase, de todos los cursos o de uno, en PDF y Excel.
 
 ## Usarla en el celular
 

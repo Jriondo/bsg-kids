@@ -176,6 +176,7 @@ const guarda = { get: () => { try { return localStorage.getItem('kids-token') } 
 const E = { token: guarda.get(), fotos: {}, vista: 'semana', filtro: '', grupo: '', periodo: 'semana', fecha: null };
 const ESTADO = { A: 'Asistió', F: 'Faltó', E: 'Con excusa', '': 'Sin registro' };
 const admin = () => E.yo.rol === 'admin';
+const manda = () => admin() || E.yo.rol === 'coordinador';  // ve todos los cursos y organiza las clases
 const deLista = () => E.yo.rol === 'asistencia';  // asistente: solo pasa la lista de sus cursos
 
 /* Lo ya consultado se guarda en la memoria de la página (nunca en el celular) para mostrarlo al instante mientras llega lo nuevo. Al guardar algo se descarta. */
@@ -262,8 +263,8 @@ const colorG = id => (E.grupos.find(g => g.id === id) || {}).color || '';
 const conColor = c => /^#[0-9a-f]{6}$/.test(c) ? ` style="--c:${c}"` : '';  // color de un curso, para el borde o la etiqueta
 const nombreG = id => (E.grupos.find(g => g.id === id) || {}).nombre || 'Sin curso';
 const opcionesG = sel => E.grupos.map(g => `<option value="${esc(g.id)}"${g.id === sel ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('');
-const eligeG = sel => (admin() && !E.grupos.some(g => g.id === sel) ? '<option value="">Sin curso</option>' : '') + opcionesG(sel);
-const filtroG = id => admin() || E.grupos.length > 1 ? `<select class="crece" id="${id}" aria-label="Filtrar por curso"><option value="">Todos los cursos</option>${opcionesG(E.grupo)}${admin() ? `<option value="-"${E.grupo === '-' ? ' selected' : ''}>Sin curso</option>` : ''}</select>` : '';
+const eligeG = sel => (manda() && !E.grupos.some(g => g.id === sel) ? '<option value="">Sin curso</option>' : '') + opcionesG(sel);
+const filtroG = id => manda() || E.grupos.length > 1 ? `<select class="crece" id="${id}" aria-label="Filtrar por curso"><option value="">Todos los cursos</option>${opcionesG(E.grupo)}${manda() ? `<option value="-"${E.grupo === '-' ? ' selected' : ''}>Sin curso</option>` : ''}</select>` : '';
 const enGrupo = p => !E.grupo || p.grupo === E.grupo || (E.grupo === '-' && !E.grupos.some(g => g.id === p.grupo));
 /* Día de la reunión: Asistieron y Por llegar. Terminado el día: Asistieron y Faltaron. */
 const abierta = () => E.sem.mes ? -1 : E.sem.reuniones.findIndex(r => r.abierta);
@@ -398,8 +399,8 @@ function marco() {
   const v = [['semana', 'Esta semana', 'Semana'], ['personas', 'Niños'], ['reuniones', 'Pasar lista', 'Lista'], ['clases', 'Clase']];  // el tercero es el nombre corto para el celular
   if (deLista()) v.splice(0, 4, v[2], v[3]);
   if (admin()) v.push(['usuarios', 'Cursos y equipo', 'Cursos'], ['ajustes', 'Ajustes']);
-  $('#app').innerHTML = `<header class="top${admin() ? ' jefe' : ''}"><div class="in"><span class="marca"><span class="sol" aria-hidden="true">&#x1F308;</span>${E.config.grupo.length < 16 ? letras(E.config.grupo, true) : esc(E.config.grupo)}</span>
-    ${admin() ? '<button data-a="ir" data-v="informes">Informes</button>' : ''}<button data-a="miclave" class="yo">${avatar(E.yo.id, E.yo.nombre)}Mi cuenta</button><button data-a="salir">Salir</button>
+  $('#app').innerHTML = `<header class="top${manda() ? ' jefe' : ''}"><div class="in"><span class="marca"><span class="sol" aria-hidden="true">&#x1F308;</span>${E.config.grupo.length < 16 ? letras(E.config.grupo, true) : esc(E.config.grupo)}</span>
+    ${manda() ? '<button data-a="ir" data-v="informes">Informes</button>' : ''}<button data-a="miclave" class="yo">${avatar(E.yo.id, E.yo.nombre)}Mi cuenta</button><button data-a="salir">Salir</button>
     <nav>${v.map(([k, t, c]) => `<button data-a="ir" data-v="${k}">${icono(k)}${c ? `<span class="lar">${t}</span><span class="cor">${c}</span>` : `<span>${t}</span>`}</button>`).join('')}</nav></div></header>
     <main id="vista" class="in"></main>`;
 }
@@ -453,7 +454,7 @@ function pintaSemana() {
   const s = E.sem, actual = s.desde <= E.hoy && E.hoy <= s.hasta;
   const base = s.personas.filter(enGrupo);
   const n = k => base.filter(ES[k]).length, sin = s.reuniones.length ? base.filter(p => !visibles().some(k => ES[k](p))).length : 0;
-  $('#vista').innerHTML = `<div class="fila"><h1 style="flex:1 1 300px">Hola, ${esc(E.yo.nombre.split(' ')[0])} &#x1F44B;<span class="sub">${!admin() && E.grupos.length ? esc(E.grupos.map(g => g.nombre).join(', ')) + '. ' : ''}${s.mes ? 'Mes de ' + mesTxt(s.desde) : `${actual ? 'Esta semana' : s.ultima ? 'Última clase, semana' : 'Semana'}: ${corta(s.desde)} al ${corta(s.hasta)}`}</span></h1>
+  $('#vista').innerHTML = `<div class="fila"><h1 style="flex:1 1 300px">Hola, ${esc(E.yo.nombre.split(' ')[0])} &#x1F44B;<span class="sub">${!manda() && E.grupos.length ? esc(E.grupos.map(g => g.nombre).join(', ')) + '. ' : ''}${s.mes ? 'Mes de ' + mesTxt(s.desde) : `${actual ? 'Esta semana' : s.ultima ? 'Última clase, semana' : 'Semana'}: ${corta(s.desde)} al ${corta(s.hasta)}`}</span></h1>
     ${periodo(s)}
     <button data-a="semana" data-n="-7">Anterior</button>${actual || s.ultima ? '' : `<button data-a="hoy">${s.mes ? 'Mes actual' : 'Más reciente'}</button>`}<button data-a="semana" data-n="7">Siguiente</button></div>
     ${(s.tareas || []).map(t => `<section class="tarea"><h2>&#x1F4CC; ${t.fecha === E.hoy ? 'Hoy tienes' : 'Tienes'} una asignación</h2><p>${t.fecha === E.hoy ? 'Hoy' : 'El'} ${diaMes(t.fecha)}, ${esc(t.nombre)}:</p>
@@ -465,11 +466,11 @@ function pintaSemana() {
     ${filtroG('grupo') ? `<div class="fila" style="margin:14px 0">${filtroG('grupo')}</div>` : ''}${s.desde > E.hoy ? porVenir(s) : `<div class="conteo">${visibles().map(k => `<button class="${k.toLowerCase()}" data-a="filtro" data-f="${k}" aria-haspopup="dialog"><em aria-hidden="true">${EMOJI[k]}</em><b>${n(k)}</b><span>${tituloT(k)}</span><i style="--p:${base.length ? n(k) / base.length * 100 : 0}%"></i></button>`).join('')}</div>
     ${nadaSemana()}`}
     ${sin && s.desde <= E.hoy ? `<p class="soft chico" style="margin:-6px 0 16px">${s.reuniones.some(r => !r.abierta) && !base.some(ES.A) && !base.some(ES.F) ? 'No se pasó lista en esta clase.' : `${sin} sin contar: se inscribieron después de la clase o no se pasó lista.`}</p>` : ''}
-    ${(s.avisos || []).map(r => `<section class="avisor">${novedad(r)}</section>`).join('')}${cumples(base)}${s.desde > E.hoy ? '' : (s.mes || s.reuniones.length > 1 ? porReunion(s, base) : '') + (admin() ? avance(base) : '')}`;
+    ${(s.avisos || []).map(r => `<section class="avisor">${novedad(r)}</section>`).join('')}${cumples(base)}${s.desde > E.hoy ? '' : (s.mes || s.reuniones.length > 1 ? porReunion(s, base) : '') + (manda() ? avance(base) : '')}`;
 }
 /* Semana o mes que todavía no llega: en vez de cuentas en cero, las reuniones programadas. */
 const porVenir = s => { const l = s.vienen || []; return `<section class="cuadro" style="margin:18px 0"><h2>&#x1F4C5; ${s.mes ? 'Este mes' : 'Esta semana'} todavía no llega</h2>
-  ${l.length ? `<ul class="lista">${l.map(r => `<li><div class="quien"><strong>${esc(r.nombre)}</strong><div class="soft">${diaMes(r.fecha)}</div></div></li>`).join('')}</ul>` : `<p class="soft">No hay clases programadas para esas fechas.${admin() ? ' Puedes crearlas en Ajustes, en Programar un mes.' : ''}</p>`}</section>`; };
+  ${l.length ? `<ul class="lista">${l.map(r => `<li><div class="quien"><strong>${esc(r.nombre)}</strong><div class="soft">${diaMes(r.fecha)}</div></div></li>`).join('')}</ul>` : `<p class="soft">No hay clases programadas para esas fechas.${manda() ? ' Puedes crearlas en Clase, en Programar fechas.' : ''}</p>`}</section>`; };
 /* Qué pasó con una reunión cancelada o movida, y por qué. */
 const juntos = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || '';
 const diaMes = f => fechaTxt(f, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -493,8 +494,8 @@ function cumpleTxt(f) {
 }
 /* Aviso en lugar de los nombres cuando todavía no hay personas o reuniones. */
 function nadaSemana() {
-  const s = E.sem, v = !s.personas.length ? ['Todavía no hay niños', admin() ? 'Inscribe al primero en la pestaña Niños.' : E.grupos.length ? 'Tu curso aún no tiene niños.' : 'El administrador aún no te ha asignado un curso.']
-    : !s.reuniones.length ? [`No hay clases en ${s.mes ? 'este mes' : 'esta semana'}`, admin() ? 'Crea la clase en "Pasar lista" para saber quién vino y quién faltó.' : 'Cuando el administrador cree la clase, aquí verás quién vino y quién faltó.'] : null;
+  const s = E.sem, v = !s.personas.length ? ['Todavía no hay niños', manda() ? 'Inscribe al primero en la pestaña Niños.' : E.grupos.length ? 'Tu curso aún no tiene niños.' : 'El administrador aún no te ha asignado un curso.']
+    : !s.reuniones.length ? [`No hay clases en ${s.mes ? 'este mes' : 'esta semana'}`, manda() ? 'Crea la clase en "Pasar lista" para saber quién vino y quién faltó.' : 'Cuando el administrador cree la clase, aquí verás quién vino y quién faltó.'] : null;
   return v ? `<div class="vacio" style="margin-bottom:18px"><h2>${v[0]}</h2><p>${v[1]}</p></div>` : '';
 }
 /* Los nombres de una tarjeta, en una ventana: la página se queda solo con las tarjetas. */
@@ -548,7 +549,7 @@ function listaPersonas() {
     <div class="chico soft">${edadDe(p) ? esc(edadDe(p)) + ' · ' : ''}<span class="chip">${esc(nombreG(p.grupo))}</span></div><div class="chico soft">${[p.acudiente, p.telefono].filter(Boolean).map(esc).join(' · ') || 'Sin datos de contacto'}</div>${CUIDA(p)}
     ${p.activo === 'si' ? '' : '<span class="tag">Retirado</span>'}${p.activo === 'si' && !p.salud ? '<span class="tag E">Faltan datos de salud</span>' : ''}${p.activo === 'si' && fuera(p) ? '<span class="tag E">&#x1F388; Por su edad le toca otro curso</span>' : ''}${p.telefono && p.verificado !== 'si' ? tagWa(p) : ''}</div>
     ${p.telefono && p.verificado !== 'si' ? `<button data-a="verificar" data-id="${esc(p.id)}">Verificar WhatsApp</button>` : ''}<button data-a="editar" data-id="${esc(p.id)}" aria-label="Editar a ${esc(p.nombre)}">Editar</button>
-    ${admin() ? `<select class="grupop" data-asigna="${esc(p.id)}" aria-label="Curso de ${esc(p.nombre)}">${eligeG(p.grupo)}</select>` : ''}</li>`).join('')}</ul>`
+    ${manda() ? `<select class="grupop" data-asigna="${esc(p.id)}" aria-label="Curso de ${esc(p.nombre)}">${eligeG(p.grupo)}</select>` : ''}</li>`).join('')}</ul>`
     : `<div class="vacio"><h2>${E.personas.length ? 'Sin resultados' : 'Aún no hay niños inscritos'}</h2><p>${E.personas.length ? 'Prueba con otro nombre.' : 'Usa "Inscribir niño" para empezar.'}</p></div>`;
 }
 const abrir = (h, ficha) => { const d = $('#dlg');
@@ -716,7 +717,7 @@ async function buscaParecidas(f) {
     if (f.isConnected && !f.querySelector('.main').disabled) pintaParecidas(g); } catch {}
 }
 /* Grupo del niño: al poner la fecha de nacimiento se elige solo el de su edad, y se puede cambiar. */
-const cursosPara = p => admin() ? E.grupos : p.id ? E.grupos : E.cursos || E.grupos;
+const cursosPara = p => manda() ? E.grupos : p.id ? E.grupos : E.cursos || E.grupos;
 function pintaGrupo(f, fecha) {
   const s = f.elements.grupo, n = $('#notag'), nac = f.elements.nacimiento.value; if (!s || !n) return;
   const t = nac ? edadDe({ nacimiento: nac }) : '', a = /^menos/.test(t) ? 0 : parseInt(t), l = cursosPara({ id: f.dataset.id }), van = a >= 0 ? l.filter(g => g.desde !== '' && a >= +g.desde && a <= +g.hasta) : [];
@@ -732,7 +733,7 @@ function formPersona(p) {
     ${paso('&#x1F9D2;', 'El niño o la niña', `${campo('nombre', 'Nombre completo', p.nombre, 'required maxlength="120"')}
     <div class="dos">${campo('nacimiento', 'Fecha de nacimiento', p.nacimiento, 'type="date" required')}${elige('sexo', 'Niño o niña', Object.entries(SEXO), p.sexo)}</div>
     <div id="parecidas" class="avisor" style="margin:0" role="status" hidden></div>
-    ${admin() || !p.id || E.grupos.length > 1 ? `<div><label>&#x1F392; ¿A qué grupo pertenece?<select id="c-grupo" name="grupo">${admin() || !p.id ? '<option value="">Automático, según su edad</option>' : ''}${cursosPara(p).map(g => `<option value="${esc(g.id)}"${g.id === p.grupo ? ' selected' : ''}>${esc(g.nombre)}${edades(g) ? `, de ${edades(g)}`.replace('de 1 año', '1 año') : ''}</option>`).join('')}</select></label><p class="soft chico" id="notag" role="status" style="margin-top:6px"></p></div>` : `<p>&#x1F392; Grupo: <strong>${esc(nombreG(p.grupo))}</strong></p>`}`)}
+    ${manda() || !p.id || E.grupos.length > 1 ? `<div><label>&#x1F392; ¿A qué grupo pertenece?<select id="c-grupo" name="grupo">${manda() || !p.id ? '<option value="">Automático, según su edad</option>' : ''}${cursosPara(p).map(g => `<option value="${esc(g.id)}"${g.id === p.grupo ? ' selected' : ''}>${esc(g.nombre)}${edades(g) ? `, de ${edades(g)}`.replace('de 1 año', '1 año') : ''}</option>`).join('')}</select></label><p class="soft chico" id="notag" role="status" style="margin-top:6px"></p></div>` : `<p>&#x1F392; Grupo: <strong>${esc(nombreG(p.grupo))}</strong></p>`}`)}
     ${paso('&#x1F46A;', 'Acudiente', `<div class="dos">${campo('acudiente', 'Nombre del acudiente', p.acudiente, 'required maxlength="120"')}${parentesco('parentesco', 'Parentesco', p.parentesco)}</div>
     ${campo('telefono', 'Celular del acudiente', p.telefono, 'type="tel" required')}
     <fieldset><legend>¿Este es el mismo número de WhatsApp?</legend><label class="check"><input type="radio" name="mismo" id="c-mismo-si" value="si"${p.whatsapp ? '' : ' checked'}>Sí</label><label class="check"><input type="radio" name="mismo" id="c-mismo-no" value="no"${p.whatsapp ? ' checked' : ''}>No</label></fieldset>
@@ -744,7 +745,7 @@ function formPersona(p) {
     <div id="cualsalud"${cuida ? '' : ' hidden'}><label>¿Cuál? Escribe qué hay que cuidar<textarea id="c-salud" name="salud" maxlength="500"${cuida ? ' required' : ''}>${esc(cuida ? p.salud : '')}</textarea></label></div>
     <fieldset class="recogen"><legend>¿Quién más lo puede recoger? (opcional)</legend><div id="recogen">${((p.recogen || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).concat('').filter((x, i, l) => x || l.length === 1)).map(filaRecoge).join('')}</div><button type="button" class="otror" data-a="otroRecoge">+ Agregar otro</button></fieldset>`)}
     <label>Notas (opcional)<textarea id="c-notas" name="notas">${esc(p.notas)}</textarea></label>
-    ${admin() && p.id ? `<label class="check"><input type="checkbox" name="activo"${p.activo === 'si' ? ' checked' : ''}>Sigue asistiendo a la escuela</label>` : ''}
+    ${manda() && p.id ? `<label class="check"><input type="checkbox" name="activo"${p.activo === 'si' ? ' checked' : ''}>Sigue asistiendo a la escuela</label>` : ''}
     ${pie('Guardar', admin() && p.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : '')}</form>`);
   pintaGrupo($('#f-persona'));
 }
@@ -814,16 +815,16 @@ const DIAS = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 
 VISTAS.reuniones = async () => { E.reuniones = await api('reuniones'); E.cuantasR = E.cuantasP = 5; return pintaReuniones; };
 function pintaReuniones() {
   const au = E.config.auto, rs = E.reuniones, hoyT = rs.filter(r => r.cuando === 0), hoy = hoyT.filter(r => !r.cancelada), nohoy = hoyT.filter(r => r.cancelada), prox = rs.filter(r => r.cuando === 1).reverse(), hechas = rs.filter(r => r.cuando === -1);
-  const vivas = prox.filter(r => !r.cancelada), editar = r => admin() ? `<button data-a="reunion" data-id="${esc(r.id)}" aria-label="Editar ${esc(r.nombre)} del ${corta(r.fecha)}">Editar</button>` : '';
+  const vivas = prox.filter(r => !r.cancelada), editar = r => manda() ? `<button data-a="reunion" data-id="${esc(r.id)}" aria-label="Editar ${esc(r.nombre)} del ${corta(r.fecha)}">Editar</button>` : '';
   const dia = r => `${fechaTxt(r.fecha)} de ${r.fecha.slice(0, 4)}`;
   const linea = (r, extra, boton) => `<li><div class="quien"><strong>${esc(r.nombre)}</strong><div class="soft">${dia(r)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</div>${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${extra}</div><div class="acc">${boton}${r.cancelada ? '' : btnMat(r)}${editar(r)}</div></li>`;
-  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Pasar lista</h1>${admin() ? '<button data-a="reunion">Nueva clase</button>' : ''}</div>
+  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Pasar lista</h1>${manda() ? '<button data-a="reunion">Nueva clase</button>' : ''}</div>
     ${hoy.map(r => `<section class="hoyr"><h2>&#x1F4CB; La lista de hoy</h2><p><strong>${esc(r.nombre)}</strong>, ${dia(r)}</p>${susHorarios(r) ? `<p>&#x1F552; ${susHorarios(r)}</p>` : ''}
       ${r.antes ? `<p>${novedad(r)}</p>` : ''}
       <div class="acc"><button class="main" data-a="tomar" data-id="${esc(r.id)}">Pasar lista</button>${btnMat(r)}${editar(r)}</div></section>`).join('')
-      || `<section class="hoyr"><h2>&#x1F4CB; Hoy no hay clase</h2>${nohoy.map(r => `<p>${novedad(r)}</p>`).join('')}<p>${vivas.length ? `La próxima es el ${dia(vivas[0])}.` : admin() ? 'Crea una con "Nueva clase" o programa el mes en Ajustes.' : 'Cuando el administrador programe una, aparecerá aquí.'}</p></section>`}
+      || `<section class="hoyr"><h2>&#x1F4CB; Hoy no hay clase</h2>${nohoy.map(r => `<p>${novedad(r)}</p>`).join('')}<p>${vivas.length ? `La próxima es el ${dia(vivas[0])}.` : manda() ? 'Crea una con "Nueva clase" o programa el mes en Clase.' : 'Cuando el administrador programe una, aparecerá aquí.'}</p></section>`}
     <div class="doscol"><section class="cuadro"><h2>&#x1F4C5; Próximas clases</h2>${prox.length ? `<ul class="lista">${prox.slice(0, E.cuantasP).map(r => linea(r, '', '')).join('')}</ul>${prox.length > E.cuantasP ? `<button data-a="masP" style="margin-top:12px;width:100%">Ver más (${prox.length - E.cuantasP})</button>` : ''}` : '<p class="soft">No hay clases programadas.</p>'}
-      ${admin() ? `<p class="soft chico" style="margin-top:12px">${`&#x1F501; ${diasMes(E.hoy.slice(0, 7)).length ? `Este mes se reúnen ${losDias(diasMes(E.hoy.slice(0, 7)))}. ` : ''}Los días de cada mes se eligen en Ajustes. Si una semana no hay, borra esa clase desde Editar.`}</p>` : ''}</section>
+      ${manda() ? `<p class="soft chico" style="margin-top:12px">${`&#x1F501; ${diasMes(E.hoy.slice(0, 7)).length ? `Este mes se reúnen ${losDias(diasMes(E.hoy.slice(0, 7)))}. ` : ''}Los días de cada mes se eligen en Clase, en Programar fechas. Si una semana no hay, borra esa clase desde Editar.`}</p>` : ''}</section>
     <section class="cuadro"><h2>&#x2705; Clases realizadas</h2>${hechas.length ? `<ul class="lista">${hechas.slice(0, E.cuantasR).map(r => linea(r, r.cancelada ? '' : `<div>${r.vinieron || r.faltaron ? `<span class="tag A">${r.vinieron} ${r.vinieron === 1 ? 'asistió' : 'asistieron'}</span><span class="tag F">${r.faltaron} ${r.faltaron === 1 ? 'faltó' : 'faltaron'}</span>` : '<span class="tag">No se pasó lista</span>'}</div>`,
       r.cancelada ? '' : `<button data-a="tomar" data-id="${esc(r.id)}">Ver lista</button>`)).join('')}</ul>${hechas.length > E.cuantasR ? `<button data-a="masR" style="margin-top:12px;width:100%">Ver más (${hechas.length - E.cuantasR})</button>` : ''}` : '<p class="soft">Aquí quedarán las clases que ya pasaron.</p>'}</section></div>`;
 }
@@ -860,14 +861,14 @@ function pintaClases() {
   const curso = (r, g) => { const p = r.planes[g.id], n = r.material[g.id], puede = !deLista() && r.cuando >= 0;
     return `<li class="decurso plan"${conColor(g.color)}><div class="quien"><span class="chip">${esc(g.nombre)}</span>${p ? `${p.tema ? `<strong class="tema">${esc(p.tema)}</strong>` : '<div class="soft">' + (r.cuando < 0 ? 'No se escribió el tema' : 'Sin tema todavía') + '</div>'}${p.versiculo ? `<div>&#x1F4D6; ${esc(p.versiculo)}</div>` : ''}${p.actividades ? `<div class="activ">&#x270F;&#xFE0F; ${esc(p.actividades)}</div>` : ''}${p.quien ? `<div class="soft">&#x1F9D1;&#x200D;&#x1F3EB; La da ${esc(p.quien)}${p.da.some(x => x.id === E.yo.id) ? ' <span class="tag A">Te toca a ti</span>' : ''}</div>` : ''}` : '<div class="soft">' + (r.cuando < 0 ? 'No se escribió el tema' : 'Sin tema todavía') + '</div>'}</div>
       <div class="acc">${puede ? `<button${p ? '' : ' class="main"'} data-a="plan" data-id="${esc(r.id)}" data-g="${esc(g.id)}">${p ? 'Editar clase' : 'Preparar clase'}</button>` : ''}${n || puede ? `<button data-a="material" data-id="${esc(r.id)}" data-g="${esc(g.id)}">&#x1F4DA; ${n ? `Actividades (${n})` : 'Subir actividades'}</button>` : ''}</div></li>`; };
-  const clase = r => `<section class="cuadro clase${r === sig ? ' prox' : ''}${r.cuando < 0 ? ' yapaso' : ''}"><div class="fila"><h2 class="crece">${fechaTxt(r.fecha)}<span class="sub">${esc(r.nombre)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</span></h2>${r.cuando === 0 ? '<span class="tag A">Hoy</span>' : ''}${admin() && r.cuando >= 0 ? `<button data-a="reunion" data-id="${esc(r.id)}">Cambiar fecha</button>` : ''}</div>
-    ${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${r.cancelada ? '' : `${r.coordinador || r.cuando >= 0 ? `<div class="fila coord"><p class="crece">&#x1F9ED; Coordinador general: ${r.coordinador ? `<strong>${esc(r.coordinador)}</strong>${r.coordina === E.yo.id ? ' <span class="tag A">Te toca a ti</span>' : ''}` : '<span class="soft">sin elegir</span>'}</p>${admin() && r.cuando >= 0 ? `<button data-a="coordina" data-id="${esc(r.id)}">${r.coordinador ? 'Cambiar' : 'Elegir'}</button>` : ''}</div>` : ''}<ul class="lista">${ver.map(g => curso(r, g)).join('')}</ul>${equipoDia(r, r === sig || r.id === E.eqVe)}`}</section>`;
+  const clase = r => `<section class="cuadro clase${r === sig ? ' prox' : ''}${r.cuando < 0 ? ' yapaso' : ''}"><div class="fila"><h2 class="crece">${fechaTxt(r.fecha)}<span class="sub">${esc(r.nombre)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</span></h2>${r.cuando === 0 ? '<span class="tag A">Hoy</span>' : ''}${manda() && r.cuando >= 0 ? `<button data-a="reunion" data-id="${esc(r.id)}">Cambiar fecha</button>` : ''}</div>
+    ${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${r.cancelada ? '' : `${r.coordinador || r.cuando >= 0 ? `<div class="fila coord"><p class="crece">&#x1F9ED; Coordinador general: ${r.coordinador ? `<strong>${esc(r.coordinador)}</strong>${r.coordina === E.yo.id ? ' <span class="tag A">Te toca a ti</span>' : ''}` : '<span class="soft">sin elegir</span>'}</p>${manda() && r.cuando >= 0 ? `<button data-a="coordina" data-id="${esc(r.id)}">${r.coordinador ? 'Cambiar' : 'Elegir'}</button>` : ''}</div>` : ''}<ul class="lista">${ver.map(g => curso(r, g)).join('')}</ul>${equipoDia(r, r === sig || r.id === E.eqVe)}`}</section>`;
   const van = clases.filter(r => r.cuando >= 0), ya = clases.filter(r => r.cuando < 0), planes = clases.some(r => !r.cancelada);
-  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Clase</h1>${admin() ? `<button data-a="reunion">Nueva clase</button>${mes >= E.hoy.slice(0, 7) ? `<button data-a="programar" data-mes="${mes}">Programar fechas</button>` : ''}` : ''}</div>
+  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Clase</h1>${manda() ? `<button data-a="reunion">Nueva clase</button>${mes >= E.hoy.slice(0, 7) ? `<button data-a="programar" data-mes="${mes}">Programar fechas</button>` : ''}` : ''}</div>
     <div class="fila mesc"><button data-a="mesC" data-n="-1" aria-label="Mes anterior">&#x25C0;</button><h2 class="crece" id="mesc">${mesTxt(mes + '-01')}</h2><button data-a="mesC" data-n="1" aria-label="Mes siguiente">&#x25B6;</button></div>
     ${cursos.length > 1 || planes && cursos.length ? `<div class="fila">${cursos.length > 1 ? `<select class="crece" id="aula" aria-label="Ver un curso"><option value="">Todos los cursos</option>${cursos.map(g => `<option value="${esc(g.id)}"${g.id === E.aula ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select>` : ''}${planes ? '<button data-a="pdfC">Descargar cronograma</button>' : ''}</div>` : ''}
     ${!cursos.length && !clases.length ? `<div class="vacio"><h2>Todavía no hay cursos</h2><p>${admin() ? 'Créalos en Cursos y equipo.' : 'Pídele al administrador que te asigne uno.'}</p></div>`
-      : !clases.length ? `<div class="vacio"><h2>No hay clases en ${mesTxt(mes + '-01')}</h2><p>${admin() ? mes >= E.hoy.slice(0, 7) ? 'Toca "Programar fechas" y elige los días de la semana: la app crea todas las fechas del mes.' : 'Ese mes ya pasó.' : 'El administrador todavía no ha programado este mes.'}</p></div>`
+      : !clases.length ? `<div class="vacio"><h2>No hay clases en ${mesTxt(mes + '-01')}</h2><p>${manda() ? mes >= E.hoy.slice(0, 7) ? 'Toca "Programar fechas" y elige los días de la semana: la app crea todas las fechas del mes.' : 'Ese mes ya pasó.' : 'El administrador todavía no ha programado este mes.'}</p></div>`
       : `${van.length || mes !== E.hoy.slice(0, 7) ? '' : '<div class="vacio"><h2>Ya no quedan clases este mes</h2><button data-a="mesC" data-n="1">Ver el mes siguiente</button></div>'}${van.map(clase).join('')}${ya.length ? `<details class="yafue"${van.length ? '' : ' open'}><summary>Clases que ya pasaron (${ya.length})</summary>${ya.map(clase).join('')}</details>` : ''}`}`;
 }
 /* Lista para elegir a alguien del equipo; primero los maestros del curso. Quien ya estaba sigue saliendo aunque no sea de la lista. */
@@ -903,13 +904,13 @@ async function verMaterial(id, solo = '') {
     <div class="acc">${x.enlace ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(x.enlace)}">Ver video</a>` : `<button data-a="abrirMat" data-id="${esc(x.id)}">Descargar</button>`}${x.quita ? `<button class="peligro" data-a="quitarMat" data-id="${esc(x.id)}">Quitar</button>` : ''}</div></li>`;
   abrir(`<div class="conv" id="material" style="display:grid;gap:14px"><div><h2>&#x1F4DA; Actividades y material</h2><p class="soft">${esc(m.reunion.nombre)}, ${fechaTxt(m.reunion.fecha)}</p></div>
     ${grupos.map(([g, l]) => `<section><span class="chip"${conColor(g.color)}>${esc(g.nombre)}</span><ul class="lista">${l.map(fila).join('')}</ul></section>`).join('') || `<p>${m.abierta ? 'Esta clase todavía no tiene material.' : 'En esta clase no se subió material.'}</p>`}${m.abierta ? '' : '<p class="soft chico">Esta clase ya pasó: puedes ver y descargar, pero no cambiar.</p>'}
-    <p class="err" role="alert"></p><div class="fila">${m.abierta && !deLista() && (admin() || m.cursos.length) ? '<button class="main" data-a="nuevoMat">+ Agregar material</button>' : ''}<button data-a="cerrar">Cerrar</button></div></div>`);
+    <p class="err" role="alert"></p><div class="fila">${m.abierta && !deLista() && (manda() || m.cursos.length) ? '<button class="main" data-a="nuevoMat">+ Agregar material</button>' : ''}<button data-a="cerrar">Cerrar</button></div></div>`);
   $('#dlg').dataset.volver = '';
 }
 function formMaterial() {
-  const { reunion, cursos, solo } = E.mat, uno = !admin() && cursos.length === 1;
+  const { reunion, cursos, solo } = E.mat, uno = !manda() && cursos.length === 1;
   abrir(`<form id="f-material" novalidate><h2>Agregar material</h2><p class="soft">${esc(reunion.nombre)}, ${fechaTxt(reunion.fecha)}</p>
-    <label>Curso<select id="c-grupoM" name="grupo">${uno ? '' : '<option value="-">Elige</option>'}${cursos.map(g => `<option value="${esc(g.id)}"${g.id === solo ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}${admin() ? '<option value="">Todos los cursos</option>' : ''}</select></label>
+    <label>Curso<select id="c-grupoM" name="grupo">${uno ? '' : '<option value="-">Elige</option>'}${cursos.map(g => `<option value="${esc(g.id)}"${g.id === solo ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}${manda() ? '<option value="">Todos los cursos</option>' : ''}</select></label>
     <fieldset><legend>¿Qué vas a agregar?</legend><label class="check"><input type="radio" name="clase" value="archivo" checked><span>Archivo PDF o Word</span></label><label class="check"><input type="radio" name="clase" value="video"><span>Enlace de un video</span></label></fieldset>
     <label id="matA">Archivo, de hasta 10 MB<input id="c-archivoM" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
     <div id="matV" hidden>${campo('enlace', 'Enlace del video', '', 'type="url" inputmode="url" maxlength="500" placeholder="https://youtu.be/..."')}</div>
@@ -971,7 +972,7 @@ function pintaLista() {
     `<button class="${c}" data-a="verLista" data-f="${k}" aria-pressed="${E.ver === k}"><em aria-hidden="true">${EMOJI[k]}</em><b>${n(k)}</b><span>${t}</span><i style="--p:${todos.length ? n(k) / todos.length * 100 : 0}%"></i></button>`).join('');
   const orden = p => p.estado === 'A' ? 1 : 0, _ = pintaHoras(todos, hoy), ps = enLista(E.ver).filter(p => !E.hor || p.estado === 'A' && susHoras(p).includes(E.hor)).sort((a, b) => orden(a) - orden(b));
   const vacio = E.hor ? `Nadie anotado de ${horaTxt(E.hor)}` : E.ver === 'S' && todos.length ? '&#x1F389; Ya llegaron todos' : deLista() && !E.lista.personas.length ? (E.yo.grupos.length ? 'Tus cursos todavía no tienen niños' : 'Todavía no tienes cursos. Pídele al administrador que te asigne uno o varios.') : 'No hay niños para mostrar';
-  $('#res').innerHTML = ps.length ? `<ul class="lista">${ps.map(p => `<li class="decurso"${conColor(p.color)}>${bicho(p.id)}<div style="flex:1 1 150px"><strong>${esc(p.nombre)}</strong><div class="chico soft"><span class="chip">${esc(p.grupo || 'Sin curso')}</span>${susHoras(p).length ? ` <span class="chip hora">&#x1F552; ${horasTxt(p.horario)}</span>` : ''}${p.estado === 'E' && p.excusa ? ` No pudo por: ${esc(p.excusa)}` : hoy && p.estado !== 'A' ? ' Por llegar' : !hoy && !p.estado ? ' Sin registro' : ''}</div>${CUIDA(p)}${pasoTxt(p, hoy)}</div>${!edita ? `<span class="tag ${p.estado}">${ESTADO[p.estado]}</span>` : `<div class="marca3">${p.recogio ? (admin() ? `<button data-a="anulaEntrega" data-id="${esc(p.id)}">Corregir entrega</button>` : '<span class="tag A">Entregado</span>') : (hoy ? p.estado === 'A' ? ['A'] : ['A', 'E'] : ['A', 'F', 'E']).map(e =>
+  $('#res').innerHTML = ps.length ? `<ul class="lista">${ps.map(p => `<li class="decurso"${conColor(p.color)}>${bicho(p.id)}<div style="flex:1 1 150px"><strong>${esc(p.nombre)}</strong><div class="chico soft"><span class="chip">${esc(p.grupo || 'Sin curso')}</span>${susHoras(p).length ? ` <span class="chip hora">&#x1F552; ${horasTxt(p.horario)}</span>` : ''}${p.estado === 'E' && p.excusa ? ` No pudo por: ${esc(p.excusa)}` : hoy && p.estado !== 'A' ? ' Por llegar' : !hoy && !p.estado ? ' Sin registro' : ''}</div>${CUIDA(p)}${pasoTxt(p, hoy)}</div>${!edita ? `<span class="tag ${p.estado}">${ESTADO[p.estado]}</span>` : `<div class="marca3">${p.recogio ? (manda() ? `<button data-a="anulaEntrega" data-id="${esc(p.id)}">Corregir entrega</button>` : '<span class="tag A">Entregado</span>') : (hoy ? p.estado === 'A' ? ['A'] : ['A', 'E'] : ['A', 'F', 'E']).map(e =>
     `<button data-a="marcar" data-id="${esc(p.id)}" data-e="${e}" aria-pressed="${p.estado === e}">${{ A: '&#x2705;', F: '&#x274C;', E: '&#x1F4DD;' }[e]} ${ESTADO[e]}</button>`).join('') + (p.estado === 'A' && (hoy || p.trajo) ? `<button class="main" data-a="entregar" data-id="${esc(p.id)}">&#x1F3E0; Entregar</button>` : '')}</div>`}</li>`).join('')}</ul>` : `<div class="vacio"><h2>${vacio}</h2></div>`;
 }
 /* Trae la lista otra vez después de una entrega. */
@@ -1006,7 +1007,7 @@ const quienes = (p, sel, titulo) => { const l = [...new Set([sel, ...(p.autoriza
 const elegido = d => { if (!d.quien) throw new Error('Elige una persona.'); const q = (d.quien === '-otra' ? d.otra : d.quien).trim(); if (!q) { $('#c-otraq').focus(); throw new Error('Escribe el nombre y el parentesco.'); } return q; };
 function formTrajo(p) {
   abrir(`<form id="f-trajo" data-id="${esc(p.id)}"><h2>&#x1F697; ¿Quién trajo a ${esc(p.nombre)}?</h2>${CUIDA(p)}${campoHoras(p)}${quienes(p, p.trajo, 'Lo entrega hoy')}
-    <p class="soft chico">Esta misma persona lo debe recoger al salir.</p>${p.estado === 'A' ? `<div><button type="button" data-a="quitarExcusa" data-id="${esc(p.id)}">Quitar la asistencia</button></div>` : ''}${p.conCodigo && (admin() || p.recibio === E.yo.nombre) ? `<div><button type="button" data-a="verCodigo" data-id="${esc(p.id)}">Ver el código otra vez</button></div>` : ''}${pie(p.estado === 'A' ? 'Guardar' : 'Marcar que asistió')}</form>`);
+    <p class="soft chico">Esta misma persona lo debe recoger al salir.</p>${p.estado === 'A' ? `<div><button type="button" data-a="quitarExcusa" data-id="${esc(p.id)}">Quitar la asistencia</button></div>` : ''}${p.conCodigo && (manda() || p.recibio === E.yo.nombre) ? `<div><button type="button" data-a="verCodigo" data-id="${esc(p.id)}">Ver el código otra vez</button></div>` : ''}${pie(p.estado === 'A' ? 'Guardar' : 'Marcar que asistió')}</form>`);
 }
 /* El código que se lleva la familia. Sale al recibir al niño y se pide al entregarlo. */
 function pintaCodigo(p, c) {
@@ -1061,7 +1062,7 @@ const sello = e => CUMPLE[e] ? `<span aria-label="${CUMPLE[e][1]}" title="${CUMP
 const cuadro = a => { const mia = a.quienes.some(q => q.yo); return `<div class="rol${mia ? ' mia' : ''}"><h3><span aria-hidden="true">${emoF(a.funcion)}</span> ${esc(a.funcion)}</h3>${a.quienes.map(q => `${(q.faltaron || []).map((x, j, t) => `<div class="quienr">${avatar('t:' + x.nombre, x.nombre)}<span>${sello(x.estado)}${esc(x.nombre)}<small>${CUMPLE[x.estado][1]}: ${esc(x.motivo)}</small><small><strong>Tomó su lugar: ${esc((t[j + 1] || q).nombre)}</strong></small></span></div>`).join('')}<div class="quienr">${avatar(q.id, q.nombre)}<span>${sello(q.estado)}${esc(q.nombre)}${q.antes ? `<small>En lugar de ${esc(q.antes)}${q.cambio && !q.faltaron.length ? ': ' + esc(q.cambio) : ''}</small>` : ''}${mal(q.estado) ? `<small>${CUMPLE[q.estado][1]}: ${esc(q.motivo)}</small>` : ''}</span></div>`).join('')}${mia ? '<p class="toca">Te toca a ti</p>' : ''}</div>`; };
 function equipoDia(r, abierto) {
   const n = r.asignaciones.length, hoy = r.cuando === 0; if (deLista() || !n && r.cuando < 0) return '';
-  const botones = admin() && r.cuando >= 0 ? `<div class="acc">${n && hoy ? `<button data-a="cambioR" data-id="${esc(r.id)}">Generar cambio</button><button data-a="revisarR" data-id="${esc(r.id)}">¿Se cumplieron?</button>` : `<button data-a="asignarR" data-id="${esc(r.id)}">${n ? 'Editar equipo' : 'Asignar equipo'}</button>`}</div>` : '';
+  const botones = manda() && r.cuando >= 0 ? `<div class="acc">${n && hoy ? `<button data-a="cambioR" data-id="${esc(r.id)}">Generar cambio</button><button data-a="revisarR" data-id="${esc(r.id)}">¿Se cumplieron?</button>` : `<button data-a="asignarR" data-id="${esc(r.id)}">${n ? 'Editar equipo' : 'Asignar equipo'}</button>`}</div>` : '';
   return `<details class="equipo"${abierto ? ' open' : ''}><summary>&#x1F91D; Equipo del día${n ? ` (${n})` : ''}</summary>${n ? `<div class="roles">${r.asignaciones.map(cuadro).join('')}</div>` : '<p class="nov">Todavía no hay asignaciones.</p>'}${botones}</details>`;
 }
 /* Revisión del administrador: quién cumplió, quién no y quién tomó el lugar de otro. */
@@ -1153,7 +1154,7 @@ VISTAS.usuarios = async () => { const d = await api('usuarios'); E.usuarios = d.
     ${d.sinEdad + d.sinSalon ? `<section class="avisor" style="margin-top:14px"><strong>Niños que siguen sin curso:</strong><ul style="margin:8px 0;padding-left:20px">${d.sinEdad ? `<li>${d.sinEdad} sin fecha de nacimiento. Complétala en su ficha y la app les asigna curso.</li>` : ''}${d.sinSalon ? `<li>${d.sinSalon} sin un curso para su edad. Crea el que falte, o cambia las edades de uno, y entran solos.</li>` : ''}</ul><button data-a="verGrupo" data-id="-">Ver quiénes son</button></section>` : ''}
     <div class="fila sec"><h2 class="crece" style="font-size:32px">Equipo</h2><button class="main" data-a="usuario">Crear usuario</button></div>
     <ul class="lista">${E.usuarios.map(u => `<li>${avatar(u.id, u.nombre)}<div class="quien"><strong>${esc(u.nombre)}</strong><div class="soft">${esc(u.usuario)}</div>
-      <span class="tag">${u.rol === 'admin' ? 'Administrador general: ve todos los cursos' : (u.rol === 'asistencia' ? 'Asistente, solo pasa lista: ' : 'Maestros: ') + esc(u.grupos.map(nombreG).join(', ') || 'sin curso asignado')}</span>${u.activo === 'si' ? '' : '<span class="tag F">Inactivo</span>'}</div>
+      <span class="tag">${u.rol === 'admin' ? 'Administrador general: ve todos los cursos' : u.rol === 'coordinador' ? 'Coordinador: ve todos los cursos y organiza las clases' : (u.rol === 'asistencia' ? 'Asistente, solo pasa lista: ' : 'Maestros: ') + esc(u.grupos.map(nombreG).join(', ') || 'sin curso asignado')}</span>${u.activo === 'si' ? '' : '<span class="tag F">Inactivo</span>'}</div>
       <div class="acc"><button data-a="usuario" data-id="${esc(u.id)}">Editar</button>${u.id === E.yo.id ? '' : `<button data-a="clave" data-id="${esc(u.id)}">Nueva clave</button><button class="peligro" data-a="borrar" data-que="eliminarUsuario" data-id="${esc(u.id)}" data-txt="Sí, eliminar a ${esc(u.nombre)}">Eliminar</button>`}</div></li>`).join('')}</ul>`; } };
 const casillas = (titulo, nombre, lista, marcada, vacio) => `<div><strong>${titulo}</strong>${lista.length ? lista.map(x => `<label class="check" style="margin-top:10px"><input type="checkbox" name="${nombre}" value="${esc(x.id)}"${marcada(x) ? ' checked' : ''}>${esc(x.nombre)}</label>`).join('') : `<p class="soft">${vacio}</p>`}</div>`;
 const TONOS = ['#7cc8ff', '#ffd23f', '#ff9d7a', '#86dd8f', '#c9b3ff', '#ff9fd0', '#5fd9cf', '#d3e46a', '#ffb84d', '#b9c6d8'];
@@ -1173,7 +1174,7 @@ function formUsuario(u) {
     ${campoFoto(u.id, pide ? '' : 'Opcional: cada quien puede poner la suya en Mi cuenta.')}
     ${campo('nombre', 'Nombre completo', u.nombre, 'required')}
     <div class="dos">${campo('usuario', 'Usuario para entrar', u.usuario, 'required autocapitalize="none" autocomplete="off"')}${campo('telefono', 'Teléfono', u.telefono, 'type="tel"')}</div>
-    <label>Tipo<select id="c-rol" name="rol"><option value="seguimiento">Maestros: solo ven sus cursos</option><option value="asistencia"${u.rol === 'asistencia' ? ' selected' : ''}>Asistente: solo pasa la lista de sus cursos</option><option value="admin"${u.rol === 'admin' ? ' selected' : ''}>Administrador general: ve y gestiona todo</option></select></label>
+    <label>Tipo<select id="c-rol" name="rol"><option value="coordinador"${u.rol === 'coordinador' ? ' selected' : ''}>Coordinador: ve todo y organiza las clases</option><option value="seguimiento"${!u.rol || u.rol === 'seguimiento' ? ' selected' : ''}>Maestros: solo ven sus cursos</option><option value="asistencia"${u.rol === 'asistencia' ? ' selected' : ''}>Asistente: solo pasa la lista de sus cursos</option><option value="admin"${u.rol === 'admin' ? ' selected' : ''}>Administrador general: ve y gestiona todo</option></select></label>
     <div id="susgrupos">${casillas('Cursos a su cargo (puede tener varios)', 'grupos', E.grupos, g => u.grupos.includes(g.id), 'Todavía no hay cursos. Créalos primero o asígnaselos después.')}</div>
     ${n || pide ? '' : `<label class="check"><input type="checkbox" name="activo"${u.activo === 'si' ? ' checked' : ''}>Puede entrar a la app</label>`}${pie(pide ? 'Aceptar' : 'Guardar')}</form>`);
 }
@@ -1230,7 +1231,7 @@ function miCuenta() {
   const u = E.yo, dato = (n, v) => v ? `<div><span class="soft chico">${n}</span><br>${esc(v)}</div>` : '';
   abrir(`<div class="conv" style="display:grid;gap:18px"><form id="f-cuenta"><h2>Mi cuenta</h2>
     ${campoFoto(E.yo.id, 'Se guarda apenas la eliges.', btnQuitar(E.yo.id, E.yo.nombre))}
-    <div class="datos">${dato('Nombre', u.nombre)}${dato('Usuario', u.usuario)}${dato('Teléfono', u.telefono || 'Sin teléfono')}${dato('Tipo', { admin: 'Administrador general', asistencia: 'Asistente' }[u.rol] || 'Maestros')}${u.rol !== 'admin' ? dato(u.grupos.length > 1 ? 'Cursos a cargo' : 'Curso a cargo', u.grupos.map(nombreG).join(', ') || 'Sin curso todavía') : ''}</div>
+    <div class="datos">${dato('Nombre', u.nombre)}${dato('Usuario', u.usuario)}${dato('Teléfono', u.telefono || 'Sin teléfono')}${dato('Tipo', { admin: 'Administrador general', coordinador: 'Coordinador', asistencia: 'Asistente' }[u.rol] || 'Maestros')}${!['admin', 'coordinador'].includes(u.rol) ? dato(u.grupos.length > 1 ? 'Cursos a cargo' : 'Curso a cargo', u.grupos.map(nombreG).join(', ') || 'Sin curso todavía') : ''}</div>
     <p class="err" role="alert"></p><button type="button" data-a="misdatos">Editar mis datos</button>
     <button type="button" class="main" data-a="cambiaclave" aria-expanded="false" aria-controls="miclave">Cambiar mi clave</button></form><div id="miclave" hidden></div></div>`);
 }

@@ -34,15 +34,20 @@ const COLORES_CURSO = ['#7cc8ff', '#ffd23f', '#ff9d7a', '#86dd8f', '#c9b3ff', '#
 const CURSOS = ['Moisés', 'Samuel', 'Josué', 'Timoteo'];  // los que trae la app al instalarla
 const PARENTESCOS = ['Mamá', 'Papá', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Hermana', 'Hermano', 'Otro'], EDAD_MAX = 17;
 const MOTIVOS = ['', 'Saber cómo está', 'Salud', 'Familia', 'Comportamiento', 'Avances', 'Colegio', 'Viaje', 'Transporte', 'Necesita apoyo', 'Cumpleaños', 'Faltó a la clase', 'Otro'];
-const SOLO_ADMIN = ['guardarCoordinador', 'guardarReunion', 'cancelarReunion', 'reactivarReunion', 'eliminarReunion', 'eliminarPersona', 'eliminarUsuario', 'asignar', 'usuarios', 'guardarGrupo', 'eliminarGrupo', 'guardarAsignaciones', 'revisarAsignaciones',
-  'guardarUsuario', 'rechazarUsuario', 'restablecerClave', 'guardarConfig', 'programarMes', 'guardarApariencia', 'subirListado', 'revisarListado', 'repetidas', 'unirPersonas', 'noRepetidas', 'informe', 'copias', 'copiarAhora', 'historial'];
+// Coordinador: ve todo y organiza las clases como el administrador. No maneja usuarios, cursos, ajustes, copias ni historial, ni borra fichas.
+const DE_MANDO = ['guardarCoordinador', 'guardarReunion', 'cancelarReunion', 'reactivarReunion', 'eliminarReunion', 'programarMes', 'guardarAsignaciones', 'revisarAsignaciones', 'asignar', 'informe'];
+const SOLO_ADMIN = ['eliminarPersona', 'eliminarUsuario', 'usuarios', 'guardarGrupo', 'eliminarGrupo', 'guardarUsuario', 'rechazarUsuario', 'restablecerClave', 'guardarConfig', 'guardarApariencia', 'subirListado', 'revisarListado',
+  'repetidas', 'unirPersonas', 'noRepetidas', 'copias', 'copiarAhora', 'historial'];
 // Asistente: solo pasa la lista de sus cursos; no inscribe ni ve fichas. Todo lo que no esté aquí se le niega, también lo que se agregue después.
 const DE_ASISTENCIA = ['inicio', 'precarga', 'salir', 'cambiarClave', 'reuniones', 'asistencia', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'cronograma', 'material', 'abrirMaterial', 'fotos', 'miFoto', 'misDatos'];
+/** Ve todos los cursos y organiza las clases: el administrador y los coordinadores. */
+function manda_(yo) { return yo.rol === 'admin' || yo.rol === 'coordinador'; }
 function permiso_(yo, accion) {
   if (SOLO_ADMIN.includes(accion) && yo.rol !== 'admin') error_('Solo el administrador puede hacer esto.');
+  if (DE_MANDO.includes(accion) && !manda_(yo)) error_('Solo el administrador o un coordinador puede hacer esto.');
   if (yo.rol === 'asistencia' && !DE_ASISTENCIA.includes(accion)) error_('Tu usuario es solo para pasar lista.');
 }
-const ESCRIBEN = SOLO_ADMIN.filter(a => !['revisarListado', 'repetidas', 'informe', 'copias', 'historial'].includes(a))
+const ESCRIBEN = SOLO_ADMIN.concat(DE_MANDO).filter(a => !['revisarListado', 'repetidas', 'informe', 'copias', 'historial'].includes(a))
   .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarCoordinador', 'guardarPlan', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
 
 /* ---------- Copias de seguridad ---------- */
@@ -283,7 +288,7 @@ const ACCIONES = {
     const nombres = nombres_(), hoy = hoy_(), enUnAnio = sumar_(hoy, 364);
     const reuniones = todas.filter(r => r.fecha >= desde).reverse();
     return {
-      hoy, desde, hasta, mes, ultima, tareas: tareas_(yo), porRevisar: yo.rol === 'admin' ? porRevisar_() : [], copiaAtrasada: yo.rol === 'admin' && estadoCopias_().atrasada, porProgramar: yo.rol === 'admin' ? mesPendiente_() : '', solicitudes: yo.rol === 'admin' ? solicitudes_() : [],
+      hoy, desde, hasta, mes, ultima, tareas: tareas_(yo), porRevisar: manda_(yo) ? porRevisar_() : [], copiaAtrasada: yo.rol === 'admin' && estadoCopias_().atrasada, porProgramar: manda_(yo) ? mesPendiente_() : '', solicitudes: yo.rol === 'admin' ? solicitudes_() : [],
       // Reuniones canceladas o movidas de estas fechas, con su motivo, para que todos se enteren.
       avisos: conCanceladas.filter(r => (r.cancelada || r.antes) && [r.fecha, r.antes].some(f => f >= (ultima ? estaSemana : desde) && f <= (ultima ? sumar_(estaSemana, 6) : hasta)))
         .map(r => ({ nombre: r.nombre, fecha: r.fecha, antes: r.antes, cambio: r.cambio, cancelada: r.cancelada })).reverse(),
@@ -311,7 +316,7 @@ const ACCIONES = {
   /** Fotos del equipo: cada usuario ve la suya; el administrador, las de todos. Las de los cursos las ven todos. */
   fotos: yo => {
     const f = {}, cursos = leer_('Grupos').map(g => g.id);
-    leer_('Fotos').forEach(x => { if (yo.rol === 'admin' || x.persona === yo.id || cursos.includes(x.persona)) f[x.persona] = x.foto; });
+    leer_('Fotos').forEach(x => { if (manda_(yo) || x.persona === yo.id || cursos.includes(x.persona)) f[x.persona] = x.foto; });
     return f;
   },
 
@@ -347,10 +352,10 @@ const ACCIONES = {
     p.telefono2 = telefono_(d.telefono2);
     if (d.parentesco2 !== undefined) p.parentesco2 = p.acudiente2 ? parentesco_(d.parentesco2, d.parentesco2Cual) : '';
     // Quien inscribe puede elegir cualquier curso; si no lo elige, lo asigna la app por la edad. Después, un maestro solo lo mueve entre los suyos.
-    if (yo.rol === 'admin' ? d.grupo : d.id && d.grupo !== undefined) p.grupo = grupoValido_(yo, d.grupo);
-    else if (yo.rol === 'admin' && d.grupo === '') p.grupo = '';
+    if (manda_(yo) ? d.grupo : d.id && d.grupo !== undefined) p.grupo = grupoValido_(yo, d.grupo);
+    else if (manda_(yo) && d.grupo === '') p.grupo = '';
     else if (!d.id && d.grupo) p.grupo = grupoValido_({ rol: 'admin' }, String(d.grupo));
-    if (yo.rol === 'admin') p.activo = d.activo === false ? 'no' : 'si';
+    if (manda_(yo)) p.activo = d.activo === false ? 'no' : 'si';
     // Retirar a alguien se permite aunque su ficha esté incompleta.
     const faltan = Object.keys(OBLIGATORIOS).filter(c => !p[c] && (p.activo === 'si' || c === 'nombre')).map(c => OBLIGATORIOS[c]);
     if (otro && !p.whatsapp && p.activo === 'si') faltan.push('número de WhatsApp');
@@ -365,13 +370,13 @@ const ACCIONES = {
     if (numero !== antes) p.verificado = '';  // número nuevo: hay que verificarlo otra vez
     // Antes de guardar se compara con los ya inscritos. No se guarda nada hasta que alguien confirme que es otra persona.
     if (p.activo === 'si' && [p.nombre, p.telefono, p.whatsapp || '', p.nacimiento].join('|') !== previo) {
-      const parecidas = parecidas_(p), igual = parecidas.some(x => x.igual) && yo.rol !== 'admin';
+      const parecidas = parecidas_(p), igual = parecidas.some(x => x.igual) && !manda_(yo);
       if (parecidas.length && (!d.confirmo || igual)) return { parecidas, bloqueada: igual };
     }
     if (!p.grupo && p.activo === 'si') p.grupo = elegirGrupo_(p);
     escribir_('Personas', p);
     const g = leer_('Grupos').find(x => x.id === p.grupo);
-    return { id: p.id, grupo: g ? g.nombre : '', visible: yo.rol === 'admin' || misGrupos_(yo).includes(p.grupo) };
+    return { id: p.id, grupo: g ? g.nombre : '', visible: manda_(yo) || misGrupos_(yo).includes(p.grupo) };
   },
 
   /** Listado de Excel: revisar dice qué pasaría, sin guardar nada; subir lo guarda. */
@@ -381,7 +386,7 @@ const ACCIONES = {
   /** Aviso temprano, mientras se llena el formulario. */
   parecidas: (yo, d) => {
     const p = { id: texto_(d.id, 60), nombre: texto_(d.nombre, 120), telefono: texto_(d.telefono, 40), whatsapp: texto_(d.whatsapp, 40), nacimiento: texto_(d.nacimiento, 10) }, parecidas = parecidas_(p);
-    return { parecidas, bloqueada: yo.rol !== 'admin' && parecidas.some(x => x.igual) };
+    return { parecidas, bloqueada: !manda_(yo) && parecidas.some(x => x.igual) };
   },
 
   /** Resultado de escribirle al WhatsApp: si (funciona), no (no funciona) o vacío (sin verificar). */
@@ -595,12 +600,12 @@ const ACCIONES = {
   asignaciones: (yo, d) => {
     const n = quienes_(), hoy = hoy_(), por = {};
     leer_('Asignaciones').forEach(a => {
-      (por[a.reunion] = por[a.reunion] || []).push({ funcion: a.funcion, quienes: a.quienes.split(',').filter(q => quien_(n, q)).map(q => { const v = nov_(a)[q] || {}; return Object.assign({ id: q, nombre: quien_(n, q), yo: q === 'u:' + yo.id, antes: v.antes ? quien_(n, v.antes) || 'otra persona' : '' }, yo.rol === 'admin' ? { estado: v.estado || '', motivo: v.motivo || '', cambio: v.cambio || '', faltaron: cadena_(v).map(x => ({ nombre: quien_(n, x.antes) || 'otra persona', estado: x.falto === 'excusa' ? 'excusa' : 'no', motivo: x.cambio })) } : {}); }) });
+      (por[a.reunion] = por[a.reunion] || []).push({ funcion: a.funcion, quienes: a.quienes.split(',').filter(q => quien_(n, q)).map(q => { const v = nov_(a)[q] || {}; return Object.assign({ id: q, nombre: quien_(n, q), yo: q === 'u:' + yo.id, antes: v.antes ? quien_(n, v.antes) || 'otra persona' : '' }, manda_(yo) ? { estado: v.estado || '', motivo: v.motivo || '', cambio: v.cambio || '', faltaron: cadena_(v).map(x => ({ nombre: quien_(n, x.antes) || 'otra persona', estado: x.falto === 'excusa' ? 'excusa' : 'no', motivo: x.cambio })) } : {}); }) });
     });
     const mes = (d || {}).mes, todas = leer_('Reuniones').filter(r => !mes || r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => ({ id: r.id, fecha: r.fecha, nombre: r.nombre, cancelada: r.cancelada, horas: horasDe_(r), asignaciones: por[r.id] || [] }));
     return {
       hoy, proximas: todas.filter(r => r.fecha >= hoy), pasadas: todas.filter(r => r.fecha < hoy && r.asignaciones.length).reverse().slice(0, mes ? 99 : 10),
-      gente: yo.rol !== 'admin' ? [] : leer_('Usuarios').filter(x => x.activo === 'si' && x.rol !== 'asistencia').map(x => ({ id: 'u:' + x.id, nombre: x.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+      gente: !manda_(yo) ? [] : leer_('Usuarios').filter(x => x.activo === 'si' && x.rol !== 'asistencia').map(x => ({ id: 'u:' + x.id, nombre: x.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
     };
   },
 
@@ -685,6 +690,7 @@ const ACCIONES = {
 
   eliminarReunion: (yo, d) => {
     const r = buscar_('Reuniones', d.id);
+    if (yo.rol !== 'admin' && leer_('Asistencia').some(x => x.reunion === r.id)) error_('Esta clase ya tiene asistencia: solo el administrador puede borrarla. Si no se hizo, puedes cancelarla.');
     borrar_('Asistencia', x => x.reunion === r.id);
     borrar_('Asignaciones', x => x.reunion === r.id);
     borrar_('Planes', x => x.reunion === r.id);
@@ -702,7 +708,7 @@ const ACCIONES = {
     const paso = {}; leer_('Asistencia').forEach(a => { if (a.reunion !== r.id) return; if (a.estado === 'E' && (mias[a.persona] || a.por === yo.id)) ex[a.persona] = a.excusa; if (a.estado === 'A') paso[a.persona] = paso_(a); });
     leer_('Grupos').forEach(x => { g[x.id] = x; });
     return {
-      reunion: limpio_(r), abierta: r.fecha >= hoy_(), editable: !r.cancelada && (r.fecha >= hoy_() || yo.rol === 'admin'), horarios: horasDe_(r),
+      reunion: limpio_(r), abierta: r.fecha >= hoy_(), editable: !r.cancelada && (r.fecha >= hoy_() || manda_(yo)), horarios: horasDe_(r),
       personas: deSuLista_(yo).map(p => Object.assign({ id: p.id, nombre: p.nombre, activo: p.activo, grupo: (g[p.grupo] || {}).nombre || '', color: (g[p.grupo] || {}).color || '', estado: (marcas[p.id] || {})[r.id] || '', excusa: ex[p.id] || '',
         salud: p.salud === 'Ninguna' ? '' : p.salud, autorizados: autorizados_(p), padres: padres_(p) }, paso[p.id]))
         .filter(p => p.activo === 'si' || p.estado)
@@ -712,7 +718,7 @@ const ACCIONES = {
   guardarAsistencia: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion), permitidas = {}, previas = {}, nuevas = [], horarios = horasDe_(r), codigos = [];
     if (r.cancelada) error_('Esta clase se canceló. No se puede pasar lista.');
-    if (r.fecha < hoy_() && yo.rol !== 'admin') error_('Este día ya pasó. Solo el administrador puede cambiar la asistencia.');
+    if (r.fecha < hoy_() && !manda_(yo)) error_('Este día ya pasó. Solo el administrador o un coordinador puede cambiar la asistencia.');
     deSuLista_(yo).forEach(p => { permitidas[p.id] = true; });
     leer_('Asistencia').forEach(a => { if (a.reunion === r.id) previas[a.persona] = a; });
     Object.keys(d.marcas || {}).forEach(id => {
@@ -722,7 +728,7 @@ const ACCIONES = {
       const excusa = estado === 'E' ? texto_((d.excusas || {})[id], 300) : '';
       if (estado === 'E' && !excusa) error_('Escribe por qué no pudo asistir.');
       const fila = previas[id] || { reunion: r.id, persona: id }, trajo = texto_((d.trajo || {})[id], 160);
-      if (fila.recogio && yo.rol !== 'admin') error_('Ese niño ya fue entregado. Solo el administrador puede corregirlo.');
+      if (fila.recogio && !manda_(yo)) error_('Ese niño ya fue entregado. Solo el administrador o un coordinador puede corregirlo.');
       Object.assign(fila, { estado, excusa, por: yo.id, cuando: ahora_() });
       if (estado !== 'A') Object.assign(fila, paso_({}, true));
       else if (trajo && trajo !== fila.trajo) Object.assign(fila, { trajo, llego: fila.llego || ahora_(), recibio: fila.recibio || yo.nombre });
@@ -742,7 +748,7 @@ const ACCIONES = {
   codigoNino: (yo, d) => {
     const a = leer_('Asistencia').find(x => x.reunion === d.reunion && x.persona === d.persona);
     if (!a || !a.codigo || !deSuLista_(yo).some(p => p.id === d.persona)) error_('Ese niño no tiene código.');
-    if (yo.rol !== 'admin' && a.recibio !== yo.nombre) error_('El código solo lo puede ver quien recibió al niño o el administrador.');
+    if (!manda_(yo) && a.recibio !== yo.nombre) error_('El código solo lo puede ver quien recibió al niño, un coordinador o el administrador.');
     return verCodigo_(yo, d.persona, a.codigo);
   },
 
@@ -751,12 +757,12 @@ const ACCIONES = {
     const r = buscar_('Reuniones', d.reunion);
     if (r.cancelada) error_('Esta clase se canceló.');
     if (r.fecha > hoy_()) error_('Esta clase todavía no llega.');
-    if (r.fecha < hoy_() && yo.rol !== 'admin') error_('Este día ya pasó. Solo el administrador puede corregir la entrega.');
+    if (r.fecha < hoy_() && !manda_(yo)) error_('Este día ya pasó. Solo el administrador o un coordinador puede corregir la entrega.');
     if (!deSuLista_(yo).some(p => p.id === d.persona)) error_('Ese niño no está en tu lista.');
     const a = leer_('Asistencia').find(x => x.reunion === r.id && x.persona === d.persona);
     if (!a || a.estado !== 'A') error_('Primero marca que asistió.');
     if (d.anular) {
-      if (yo.rol !== 'admin') error_('Solo el administrador puede anular una entrega.');
+      if (!manda_(yo)) error_('Solo el administrador o un coordinador puede anular una entrega.');
       Object.assign(a, { recogio: '', salio: '', entrego: '', novedad: '' });
     } else {
       if (a.recogio) error_('Ya se había entregado a ' + a.recogio + '.');
@@ -831,7 +837,7 @@ const ACCIONES = {
     if (d.aceptar && (!u || u.activo !== 'pendiente')) error_('Esa solicitud ya fue atendida.');
     if (!u || u.activo === 'eliminado') error_('Ese usuario ya no existe.');
     const usuario = usuario_(d.usuario, u.id);
-    const rol = ['admin', 'asistencia'].includes(d.rol) ? d.rol : 'seguimiento', activo = d.activo === false ? 'no' : 'si';
+    const rol = ['admin', 'coordinador', 'asistencia'].includes(d.rol) ? d.rol : 'seguimiento', activo = d.activo === false ? 'no' : 'si';
     if (u.id === yo.id && (rol !== 'admin' || activo !== 'si')) error_('No puedes quitarte a ti mismo el acceso de administrador.');
     const nombre = texto_(d.nombre, 120);
     if (!nombre) error_('Escribe el nombre del usuario.');
@@ -955,7 +961,7 @@ const ACCIONES = {
     const servicio = {}, asg = yo.rol === 'asistencia' ? null : ACCIONES.asignaciones(yo, { mes });
     if (asg) asg.proximas.concat(asg.pasadas).forEach(r => { servicio[r.id] = r.asignaciones; });
     leer_('Planes').forEach(p => { if (cursos.some(g => g.id === p.grupo)) (planes[p.reunion] = planes[p.reunion] || {})[p.grupo] = { tema: p.tema, versiculo: p.versiculo, actividades: p.actividades, maestro: p.maestro }; });
-    const equipo = yo.rol === 'admin' ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia').map(u => ({ id: u.id, nombre: u.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) : [];
+    const equipo = manda_(yo) ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia').map(u => ({ id: u.id, nombre: u.nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) : [];
     return { mes, cursos, equipo, clases: leer_('Reuniones').filter(r => r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => { const suyo = mat.filter(m => !m.reunion || m.reunion === r.id), n = {};
       cursos.forEach(g => { n[g.id] = suyo.filter(m => !m.grupo || m.grupo === g.id).length; });
       Object.values(planes[r.id] || {}).forEach(p => { p.da = quienDa_(p, r); p.quien = daTxt_(p.da, gente); p.da.forEach(x => { x.nombre = gente[x.id] || ''; }); });
@@ -980,7 +986,7 @@ const ACCIONES = {
     if (!grupos_(yo).some(g => g.id === grupo)) error_('Solo puedes planear las clases de tus cursos.');
     const p = leer_('Planes').find(es) || { reunion: r.id, grupo }, horas = horasDe_(r), us = leer_('Usuarios');
     const da = Array.isArray(d.maestros) && horas.length > 1 ? horas.map((h, i) => String(d.maestros[i] || '')) : [String(d.maestro || (Array.isArray(d.maestros) && d.maestros[0]) || '')];
-    const estaban = quienDa_(p, r).map(x => x.id), pueden = yo.rol === 'admin' ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia') : maestrosDe_(us, grupo);
+    const estaban = quienDa_(p, r).map(x => x.id), pueden = manda_(yo) ? us.filter(u => u.activo === 'si' && u.rol !== 'asistencia') : maestrosDe_(us, grupo);
     if (da.some(id => id && !estaban.includes(id) && !pueden.some(m => m.id === id))) error_('Ese maestro no es de este curso.');
     const maestro = da.every(id => id === da[0]) ? da[0] : horas.map((h, i) => da[i] && h + '=' + da[i]).filter(Boolean).join(',');
     Object.assign(p, { tema: texto_(d.tema, 160), versiculo: texto_(d.versiculo, 160), actividades: texto_(d.actividades, 2000), maestro, nombre: yo.nombre, cuando: ahora_() });
@@ -999,7 +1005,7 @@ const ACCIONES = {
   guardarMaterial: (yo, d) => {
     const r = buscar_('Reuniones', d.reunion), grupo = String(d.grupo || ''), titulo = texto_(d.titulo, 120).replace(/\s+/g, ' ');
     if (r.fecha < hoy_()) error_(YA_PASO);
-    if (!grupo && yo.rol !== 'admin') error_('Elige el curso.');
+    if (!grupo && !manda_(yo)) error_('Elige el curso.');
     if (grupo && !grupos_(yo).some(g => g.id === grupo)) error_('Solo puedes subir material de tus cursos.');
     if (!titulo) error_('Escribe un título.');
     if (leer_('Material').length >= MAX_MATERIAL) error_('Ya hay demasiado material guardado. Quita el que ya no se use.');
@@ -1313,7 +1319,7 @@ function misGrupos_(yo) { return (yo.grupos || '').split(',').filter(Boolean); }
 function visibles_(yo) {
   if (yo.rol === 'asistencia') return [];  // un asistente no ve fichas, aunque tenga cursos: solo la lista
   const mios = misGrupos_(yo);
-  return ordenadas_().filter(p => yo.rol === 'admin' || mios.includes(p.grupo));
+  return ordenadas_().filter(p => manda_(yo) || mios.includes(p.grupo));
 }
 /** A quiénes puede marcar: un asistente, solo a los de sus cursos; los demás, a todos. */
 function deSuLista_(yo) { const mios = misGrupos_(yo); return ordenadas_().filter(p => yo.rol !== 'asistencia' || mios.includes(p.grupo)); }
@@ -1360,8 +1366,8 @@ function claseDe_(r, yo) {
   return l.map(x => Object.assign(x, { nombre: n[x.id], yo: x.id === yo.id }));
 }
 function maestrosDe_(us, grupo) { return us.filter(u => u.activo === 'si' && u.rol !== 'asistencia' && misGrupos_(u).includes(grupo)).map(u => ({ id: u.id, nombre: u.nombre })); }
-function material_(yo) { const mios = misGrupos_(yo); return leer_('Material').filter(m => yo.rol === 'admin' || !m.grupo || mios.includes(m.grupo)); }
-function quitaMaterial_(yo, m) { return yo.rol === 'admin' || yo.rol !== 'asistencia' && m.usuario === yo.id; }
+function material_(yo) { const mios = misGrupos_(yo); return leer_('Material').filter(m => manda_(yo) || !m.grupo || mios.includes(m.grupo)); }
+function quitaMaterial_(yo, m) { return manda_(yo) || yo.rol !== 'asistencia' && m.usuario === yo.id; }
 function archivoDe_(m) { return (m.titulo.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Material') + '.' + m.tipo; }
 /** A la papelera de Drive, donde Google lo conserva 30 días. */
 function botar_(m) { if (m.archivo) try { DriveApp.getFileById(m.archivo).setTrashed(true); } catch (e) { console.error(e); } }
@@ -1374,7 +1380,7 @@ function enlace_(v) {
 function autorizados_(p) { return [p.acudiente && p.acudiente + (p.parentesco ? ' (' + p.parentesco.toLowerCase() + ')' : ''), p.acudiente2 && p.acudiente2 + (p.parentesco2 ? ' (' + p.parentesco2.toLowerCase() + ')' : '')].concat((p.recogen || '').split(/[,;\n]/)).map(x => (x || '').trim()).filter((x, i, l) => x && l.indexOf(x) === i); }
 function grupos_(yo) {
   const mios = misGrupos_(yo);
-  return leer_('Grupos').filter(g => yo.rol === 'admin' || mios.includes(g.id)).map(limpio_).sort((a, b) => (a.desde === '' ? 99 : a.desde) - (b.desde === '' ? 99 : b.desde));  // de menor a mayor; los que no tienen edades, en el orden en que se crearon
+  return leer_('Grupos').filter(g => manda_(yo) || mios.includes(g.id)).map(limpio_).sort((a, b) => (a.desde === '' ? 99 : a.desde) - (b.desde === '' ? 99 : b.desde));  // de menor a mayor; los que no tienen edades, en el orden en que se crearon
 }
 /** Años cumplidos hoy. Sin fecha de nacimiento, la edad que traía el listado de Excel; -1 si no se sabe. */
 function edad_(p) {
@@ -1465,7 +1471,7 @@ function persona_(yo, id) { return visibles_(yo).find(p => p.id === id) || error
 function buscar_(tabla, id) { return leer_(tabla).find(x => x.id === id) || error_('Ese registro ya no existe.'); }
 function grupoValido_(yo, id) {
   const g = grupos_(yo);
-  if (!id && yo.rol === 'admin') return '';
+  if (!id && manda_(yo)) return '';
   if (!id && g.length === 1) return g[0].id;
   if (!g.some(x => x.id === id)) error_(g.length ? 'Elige un curso de la lista.' : 'El administrador aún no te ha asignado un curso.');
   return id;

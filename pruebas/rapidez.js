@@ -66,7 +66,7 @@ const { chromium } = require('playwright'), assert = require('assert');
   await entra('julian'); await p.evaluate(() => { document.querySelector('nav [data-v=personas]').click(); }); await p.waitForSelector('#buscap'); 
   const suyas = await p.evaluate(() => { const g = leer_('Usuarios').find(u => u.usuario === 'julian').grupos.split(','); return leer_('Personas').filter(x => g.includes(x.grupo) && x.activo === 'si').length; });
   assert.equal(await p.locator('#res li').count(), suyas); assert(suyas < 10);
-  assert.equal(await p.evaluate(() => { const J = api('login', '', { usuario: 'julian', clave: 'demo1234' }).datos.token, d = api('precarga', J).datos; return d.asignaciones.gente.length; }), 0);
+  assert.equal(await p.evaluate(() => { const J = api('login', '', { usuario: 'julian', clave: 'demo1234' }).datos.token, d = api('precarga', J).datos; return d.cronograma.equipo.length; }), 0);
   assert.equal(await p.evaluate(() => document.querySelector('#espera').hidden), true);
   assert.deepEqual(errs, []); console.log('TODO OK rapidez'); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -29,6 +29,7 @@ node pruebas/material.js "${FOTOS:-$salida}" >"$salida/material" 2>&1 & id[mater
 node pruebas/clases.js "${FOTOS:-$salida}" >"$salida/clases" 2>&1 & id[clases]=$!
 node pruebas/inscribir.js "${FOTOS:-$salida}" >"$salida/inscribir" 2>&1 & id[inscribir]=$!
 node pruebas/coordina.js "${FOTOS:-$salida}" >"$salida/coordina" 2>&1 & id[coordina]=$!
+node pruebas/coordinador.js "${FOTOS:-$salida}" >"$salida/coordinador" 2>&1 & id[coordinador]=$!
 node pruebas/historial.js "${FOTOS:-$salida}" >"$salida/historial" 2>&1 & id[historial]=$!
 for n in "${!id[@]}"; do if wait "${id[$n]}"; then echo "bien: $n"; else echo "FALLA: $n"; tail -40 "$salida/$n"; mala=1; fi; done
 exit $mala

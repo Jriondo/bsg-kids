@@ -5,7 +5,7 @@ const puente = `const google={script:{get run(){let o,m;const x={withSuccessHand
 const demoToken=u=>api('login','',{usuario:u,clave:'demo1234'}).datos.token;
 document.getElementById('demo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)demoEntrar(b.dataset.u)});`;
 const barra = `<style>#demo{background:#fff;color:#111;border-bottom:1px solid #999;padding:10px 16px;font:15px/1.4 system-ui;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#demo button{min-height:40px;border:1px solid #777;border-radius:8px;background:#fff;color:#111;padding:4px 12px;font:600 14px system-ui}#demo [aria-pressed=true]{background:#111;color:#fff}#demo span{margin-left:8px}</style>
-<div id="demo"><strong>Demostración con datos inventados</strong><span>Ver como</span><button data-u="julian">Julián, maestro</button><button data-u="nora">Nora, asistente</button><button data-u="admin">Administrador</button><span>Clave: demo1234</span></div>`;
+<div id="demo"><strong>Demostración con datos inventados</strong><span>Ver como</span><button data-u="julian">Julián, maestro</button><button data-u="nora">Nora, asistente</button><button data-u="rosa">Rosa, coordinadora</button><button data-u="admin">Administrador</button><span>Clave: demo1234</span></div>`;
 const [, , HOY, SALIDA = 'demo.html'] = process.argv;
 const reloj = HOY ? `{const R=Date,n=new R(),[a,m,d]='${HOY}'.split('-');window.DESFASE=new R(a,m-1,d,10,0)-n;window.Date=class extends R{constructor(...x){if(x.length)super(...x);else super(R.now()+DESFASE)}static now(){return R.now()+DESFASE}}}\n` : '';
 const cambia = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('No encontré: ' + a); return s.replace(a, () => b); };
