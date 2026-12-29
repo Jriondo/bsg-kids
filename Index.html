@@ -724,8 +724,8 @@ function formPersona(p) {
     <fieldset><legend>¿Este es el mismo número de WhatsApp?</legend><label class="check"><input type="radio" name="mismo" id="c-mismo-si" value="si"${p.whatsapp ? '' : ' checked'}>Sí</label><label class="check"><input type="radio" name="mismo" id="c-mismo-no" value="no"${p.whatsapp ? ' checked' : ''}>No</label></fieldset>
     <div id="otrowa"${p.whatsapp ? '' : ' hidden'}>${campo('whatsapp', 'Número de WhatsApp', p.whatsapp, 'type="tel"' + (p.whatsapp ? ' required' : ''))}</div>
     ${p.id && p.telefono ? `<div>${tagWa(p)}</div>` : ''}
-    <div class="dos">${campo('direccion', 'Dirección', p.direccion, 'required')}${campo('correo', 'Correo (opcional)', p.correo, 'type="email"')}
-    ${campo('acudiente2', 'Nombre de otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}${parentesco('parentesco2', 'Parentesco de ese contacto (opcional)', p.parentesco2, '')}</div><p class="soft chico">Si es la mamá o el papá, elígelo aquí: son los únicos que pueden recoger sin el código.</p>`)}
+    ${campo('direccion', 'Dirección', p.direccion, 'required')}
+    <div class="dos">${campo('acudiente2', 'Nombre de otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}${parentesco('parentesco2', 'Parentesco de ese contacto (opcional)', p.parentesco2, '')}</div><p class="soft chico">Si es la mamá o el papá, elígelo aquí: son los únicos que pueden recoger sin el código.</p>`)}
     ${paso('&#x1F6E1;&#xFE0F;', 'Salud y salida', `${elige('alergias', '¿Tiene alergias o necesita algún cuidado de salud?', [['no', 'No, ninguno'], ['si', 'Sí']], cuida ? 'si' : p.salud ? 'no' : '')}
     <div id="cualsalud"${cuida ? '' : ' hidden'}><label>¿Cuál? Escribe qué hay que cuidar<textarea id="c-salud" name="salud" maxlength="500"${cuida ? ' required' : ''}>${esc(cuida ? p.salud : '')}</textarea></label></div>
     <fieldset><legend>¿Quién más lo puede recoger? (opcional)</legend><div id="recogen">${((p.recogen || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).concat('').filter((x, i, l) => x || l.length === 1)).map(filaRecoge).join('')}</div><button type="button" data-a="otroRecoge">+ Agregar otro</button></fieldset>`)}
@@ -753,7 +753,7 @@ function pintaPersona(id, d) {
     ${p.salud ? CUIDA(p) || '<span class="cuida bien">&#x1F49A; Sin alergias ni cuidados especiales</span>' : '<span class="cuida">Faltan los datos de salud</span>'}
     <div class="datos">${dato('Edad', edadDe(p))}${dato('Cumpleaños', corta(p.nacimiento))}${dato('Niño o niña', SEXO[p.sexo])}${dato('Curso', nombreG(p.grupo))}</div>
     <h3>&#x1F46A; Su familia</h3><div>${tagWa(p)}</div>
-    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Correo', p.correo)}${dato('Dirección', p.direccion)}${dato('Otro contacto de emergencia', [p.acudiente2, p.parentesco2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
+    <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Dirección', p.direccion)}${dato('Otro contacto de emergencia', [p.acudiente2, p.parentesco2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
     ${p.notas ? `<p style="white-space:pre-wrap">${esc(p.notas)}</p>` : ''}
     <div id="hist">${d.espera ? '<p class="soft">Cargando su historia…</p>' : historia()}</div></div>`, id);
 }

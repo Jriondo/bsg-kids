@@ -4,9 +4,9 @@
  * Todos los permisos se verifican aquí, en el servidor, no en la pantalla.
  */
 const TABLAS = {
-  // Los niños. telefono, whatsapp y correo son del acudiente. distintas: fichas parecidas que el administrador ya revisó y son de otro niño. salud: 'Ninguna' o lo que haya que cuidar.
+  // Los niños. telefono y whatsapp son del acudiente. distintas: fichas parecidas que el administrador ya revisó y son de otro niño. salud: 'Ninguna' o lo que haya que cuidar.
   Personas: ['id', 'nombre', 'nacimiento', 'sexo', 'grupo', 'acudiente', 'parentesco', 'telefono', 'whatsapp', 'verificado', 'correo', 'direccion',
-    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto. colegio y grado ya no se piden; sus columnas quedan porque la hoja se lee por posición
+    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto. correo, colegio y grado ya no se piden; sus columnas quedan porque la hoja se lee por posición
   Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos'],
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
@@ -325,7 +325,6 @@ const ACCIONES = {
     p.telefono = telefono_(d.telefono);
     p.whatsapp = d.mismo === 'si' ? '' : telefono_(d.whatsapp);
     const otro = d.mismo === 'no' || !!p.whatsapp;
-    p.correo = texto_(d.correo, 120);
     p.direccion = texto_(d.direccion, 200);
     p.notas = texto_(d.notas, 2000);
     p.nacimiento = d.nacimiento ? fecha_(d.nacimiento) : '';
@@ -346,7 +345,6 @@ const ACCIONES = {
     const faltan = Object.keys(OBLIGATORIOS).filter(c => !p[c] && (p.activo === 'si' || c === 'nombre')).map(c => OBLIGATORIOS[c]);
     if (otro && !p.whatsapp && p.activo === 'si') faltan.push('número de WhatsApp');
     if (faltan.length) error_('Faltan datos: ' + faltan.join(', ') + '.');
-    if (p.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo)) error_('Revisa el correo: no está bien escrito.');
     if (p.nacimiento > hoy_()) error_('La fecha de nacimiento no puede ser futura.');
     if (p.activo === 'si' && edad_(p) > EDAD_MAX) error_('Revisa la fecha de nacimiento: tendría ' + edad_(p) + ' años.');
     if (p.activo === 'si') {
@@ -456,7 +454,7 @@ const ACCIONES = {
     });
     // Los datos que falten se completan; los que no coincidan quedan escritos en las notas.
     const otros = [];
-    [['nombre', 'nombre'], ['telefono', 'celular'], ['whatsapp', 'WhatsApp'], ['correo', 'correo'], ['direccion', 'dirección'], ['nacimiento', 'nacimiento'], ['sexo', ''], ['grupo', ''], ['acudiente', 'acudiente'], ['parentesco', ''], ['salud', 'salud'], ['recogen', 'pueden recoger'], ['acudiente2', 'otro contacto'], ['parentesco2', ''], ['telefono2', 'teléfono del otro contacto']].forEach(([c, t]) => {
+    [['nombre', 'nombre'], ['telefono', 'celular'], ['whatsapp', 'WhatsApp'], ['direccion', 'dirección'], ['nacimiento', 'nacimiento'], ['sexo', ''], ['grupo', ''], ['acudiente', 'acudiente'], ['parentesco', ''], ['salud', 'salud'], ['recogen', 'pueden recoger'], ['acudiente2', 'otro contacto'], ['parentesco2', ''], ['telefono2', 'teléfono del otro contacto']].forEach(([c, t]) => {
       if (!s[c] || s[c] === q[c]) return;
       if (c === 'salud' && s[c] === 'Ninguna') return;
       if ((!q[c] || (c === 'salud' && q[c] === 'Ninguna')) && c !== 'whatsapp') q[c] = s[c];
@@ -999,7 +997,7 @@ function anotar_({ quien, tipo, texto }, r) {
 function relato_(accion, yo, d) {
   const quien = yo.nombre, de = (t, id) => Object.assign({}, leer_(t).find(x => x.id === id)), nom = (t, id) => de(t, id).nombre || 'alguien', grupo = id => id ? de('Grupos', id).nombre || 'otro curso' : 'sin curso';
   const dia = r => `${r.nombre || 'Clase'} del ${fechaCorta_(r.fecha)}`, di = (tipo, texto) => ({ quien, tipo, texto: typeof texto === 'function' ? texto : () => texto });
-  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', correo: 'el correo', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
+  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
   // Compara lo de antes con lo de ahora, campo por campo.
   const cambios = (antes, t, foto) => { const y = de(t, antes.id), l = Object.keys(CAMPOS).filter(k => k in y && k !== 'activo' && (y[k] || '') !== (antes[k] || '')).map(k => CAMPOS[k]);
     if (foto) l.push('la foto');
