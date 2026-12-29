@@ -16,6 +16,7 @@ const TABLAS = {
   Seguimientos: ['id', 'persona', 'usuario', 'semana', 'cuando', 'canal', 'resultado', 'nota', 'motivo'],
   Material: ['id', 'reunion', 'grupo', 'tipo', 'titulo', 'enlace', 'archivo', 'peso', 'usuario', 'nombre', 'cuando'],  // apoyo para los maestros. reunion vacía: sirve para todas las clases; grupo vacío: para todos los cursos; tipo: pdf, doc, docx o video; archivo: id en Google Drive; nombre: quién lo subió
   Planes: ['reunion', 'grupo', 'tema', 'versiculo', 'actividades', 'maestro', 'nombre', 'cuando'],  // cronograma: qué se da en cada clase y curso; maestro: id de quien la da, o uno por horario (07:00-09:00=id,09:00-11:00=id); nombre: quién lo escribió
+  Cumplimiento: ['reunion', 'funcion', 'quien', 'estado', 'motivo', 'relevo', 'por', 'cuando'],  // si cumplieron el coordinador general, los maestros y los asistentes de cada clase. quien: id del usuario; relevo: quién tomó su lugar (u:id o t:nombre). Lo del equipo del día va en Asignaciones
   Historial: ['cuando', 'quien', 'tipo', 'que']  // quién cambió qué. Dice qué datos cambiaron, no los datos mismos
 };
 const CONFIG_INICIAL = {
@@ -515,7 +516,8 @@ const ACCIONES = {
     const gente = quienes_(), asg = leer_('Asignaciones'), COLA = [['Función', 14], ['Persona', 20], ['¿Cumplió?', 10], ['En lugar de', 20], ['Motivo', 36]], por = {};
     const asignadas = r => asg.filter(a => a.reunion === r.id).flatMap(a => a.quienes.split(',').filter(q => quien_(gente, q)).flatMap(q => { const v = nov_(a)[q] || {}, fila = [a.funcion, quien_(gente, q), { si: 'Sí', no: 'No', excusa: 'Con excusa' }[v.estado] || 'Sin revisar', v.antes ? quien_(gente, v.antes) || 'Otra persona' : '', (v.estado === 'no' || v.estado === 'excusa' ? v.motivo : v.falto ? '' : v.cambio) || ''];
       const c = cadena_(v), n = x => quien_(gente, x.antes) || 'Otra persona';
-      return c.map((x, j) => [a.funcion, n(x), x.falto === 'excusa' ? 'Con excusa' : 'No', j ? n(c[j - 1]) : '', x.cambio + '. Tomó su lugar: ' + (c[j + 1] ? n(c[j + 1]) : fila[1])]).concat([fila]); }));
+      return c.map((x, j) => [a.funcion, n(x), x.falto === 'excusa' ? 'Con excusa' : 'No', j ? n(c[j - 1]) : '', x.cambio + '. Tomó su lugar: ' + (c[j + 1] ? n(c[j + 1]) : fila[1])]).concat([fila]); })).concat(fijos_(r).flatMap(x => { const f = [x.funcion, x.nombre, { si: 'Sí', no: 'No', excusa: 'Con excusa' }[x.estado] || 'Sin revisar', '', x.motivo + (x.relevo ? '. Tomó su lugar: ' + x.relevo : '')];
+      return x.relevo ? [f, [x.funcion, x.relevo, 'Sí', x.nombre, '']] : [f]; }));
     hechas.forEach(r => asignadas(r).forEach(f => {
       const suma = (quien, i) => { const x = por[quien] = por[quien] || [0, 0, 0, 0, 0, 0]; x[i]++; if (i !== 4) x[0]++; };
       suma(f[1], { 'Sí': 1, No: 2, 'Con excusa': 3 }[f[2]] || 5); if (f[3]) suma(f[3], 4);
@@ -638,8 +640,20 @@ const ACCIONES = {
     const r = buscar_('Reuniones', d.reunion), n = quienes_(), ya = r.fecha === hoy_(), ocupadas = ocupadasDia_(r), entran = [], alEntrar = ya && !d.soloCambio ? 'si' : '';  // en un cambio antes de empezar, quien entra queda sin revisar
     if (r.cancelada) error_('Esta clase está cancelada.');
     if (r.fecha < hoy_()) error_('El cumplimiento solo se anota el día del servicio, y ese día ya pasó.');
+    // El coordinador general, los maestros y los asistentes se anotan aparte: su lugar en la clase se cambia en Clase.
+    const suyos = fijos_(r), hechos = leer_('Cumplimiento').filter(c => c.reunion === r.id), fijas = (Array.isArray(d.marcas) ? d.marcas : []).filter(m => m.fija).map(m => {
+      const x = suyos.find(y => y.funcion === m.funcion && 'u:' + y.id === m.quien) || error_('Las asignaciones cambiaron mientras las revisabas. Vuelve a abrirlas.'), motivo = texto_(m.motivo, 300), mal = m.estado === 'no' || m.estado === 'excusa';
+      if (!['', 'si', 'no', 'excusa'].includes(m.estado)) error_('Elige una opción de la lista.');
+      if (m.estado && !ya) error_('Esta clase todavía no llega. Si alguien no puede, cámbialo en Clase.');
+      if (mal && !motivo) error_('Escribe por qué ' + x.nombre + (m.estado === 'no' ? ' no cumplió.' : ' no pudo.'));
+      let relevo = mal ? String(m.nuevo || '') : '';
+      if (relevo.startsWith('t:')) relevo = 't:' + texto_(relevo.slice(2).replace(/,/g, ' '), 60);
+      if (relevo && (!quien_(n, relevo) || relevo === m.quien)) error_('Elige quién tomó el lugar de ' + x.nombre + '.');
+      const c = hechos.find(y => y.funcion === x.funcion && y.quien === x.id) || { reunion: r.id, funcion: x.funcion, quien: x.id };
+      return Object.assign(c, { estado: m.estado, motivo: mal ? motivo : '', relevo: relevo || (mal ? c.relevo || '' : ''), por: yo.nombre, cuando: ahora_() });
+    });
     const plan = leer_('Asignaciones').filter(a => a.reunion === r.id).map(a => ({ a, eran: a.quienes.split(','), son: a.quienes.split(','), nov: nov_(a) }));
-    (Array.isArray(d.marcas) ? d.marcas : []).forEach(m => {
+    (Array.isArray(d.marcas) ? d.marcas : []).filter(m => !m.fija).forEach(m => {
       const x = plan.find(y => y.a.funcion === m.funcion && y.eran.includes(m.quien)) || error_('Las asignaciones cambiaron mientras las revisabas. Vuelve a abrirlas.');
       const nombre = quien_(n, m.quien) || 'esta persona', motivo = texto_(m.motivo, 300), previa = x.nov[m.quien] || {};
       if (!['', 'si', 'no', 'excusa', 'cambio'].includes(m.estado)) error_('Elige una opción de la lista.');
@@ -669,6 +683,7 @@ const ACCIONES = {
       x.a.quienes = x.son.join(','); x.a.novedades = JSON.stringify(nov);
     });
     plan.forEach(x => escribir_('Asignaciones', x.a));
+    fijas.filter(c => c._f || c.estado).forEach(c => escribir_('Cumplimiento', c));
     return true;
   },
 
@@ -694,6 +709,7 @@ const ACCIONES = {
     borrar_('Asistencia', x => x.reunion === r.id);
     borrar_('Asignaciones', x => x.reunion === r.id);
     borrar_('Planes', x => x.reunion === r.id);
+    borrar_('Cumplimiento', x => x.reunion === r.id);
     // El material no se pierde con la clase: queda para todas las del curso.
     leer_('Material').filter(m => m.reunion === r.id).forEach(m => { m.reunion = ''; escribir_('Material', m); });
     borrar_('Reuniones', x => x.id === r.id);
@@ -965,7 +981,7 @@ const ACCIONES = {
     return { mes, cursos, equipo, clases: leer_('Reuniones').filter(r => r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => { const suyo = mat.filter(m => !m.reunion || m.reunion === r.id), n = {};
       cursos.forEach(g => { n[g.id] = suyo.filter(m => !m.grupo || m.grupo === g.id).length; });
       Object.values(planes[r.id] || {}).forEach(p => { p.da = quienDa_(p, r); p.quien = daTxt_(p.da, gente); p.da.forEach(x => { x.nombre = gente[x.id] || ''; }); });
-      return Object.assign(limpio_(r), { coordinador: gente[r.coordina] || '', asignaciones: servicio[r.id] || [], horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
+      return Object.assign(limpio_(r), { coordinador: gente[r.coordina] || '', fijos: yo.rol === 'asistencia' ? [] : fijos_(r).map(x => manda_(yo) ? x : { funcion: x.funcion, id: x.id, nombre: x.nombre, cursos: x.cursos }), asignaciones: servicio[r.id] || [], horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
   },
 
   /** Quién coordina toda la clase de ese día. Vacío: nadie todavía. */
@@ -1359,11 +1375,19 @@ function daTxt_(da, n) {
 }
 /** Lo que se elige en Clases, para recordárselo a cada uno en Esta semana: coordinador y maestros. */
 function claseDe_(r, yo) {
-  const n = nombres_(), planes = leer_('Planes').filter(p => p.reunion === r.id), l = n[r.coordina] ? [{ funcion: 'Coordinador general', id: r.coordina }] : [];
+  const n = nombres_(), planes = leer_('Planes').filter(p => p.reunion === r.id), l = n[r.coordina] ? [{ funcion: 'Coordinador general', id: r.coordina, cursos: [] }] : [];
   leer_('Grupos').forEach(g => { const p = planes.find(x => x.grupo === g.id); if (!p) return;
     const da = quienDa_(p, r).filter(x => n[x.id]), uno = da.length === quienDa_(p, r).length && da.every(x => x.id === da[0].id);
-    (uno ? da.slice(0, 1) : da).forEach(x => l.push({ funcion: `Clase de ${g.nombre}${uno ? '' : ` (${horaTxt_(x.h)})`}`, id: x.id, tema: p.tema })); });
+    (uno ? da.slice(0, 1) : da).forEach(x => l.push({ funcion: `Clase de ${g.nombre}${uno ? '' : ` (${horaTxt_(x.h)})`}`, id: x.id, cursos: [g.id], tema: p.tema })); });
   return l.map(x => Object.assign(x, { nombre: n[x.id], yo: x.id === yo.id }));
+}
+/** Los que están en la clase sin ser del equipo del día: coordinador general, maestros y asistentes de los cursos, y si cumplieron. */
+function fijos_(r) {
+  const n = quienes_(), hoy = hoy_(), gs = leer_('Grupos'), notas = leer_('Cumplimiento').filter(c => c.reunion === r.id), l = claseDe_(r, {}).map(x => ({ funcion: x.funcion, id: x.id, cursos: x.cursos }));
+  // Los asistentes son los que tienen hoy los cursos; de una clase pasada, solo los que se anotaron.
+  if (r.fecha >= hoy) leer_('Usuarios').filter(u => u.activo === 'si' && u.rol === 'asistencia').forEach(u => { const g = misGrupos_(u).filter(x => gs.some(y => y.id === x)); if (g.length) l.push({ funcion: 'Asistente', id: u.id, cursos: g }); });
+  notas.filter(c => c.estado && !l.some(x => x.funcion === c.funcion && x.id === c.quien)).forEach(c => l.push({ funcion: c.funcion, id: c.quien, cursos: [] }));
+  return l.filter(x => n['u:' + x.id]).map(x => { const c = notas.find(y => y.funcion === x.funcion && y.quien === x.id) || {}; return Object.assign(x, { nombre: n['u:' + x.id], estado: c.estado || '', motivo: c.motivo || '', relevo: c.relevo ? quien_(n, c.relevo) || 'otra persona' : '' }); });
 }
 function maestrosDe_(us, grupo) { return us.filter(u => u.activo === 'si' && u.rol !== 'asistencia' && misGrupos_(u).includes(grupo)).map(u => ({ id: u.id, nombre: u.nombre })); }
 function material_(yo) { const mios = misGrupos_(yo); return leer_('Material').filter(m => manda_(yo) || !m.grupo || mios.includes(m.grupo)); }
@@ -1551,7 +1575,7 @@ function quien_(n, q) { return q.startsWith('t:') ? q.slice(2) : n[q]; }
 function porRevisar_() {
   const hoy = hoy_(), n = quienes_(), asg = leer_('Asignaciones');
   return leer_('Reuniones').filter(r => r.fecha === hoy && !r.cancelada).map(r => {
-    const todos = asg.filter(a => a.reunion === r.id).flatMap(a => a.quienes.split(',').filter(q => quien_(n, q)).map(q => (nov_(a)[q] || {}).estado));
+    const todos = asg.filter(a => a.reunion === r.id).flatMap(a => a.quienes.split(',').filter(q => quien_(n, q)).map(q => (nov_(a)[q] || {}).estado)).concat(fijos_(r).map(x => x.estado));
     return { id: r.id, nombre: r.nombre, total: todos.length, faltan: todos.filter(e => !e).length };
   }).filter(r => r.faltan);
 }
@@ -1657,7 +1681,7 @@ function olvidar_(m) { MEMO_ = Object.assign({ tablas: {}, hojas: {}, cambiadas:
  * Cada hoja tiene una versión (V:hoja). Al guardar cambia la versión y la copia anterior deja de servir. La versión se mira antes de leer la hoja,
  * así una lectura que coincida con un guardado nunca deja una copia vieja como si fuera nueva.
  */
-const EN_CACHE = ['Personas', 'Usuarios', 'Grupos', 'Reuniones', 'Asistencia', 'Asignaciones', 'Seguimientos', 'Material', 'Planes'], TROZO = 90000;
+const EN_CACHE = ['Personas', 'Usuarios', 'Grupos', 'Reuniones', 'Asistencia', 'Asignaciones', 'Seguimientos', 'Material', 'Planes', 'Cumplimiento'], TROZO = 90000;
 function olvidarCache_() { CacheService.getScriptCache().removeAll(EN_CACHE.map(t => 'V:' + t)); }
 function cambio_(t) { delete MEMO_.tablas[t]; MEMO_.cache = null; if (MEMO_.enApi) MEMO_.cambiadas[t] = true; else publicar_([t]); }
 function publicar_(ts) {
@@ -1694,7 +1718,7 @@ function prop_(k) { const p = MEMO_.props = MEMO_.props || PropertiesService.get
 function ponProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k, v); MEMO_.props = null; }
 /** Una hoja que llegó con una versión nueva de la app se crea sola la primera vez que se necesita. */
 function nueva_(t) {
-  if (!['Material', 'Planes'].includes(t) || !MEMO_.libro.getSheetByName('Grupos')) return null;
+  if (!['Material', 'Planes', 'Cumplimiento'].includes(t) || !MEMO_.libro.getSheetByName('Grupos')) return null;
   try { const h = MEMO_.libro.insertSheet(t); h.setFrozenRows(1); h.getRange(1, 1, 1, TABLAS[t].length).setValues([TABLAS[t]]).setFontWeight('bold'); return h; }
   catch (e) { return MEMO_.libro.getSheetByName(t); }  // otra persona la creó en ese mismo momento
 }
