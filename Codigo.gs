@@ -6,7 +6,7 @@
 const TABLAS = {
   // Los niños. telefono y whatsapp son del acudiente. distintas: fichas parecidas que el administrador ya revisó y son de otro niño. salud: 'Ninguna' o lo que haya que cuidar.
   Personas: ['id', 'nombre', 'nacimiento', 'sexo', 'grupo', 'acudiente', 'parentesco', 'telefono', 'whatsapp', 'verificado', 'correo', 'direccion',
-    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto. correo, colegio y grado ya no se piden; sus columnas quedan porque la hoja se lee por posición
+    'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto. verificado, correo, colegio y grado ya no se piden; sus columnas quedan porque la hoja se lee por posición
   Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos'],
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
@@ -25,7 +25,7 @@ const CONFIG_INICIAL = {
   auto: { dia: '0', nombre: 'Clase de niños' },  // días de la semana, con coma: 0 domingo ... 6 sábado; vacío: no crear
   horarios: {},  // por día de la semana, por ejemplo { 0: ['07:00-09:00', '09:00-11:00'], 4: ['19:00-21:00'] }. Si un día tiene uno solo, no se pregunta
   funciones: ['Bienvenida', 'Alabanza', 'Historia bíblica', 'Manualidades', 'Juegos', 'Refrigerio', 'Entrega de niños'],
-  msgBienvenida: '¡Hola, {acudiente}! 👋 Soy {quien}, del equipo de {grupo} 🌈\n\n¡Qué alegría tener a {nombre} con nosotros! ⭐ Te escribo para que tengas mi número y estemos en contacto para lo que necesites.\n\nCuando puedas, respóndeme para confirmar que este es tu WhatsApp ✅'
+  msgBienvenida: '¡Hola, {acudiente}! 👋 Soy {quien}, del equipo de {grupo} 🌈\n\n¡Qué alegría tener a {nombre} con nosotros! ⭐ Te escribo para que tengas mi número y estemos en contacto para lo que necesites.'
 };
 // Datos obligatorios para inscribir. Lo demás es opcional.
 const OBLIGATORIOS = {
@@ -49,7 +49,7 @@ function permiso_(yo, accion) {
   if (yo.rol === 'asistencia' && !DE_ASISTENCIA.includes(accion)) error_('Tu usuario es solo para pasar lista.');
 }
 const ESCRIBEN = SOLO_ADMIN.concat(DE_MANDO).filter(a => !['revisarListado', 'repetidas', 'informe', 'copias', 'historial'].includes(a))
-  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarCoordinador', 'guardarPlan', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
+  .concat(['guardarPersona', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarCoordinador', 'guardarPlan', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
 
 /* ---------- Copias de seguridad ---------- */
 
@@ -301,7 +301,7 @@ const ACCIONES = {
         const faltas = reuniones.filter(r => r.fecha < hoy && (m[r.id] === 'F' || m[r.id] === 'E')).map(r => r.fecha);
         const sin = faltas.filter(f => !suyos.some(s => s.semana === lunes_(f) && s.cuando.slice(0, 10) >= f)).map(f => lunes_(f));
         return {
-          id: p.id, nombre: p.nombre, acudiente: p.acudiente, telefono: p.telefono, whatsapp: p.whatsapp, verificado: p.verificado, grupo: p.grupo,
+          id: p.id, nombre: p.nombre, acudiente: p.acudiente, telefono: p.telefono, whatsapp: p.whatsapp, grupo: p.grupo,
           estados: reuniones.map(r => m[r.id] || ''), racha: racha_(todas, m),
           cumple: ultima ? cumple_(p.nacimiento, estaSemana, sumar_(estaSemana, 6)) : cumple_(p.nacimiento, desde, hasta), proximo: cumple_(p.nacimiento, hoy, enUnAnio),
           nacio: p.nacimiento.slice(0, 4),
@@ -336,7 +336,6 @@ const ACCIONES = {
     const p = d.id ? persona_(yo, d.id) : { id: id_(), creado: ahora_(), grupo: '', activo: 'si' };
     const previo = [p.nombre, p.telefono, p.whatsapp, p.nacimiento].join('|');
     p.nombre = texto_(d.nombre, 120);
-    const antes = d.id ? internacional_(p.whatsapp || p.telefono) : '';
     p.telefono = telefono_(d.telefono);
     p.whatsapp = d.mismo === 'si' ? '' : telefono_(d.whatsapp);
     const otro = d.mismo === 'no' || !!p.whatsapp;
@@ -367,8 +366,6 @@ const ACCIONES = {
       revisarNumero_(p.telefono, otro ? /^[36]\d{9}$/ : /^3\d{9}$/, otro ? 'El celular debe tener 10 números.' : 'El celular debe tener 10 números y empezar por 3.');
       if (p.whatsapp) revisarNumero_(p.whatsapp, /^3\d{9}$/, 'El WhatsApp debe tener 10 números y empezar por 3.');
     }
-    const numero = internacional_(p.whatsapp || p.telefono);
-    if (numero !== antes) p.verificado = '';  // número nuevo: hay que verificarlo otra vez
     // Antes de guardar se compara con los ya inscritos. No se guarda nada hasta que alguien confirme que es otra persona.
     if (p.activo === 'si' && [p.nombre, p.telefono, p.whatsapp || '', p.nacimiento].join('|') !== previo) {
       const parecidas = parecidas_(p), igual = parecidas.some(x => x.igual) && !manda_(yo);
@@ -388,15 +385,6 @@ const ACCIONES = {
   parecidas: (yo, d) => {
     const p = { id: texto_(d.id, 60), nombre: texto_(d.nombre, 120), telefono: texto_(d.telefono, 40), whatsapp: texto_(d.whatsapp, 40), nacimiento: texto_(d.nacimiento, 10) }, parecidas = parecidas_(p);
     return { parecidas, bloqueada: !manda_(yo) && parecidas.some(x => x.igual) };
-  },
-
-  /** Resultado de escribirle al WhatsApp: si (funciona), no (no funciona) o vacío (sin verificar). */
-  verificar: (yo, d) => {
-    const p = persona_(yo, d.id);
-    if (!['si', 'no', ''].includes(d.estado)) error_('Estado de verificación no válido.');
-    p.verificado = d.estado;
-    escribir_('Personas', p);
-    return true;
   },
 
   /** Queda anotado que ya se le abrió el chat con el saludo, para no repetirlo. 'antes' es quien ya estaba inscrito y aún no lo ha recibido. */
@@ -1144,7 +1132,6 @@ function relato_(accion, yo, d) {
     case 'guardarPersona': { const a = d.id ? de('Personas', d.id) : null;
       return di('Niños', r => { if (!r || !r.id) return ''; if (!a) return `Inscribió a ${nom('Personas', r.id)}${r.grupo ? ' en ' + r.grupo : ''}`; const c = cambios(a, 'Personas'); return c && `Editó a ${a.nombre}: cambió ${c}`; }); }
     case 'eliminarPersona': return di('Niños', `Eliminó a ${nom('Personas', d.id)}`);
-    case 'verificar': return di('Niños', `Marcó el WhatsApp de ${nom('Personas', d.id)} como ${{ si: 'verificado', no: 'que no funciona' }[d.estado] || 'sin verificar'}`);
     case 'asignar': { const p = de('Personas', d.id); return p.grupo === d.grupo ? null : di('Niños', `Pasó a ${p.nombre} de ${grupo(p.grupo)} a ${grupo(d.grupo)}`); }
     case 'unirPersonas': return di('Niños', `Unió dos fichas: ${nom('Personas', d.sale)} pasó a ${nom('Personas', d.queda)}`);
     case 'noRepetidas': return di('Niños', `Dijo que ${nom('Personas', d.a)} y ${nom('Personas', d.b)} son niños distintos`);

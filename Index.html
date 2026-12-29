@@ -318,8 +318,6 @@ const conOjo = i => `<span class="ojo">${i}<button type="button" data-a="ojo" ar
 
 /* Contacto */
 const wa = (p, texto) => `https://wa.me/${intl(p.whatsapp || p.telefono)}?text=${encodeURIComponent(texto)}`;
-const VERIF = { si: ['A', '&#x2705; WhatsApp verificado'], no: ['F', '&#x274C; WhatsApp no funciona'], '': ['E', '&#x23F3; WhatsApp sin verificar'] };
-const tagWa = p => `<span class="tag ${VERIF[p.verificado || ''][0]}">${VERIF[p.verificado || ''][1]}</span>`;
 /* Primer nombre y primer apellido, para que un mensaje suene natural. "de la Rosa" cuenta como una sola palabra. */
 const SEGUNDOS = /^(alberto|alejandr[ao]|alexander|alfonso|andrea|andr[eé]s|[aá]ngel|[aá]ngela|antonio|armando|beatriz|camil[ao]|carlos|carolina|catalina|cecilia|cristina|daniel|daniela|david|de jes[uú]s|de los [aá]ngeles|del carmen|del pilar|del rosario|diego|eduardo|elena|emilio|enrique|esteban|esther|eugenia|felipe|fernand[ao]|francisco|fredy|gabriel|gabriela|guillermo|gustavo|in[eé]s|isaac|isabel|isabella|iv[aá]n|jaime|javier|jes[uú]s|johana|jorge|jos[eé]|juan|juli[aá]n|juliana|karina|laura|leonardo|liliana|lorena|luc[ií]a|luis|luisa|luz|manuel|manuela|marcela|margarita|mar[ií]a|marina|mariana|mariano|mario|mart[ií]n|mateo|mat[ií]as|mauricio|melissa|michell?e?|miguel|milena|m[oó]nica|natalia|nicol[aá]s|nicolle?|orlando|pablo|paola|patricia|paula|paulina|pedro|rafael|ram[oó]n|ra[uú]l|ricardo|roberto|rosa|samuel|santiago|sara|saray|sebasti[aá]n|sof[ií]a|stella|teresa|valentina|valeria|vanessa|ver[oó]nica|victoria|viviana|ximena|yolanda)$/i;
 const corto = n => {
@@ -331,15 +329,6 @@ const corto = n => {
 const sinSaludo = p => !p.bienvenida || p.bienvenida === 'antes';  // 'antes': ya estaba inscrita, pero nadie le ha escrito desde la app
 const llenar = (t, p) => t.replace(/\{(nombre|quien|grupo|acudiente)\}/g, (_, k) => ({ nombre: corto(p.nombre), acudiente: corto(p.acudiente || '') || 'familia', quien: corto(E.yo.nombre), grupo: E.config.grupo })[k]);
 const saludo = p => llenar(E.config.msgBienvenida, p);
-function formVerifica(p, nueva) {
-  E.ver1 = p;
-  const texto = sinSaludo(p) ? saludo(p) : llenar('¡Hola, {acudiente}! 👋 Soy {quien}, de {grupo}, donde asiste {nombre}. ¿Me confirmas que este es tu número de WhatsApp? ✅', p);
-  abrir(`<div class="conv" style="display:grid;gap:14px">${nueva ? '<p class="tag A" style="justify-self:start">Ficha guardada</p>' : ''}<h2>Verificar el WhatsApp de ${esc(p.acudiente || 'la familia')}</h2><p class="soft" style="margin:0">Contacto de ${esc(p.nombre)}</p>
-    <p>Número: <strong>${esc(p.whatsapp || p.telefono)}</strong></p>
-    <p>1. Toca el botón y envía el ${sinSaludo(p) ? 'saludo' : 'mensaje'} que sale escrito.</p><a class="btn wa" target="_blank" rel="noopener" href="${wa(p, texto)}"${sinSaludo(p) ? ' data-a="bienvenida"' : ''}>${icono('chat')}Abrir WhatsApp</a>
-    <p>2. Cuéntale a la app qué pasó.</p><div class="acc"><button data-a="verificado" data-v="si">&#x2705; Respondió, funciona</button><button data-a="verificado" data-v="no">&#x274C; No funciona</button><button data-a="${nueva ? 'cerrar' : 'volver'}">&#x23F3; Dejar para después</button></div>
-    <p class="soft chico">Si el número no tiene WhatsApp, el mismo WhatsApp te lo avisa al abrir el chat.</p></div>`);
-}
 /* La primera vez el chat se abre con el saludo; después, vacío para escribirle algo propio. */
 const botones = p => {
   if (!p.telefono) return '<span class="soft chico">Sin teléfono registrado</span>';
@@ -508,7 +497,7 @@ function verNombres() {
   const logro = k === 'F' && ps.length && ps.every(p => !p.pendiente)
     ? `<div class="vacio logro"><h2>&#x1F389; Todo al día</h2><p>Ya se contactó a la familia de todos los que faltaron.</p></div>` : '';
   abrir(`<div><div class="fila"><h2 class="crece"><span aria-hidden="true">${EMOJI[k]}</span> ${tituloT(k)}: ${ps.length}</h2><button data-a="cerrar">Cerrar</button></div><div id="nombres" style="margin-top:14px">${logro}${ps.length ? `<ul class="lista">${ps.map(p => `<li class="abre">${bicho(p.id)}<div class="quien"><button data-a="persona" data-id="${esc(p.id)}">${esc(p.nombre)}</button>
-      <div>${s.mes && s.reuniones.length ? `<span class="tag">Asistió a ${p.estados.filter(e => e === 'A').length} de ${p.estados.length}</span>` : s.reuniones.length > 1 ? p.estados.map((e, i) => `<span class="tag ${e}">${esc(nombreR(s.reuniones[i]))}: ${marca(e, s.reuniones[i])}</span>`).join('') : ''}${p.cumple ? `<span class="tag cu">&#x1F382; ${cumpleTxt(p.cumple)}</span>` : ''}${p.verificado === 'no' ? tagWa(p) : ''}</div></div><span class="soft" aria-hidden="true">&#x203A;</span></li>`).join('')}</ul>`
+      <div>${s.mes && s.reuniones.length ? `<span class="tag">Asistió a ${p.estados.filter(e => e === 'A').length} de ${p.estados.length}</span>` : s.reuniones.length > 1 ? p.estados.map((e, i) => `<span class="tag ${e}">${esc(nombreR(s.reuniones[i]))}: ${marca(e, s.reuniones[i])}</span>`).join('') : ''}${p.cumple ? `<span class="tag cu">&#x1F382; ${cumpleTxt(p.cumple)}</span>` : ''}</div></div><span class="soft" aria-hidden="true">&#x203A;</span></li>`).join('')}</ul>`
     : '<p class="soft">Nadie por ahora.</p>'}</div></div>`);
 }
 const mesTxt = f => fechaTxt(f, { month: 'long', year: 'numeric' });
@@ -547,8 +536,8 @@ function listaPersonas() {
   const ps = E.personas.filter(p => coincide(p, $('#buscap').value) && enGrupo(p) && ($('#inact').checked || p.activo === 'si'));
   $('#res').innerHTML = ps.length ? `<ul class="lista">${ps.map(p => `<li class="decurso"${conColor(colorG(p.grupo))}>${bicho(p.id)}<div class="quien"><button data-a="persona" data-id="${esc(p.id)}">${esc(p.nombre)}</button>
     <div class="chico soft">${edadDe(p) ? esc(edadDe(p)) + ' · ' : ''}<span class="chip">${esc(nombreG(p.grupo))}</span></div><div class="chico soft">${[p.acudiente, p.telefono].filter(Boolean).map(esc).join(' · ') || 'Sin datos de contacto'}</div>${CUIDA(p)}
-    ${p.activo === 'si' ? '' : '<span class="tag">Retirado</span>'}${p.activo === 'si' && !p.salud ? '<span class="tag E">Faltan datos de salud</span>' : ''}${p.activo === 'si' && fuera(p) ? '<span class="tag E">&#x1F388; Por su edad le toca otro curso</span>' : ''}${p.telefono && p.verificado !== 'si' ? tagWa(p) : ''}</div>
-    ${p.telefono && p.verificado !== 'si' ? `<button data-a="verificar" data-id="${esc(p.id)}">Verificar WhatsApp</button>` : ''}<button data-a="editar" data-id="${esc(p.id)}" aria-label="Editar a ${esc(p.nombre)}">Editar</button>
+    ${p.activo === 'si' ? '' : '<span class="tag">Retirado</span>'}${p.activo === 'si' && !p.salud ? '<span class="tag E">Faltan datos de salud</span>' : ''}${p.activo === 'si' && fuera(p) ? '<span class="tag E">&#x1F388; Por su edad le toca otro curso</span>' : ''}</div>
+    <button data-a="editar" data-id="${esc(p.id)}" aria-label="Editar a ${esc(p.nombre)}">Editar</button>
     ${manda() ? `<select class="grupop" data-asigna="${esc(p.id)}" aria-label="Curso de ${esc(p.nombre)}">${eligeG(p.grupo)}</select>` : ''}</li>`).join('')}</ul>`
     : `<div class="vacio"><h2>${E.personas.length ? 'Sin resultados' : 'Aún no hay niños inscritos'}</h2><p>${E.personas.length ? 'Prueba con otro nombre.' : 'Usa "Inscribir niño" para empezar.'}</p></div>`;
 }
@@ -738,7 +727,7 @@ function formPersona(p) {
     ${campo('telefono', 'Celular del acudiente', p.telefono, 'type="tel" required')}
     <fieldset><legend>¿Este es el mismo número de WhatsApp?</legend><label class="check"><input type="radio" name="mismo" id="c-mismo-si" value="si"${p.whatsapp ? '' : ' checked'}>Sí</label><label class="check"><input type="radio" name="mismo" id="c-mismo-no" value="no"${p.whatsapp ? ' checked' : ''}>No</label></fieldset>
     <div id="otrowa"${p.whatsapp ? '' : ' hidden'}>${campo('whatsapp', 'Número de WhatsApp', p.whatsapp, 'type="tel"' + (p.whatsapp ? ' required' : ''))}</div>
-    ${p.id && p.telefono ? `<div>${tagWa(p)}</div>` : ''}
+
     ${campo('direccion', 'Dirección', p.direccion, 'required')}
     <div class="dos">${campo('acudiente2', 'Nombre de otro contacto de emergencia (opcional)', p.acudiente2, 'maxlength="120"')}${campo('telefono2', 'Teléfono de ese contacto (opcional)', p.telefono2, 'type="tel"')}${parentesco('parentesco2', 'Parentesco de ese contacto (opcional)', p.parentesco2, '')}</div><p class="soft chico">Si es la mamá o el papá, elígelo aquí: son los únicos que pueden recoger sin el código.</p>`)}
     ${paso('&#x1F6E1;&#xFE0F;', 'Salud y salida', `${elige('alergias', '¿Tiene alergias o necesita algún cuidado de salud?', [['no', 'No, ninguno'], ['si', 'Sí']], cuida ? 'si' : p.salud ? 'no' : '')}
@@ -768,7 +757,7 @@ function pintaPersona(id, d) {
     <div class="acc"><button class="main" data-a="registrar" data-id="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Seguimiento</button>${admin() ? `<button class="peligro" data-a="borrar" data-que="eliminarPersona" data-id="${esc(p.id)}" data-txt="Sí, eliminar para siempre">Eliminar ficha</button>` : ''}</div>
     ${p.salud ? CUIDA(p) || '<span class="cuida bien">&#x1F49A; Sin alergias ni cuidados especiales</span>' : '<span class="cuida">Faltan los datos de salud</span>'}
     <div class="datos">${dato('Edad', edadDe(p))}${dato('Cumpleaños', corta(p.nacimiento))}${dato('Niño o niña', SEXO[p.sexo])}${dato('Curso', nombreG(p.grupo))}</div>
-    <h3>&#x1F46A; Su familia</h3><div>${tagWa(p)}</div>
+    <h3>&#x1F46A; Su familia</h3>
     <div class="datos">${dato('Acudiente', [p.acudiente, p.parentesco].filter(Boolean).join(', '))}${dato('Celular', p.telefono)}${dato('WhatsApp', p.whatsapp || 'El mismo celular')}${dato('Dirección', p.direccion)}${dato('Otro contacto de emergencia', [p.acudiente2, p.parentesco2, p.telefono2].filter(Boolean).join(', '))}${dato('También lo puede recoger', p.recogen)}</div>
     ${p.notas ? `<p style="white-space:pre-wrap">${esc(p.notas)}</p>` : ''}
     <div id="hist">${d.espera ? '<p class="soft">Cargando su historia…</p>' : historia()}</div></div>`, id);
@@ -1314,7 +1303,7 @@ const ENVIOS = {
     if (d.id) return;
     if (!g.grupo || !g.visible) return abrir(`<div style="display:grid;gap:14px"><h2>&#x2705; ${esc(d.nombre.trim())} ya tiene ficha</h2><p>${g.grupo ? `Quedó en <strong>${esc(g.grupo)}</strong>. Ese curso lo tiene otra persona del equipo, por eso no aparece en tu lista.`
       : `Quedó <strong>sin curso</strong>, porque todavía no hay uno para su edad. Cuando el administrador lo cree, la app se lo asigna.`}</p><button class="main" data-a="cerrar">Entendido</button></div>`);
-    aviso(txt + ` Quedó en ${g.grupo}.`); formVerifica({ id: g.id, nombre: d.nombre.trim(), acudiente: d.acudiente.trim(), telefono: d.telefono.trim(), whatsapp: d.mismo === 'no' ? d.whatsapp.trim() : '' }, true); },
+    aviso(txt + ` Quedó en ${g.grupo}.`); },
   'f-anula': async (d, f) => { const id = E.lista.reunion.id; await api('entregarNino', { reunion: id, persona: f.dataset.id, anular: true }); $('#dlg').close(); aviso('Entrega anulada.'); await alDia(id); },
   'f-trajo': async (d, f) => { const hs = new FormData(f).getAll('hor'); if (varios() && !hs.length) throw new Error('Elige a qué horario viene.'); const q = elegido(d), id = f.dataset.id, p = E.lista.personas.find(x => x.id === id), cola = E.cola; anotar([p], 'A', '', q, hs.join(','));
     // El código lo da el servidor: se espera a que quede guardado para mostrarlo ahí mismo.
@@ -1403,13 +1392,9 @@ const CLICS = {
   grupo: b => formGrupo(E.grupos.find(g => g.id === b.dataset.id)), verGrupo: async b => { E.grupo = b.dataset.id; E.deGrupos = true; await ir('personas'); scrollTo(0, 0); },
   filtro: b => { E.filtro = b.dataset.f; verNombres(); }, nombres: () => verNombres(),
   contacto: b => { $('#c-canal').value = b.dataset.canal; if (b.dataset.canal === 'WhatsApp' && sinSaludo(E.det)) return saludada(E.det); },
-  bienvenida: () => saludada(E.ver1),
   registrar: b => formSeg(b.dataset.id, b.dataset.nombre),
   persona: b => { E.deNombres = !!b.closest('#nombres'); return verPersona(b.dataset.id); }, nueva: () => formPersona(), editar: b => formPersona(E.personas.find(p => p.id === b.dataset.id)),
   verMes: b => { E.mesF = b.dataset.m; $('#hist').innerHTML = historia(); $(`.anio [data-m="${E.mesF}"]`).focus({ preventScroll: true }); $('#delmes').scrollIntoView({ block: 'nearest' }); },
-  verificar: b => formVerifica(E.personas.find(p => p.id === b.dataset.id)),
-  verificado: async b => { await api('verificar', { id: E.ver1.id, estado: b.dataset.v }); aviso(b.dataset.v === 'si' ? 'WhatsApp verificado.' : 'Anotado: ese WhatsApp no funciona. Pide el número correcto y edita la ficha.');
-    const id = $('#dlg').dataset.volver; if (id) await verPersona(id); else $('#dlg').close(); ir(E.vista); },
   cancelar: b => formCancelar(E.reuniones.find(r => r.id === b.dataset.id)), reactivar: async b => { await api('reactivarReunion', { id: b.dataset.id }); listo('Clase reactivada.'); },
   revisarR: b => formRevisar(E.asg.proximas.find(r => r.id === b.dataset.id)),
   cambioR: b => formRevisar(E.asg.proximas.find(r => r.id === b.dataset.id), true),

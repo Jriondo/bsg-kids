@@ -20,18 +20,18 @@ const { chromium } = require('playwright'), assert = require('assert');
     api('asignar', A, { id: x.id, grupo: x.grupo });
     // Un cambio a mano en la hoja se ve tras onEdit, y nunca se pierde al guardar otra cosa de la misma persona.
     api('personas', A); _hojas.Personas.getRange(x._f, 2, 1, 1); const f = fila_('Personas', { ...x, nombre: 'Escrita a mano' }); _hojas.Personas.getRange(x._f, 1, 1, f.length).setValues([f]);
-    o.vieja = nombre(api('personas', A)); api('verificar', A, { id: x.id, estado: 'si' }); o.conserva = leer_('Personas').find(q => q.id === x.id).nombre;
+    o.vieja = nombre(api('personas', A)); api('asignar', A, { id: x.id, grupo: x.grupo }); o.conserva = leer_('Personas').find(q => q.id === x.id).nombre;
     _hojas.Personas.getRange(x._f, 1, 1, f.length).setValues([fila_('Personas', x)]); onEdit(); o.edit = nombre(api('personas', A)) === x.nombre;
     // Una lectura que empezó antes de un guardado no deja su copia vieja como nueva.
-    api('personas', A); const v = _cache['V:Personas'], t0 = _cache['T:Personas:0']; api('verificar', A, { id: x.id, estado: 'no' }); _cache['T:Personas:0'] = t0; o.carrera = api('personas', A).datos.find(q => q.id === x.id).verificado; o.version = v !== _cache['V:Personas'];
-    api('verificar', A, { id: x.id, estado: x.verificado });
+    api('personas', A); const v = _cache['V:Personas'], t0 = _cache['T:Personas:0']; const salon = leer_('Grupos').find(g => g.id !== x.grupo).id; api('asignar', A, { id: x.id, grupo: salon }); _cache['T:Personas:0'] = t0; o.carrera = api('personas', A).datos.find(q => q.id === x.id).grupo === salon ? 'no' : 'vieja'; o.version = v !== _cache['V:Personas'];
+    api('asignar', A, { id: x.id, grupo: x.grupo });
     // Tablas grandes en varios trozos, y trozos perdidos.
     const m = 'ñ🙏"\\'.repeat(60); agregar_('Seguimientos', Array.from({ length: 300 }, (_, i) => ({ id: 'z' + i, persona: 'nadie', usuario: 'x', semana: '2020-01-06', cuando: '2020-01-06 10:00', nota: m }))); const lee = () => { olvidar_({}); return leer_('Seguimientos').filter(q => q.id[0] === 'z' && q.nota === m).length; };
     o.trozos = [lee(), Object.keys(_cache).filter(k => k.startsWith('T:Seguimientos')).length]; viajes = 0; o.trozos.push(lee(), viajes <= 1); delete _cache['T:Seguimientos:2']; o.trozos.push(lee()); borrar_('Seguimientos', q => q.id[0] === 'z');
     // Con la memoria de Google caída, sigue leyendo la hoja.
     const gc = CacheService.getScriptCache; olvidar_({}); CacheService.getScriptCache = () => ({ getAll() { throw new Error('caída'); }, putAll() { throw new Error('caída'); }, put() { throw new Error('caída'); } }); o.caida = leer_('Personas').length === real.length; CacheService.getScriptCache = gc;
     // Pedir de paso una pantalla no salta permisos.
-    o.permiso = [api('verificar', J, { id: api('personas', J).datos[0].id, estado: 'si' }, ['usuarios', {}]).luego, api('verificar', J, { id: api('personas', J).datos[0].id, estado: 'si' }, ['informe', {}]).luego, api('semana', 'x', {}, ['personas', {}]).luego].every(q => q === undefined);
+    o.permiso = [api('bienvenida', J, { id: api('personas', J).datos[0].id }, ['usuarios', {}]).luego, api('bienvenida', J, { id: api('personas', J).datos[0].id }, ['informe', {}]).luego, api('semana', 'x', {}, ['personas', {}]).luego].every(q => q === undefined);
     // Al desactivar a un usuario, su sesión se cierra enseguida aunque sus datos estén en la copia rápida.
     const ju = api('usuarios', A).datos.usuarios.find(u => u.usuario === 'julian'); api('personas', J); api('guardarUsuario', A, { ...ju, activo: false }); o.cierra = api('personas', J).sesion; api('guardarUsuario', A, { ...ju, activo: true });
     return o; });
