@@ -15,6 +15,7 @@ const TABLAS = {
   Asignaciones: ['reunion', 'funcion', 'quienes', 'novedades'],  // quienes: u:id (usuario), p:id (persona inscrita) o t:nombre (otro), separados por coma. novedades: por cada uno, si cumplió, por qué no y a quién reemplaza
   Seguimientos: ['id', 'persona', 'usuario', 'semana', 'cuando', 'canal', 'resultado', 'nota', 'motivo'],
   Material: ['id', 'reunion', 'grupo', 'tipo', 'titulo', 'enlace', 'archivo', 'peso', 'usuario', 'nombre', 'cuando'],  // apoyo para los maestros. reunion vacía: sirve para todas las clases; grupo vacío: para todos los cursos; tipo: pdf, doc, docx o video; archivo: id en Google Drive; nombre: quién lo subió
+  Planes: ['reunion', 'grupo', 'tema', 'versiculo', 'actividades', 'maestro', 'nombre', 'cuando'],  // cronograma: qué se da en cada clase y curso; maestro: id de quien la da; nombre: quién lo escribió
   Historial: ['cuando', 'quien', 'tipo', 'que']  // quién cambió qué. Dice qué datos cambiaron, no los datos mismos
 };
 const CONFIG_INICIAL = {
@@ -36,13 +37,13 @@ const MOTIVOS = ['', 'Saber cómo está', 'Salud', 'Familia', 'Comportamiento', 
 const SOLO_ADMIN = ['guardarReunion', 'cancelarReunion', 'reactivarReunion', 'eliminarReunion', 'eliminarPersona', 'eliminarUsuario', 'asignar', 'usuarios', 'guardarGrupo', 'eliminarGrupo', 'guardarAsignaciones', 'revisarAsignaciones',
   'guardarUsuario', 'rechazarUsuario', 'restablecerClave', 'guardarConfig', 'programarMes', 'guardarApariencia', 'subirListado', 'revisarListado', 'repetidas', 'unirPersonas', 'noRepetidas', 'informe', 'copias', 'copiarAhora', 'historial'];
 // Asistente: solo pasa la lista de sus cursos; no inscribe ni ve fichas. Todo lo que no esté aquí se le niega, también lo que se agregue después.
-const DE_ASISTENCIA = ['inicio', 'precarga', 'salir', 'cambiarClave', 'reuniones', 'asistencia', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'material', 'abrirMaterial', 'fotos', 'miFoto', 'misDatos'];
+const DE_ASISTENCIA = ['inicio', 'precarga', 'salir', 'cambiarClave', 'reuniones', 'asistencia', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'cronograma', 'material', 'abrirMaterial', 'fotos', 'miFoto', 'misDatos'];
 function permiso_(yo, accion) {
   if (SOLO_ADMIN.includes(accion) && yo.rol !== 'admin') error_('Solo el administrador puede hacer esto.');
   if (yo.rol === 'asistencia' && !DE_ASISTENCIA.includes(accion)) error_('Tu usuario es solo para pasar lista.');
 }
 const ESCRIBEN = SOLO_ADMIN.filter(a => !['revisarListado', 'repetidas', 'informe', 'copias', 'historial'].includes(a))
-  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
+  .concat(['guardarPersona', 'verificar', 'bienvenida', 'guardarAsistencia', 'entregarNino', 'codigoNino', 'guardarPlan', 'guardarMaterial', 'quitarMaterial', 'guardarSeguimiento', 'cambiarClave', 'miFoto', 'misDatos']);
 
 /* ---------- Copias de seguridad ---------- */
 
@@ -176,7 +177,7 @@ function api(accion, token, datos, luego) {
   r.ms = Date.now() - inicio; r.v = VERSION;
   return r;
 }
-const LUEGO = ['semana', 'personas', 'reuniones', 'asignaciones', 'usuarios'];
+const LUEGO = ['semana', 'personas', 'reuniones', 'cronograma', 'asignaciones', 'usuarios'];
 
 function una_(accion, token, datos) {
   let candado = null;
@@ -684,6 +685,7 @@ const ACCIONES = {
     const r = buscar_('Reuniones', d.id);
     borrar_('Asistencia', x => x.reunion === r.id);
     borrar_('Asignaciones', x => x.reunion === r.id);
+    borrar_('Planes', x => x.reunion === r.id);
     // El material no se pierde con la clase: queda para todas las del curso.
     leer_('Material').filter(m => m.reunion === r.id).forEach(m => { m.reunion = ''; escribir_('Material', m); });
     borrar_('Reuniones', x => x.id === r.id);
@@ -816,6 +818,7 @@ const ACCIONES = {
     leer_('Usuarios').forEach(u => ponerGrupo_(u, g.id, false));
     borrar_('Grupos', x => x.id === g.id); ponerFoto_(g.id, '');
     leer_('Material').filter(m => m.grupo === g.id).forEach(botar_); borrar_('Material', m => m.grupo === g.id);
+    borrar_('Planes', x => x.grupo === g.id);
     ubicar_();
     return true;
   },
@@ -904,7 +907,7 @@ const ACCIONES = {
     c.auto = { dia: [...new Set(String(d.autoDia || '').split(','))].filter(x => /^[0-6]$/.test(x)).sort().join(), nombre: texto_(d.autoNombre, 80) || CONFIG_INICIAL.auto.nombre };
     if (c.auto.dia !== antes.dia) {
       // Cambió el día: se retiran las próximas que nadie ha usado y se vuelve a contar desde hoy. Los meses ya programados no se tocan.
-      const usadas = leer_('Asistencia').concat(leer_('Asignaciones'), leer_('Material')).map(a => a.reunion);
+      const usadas = leer_('Asistencia').concat(leer_('Asignaciones'), leer_('Material'), leer_('Planes')).map(a => a.reunion);
       borrar_('Reuniones', r => r.auto === 'si' && r.nombre === antes.nombre && r.fecha > hoy_() && !usadas.includes(r.id) && !(meses || {})[r.fecha.slice(0, 7)]);
       ponProp_('AUTO_HASTA', sumar_(hoy_(), -1));
     } else if (c.auto.nombre !== antes.nombre) {
@@ -920,7 +923,7 @@ const ACCIONES = {
     const mes = String(d.mes || ''), hoy = hoy_(), este = hoy.slice(0, 7), dias = [...new Set((Array.isArray(d.dias) ? d.dias : []).map(String))].sort();
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes) || mes < este || mes > Number(este.slice(0, 4)) + 1 + '-12') error_('Elige un mes desde el actual hasta diciembre del próximo año.');
     if (!dias.length || !dias.every(x => /^[0-6]$/.test(x))) error_('Marca al menos un día de la semana.');
-    const c = config_(), rs = leer_('Reuniones'), delMes = rs.filter(r => r.fecha.slice(0, 7) === mes), usadas = leer_('Asistencia').concat(leer_('Asignaciones'), leer_('Material')).map(a => a.reunion);
+    const c = config_(), rs = leer_('Reuniones'), delMes = rs.filter(r => r.fecha.slice(0, 7) === mes), usadas = leer_('Asistencia').concat(leer_('Asignaciones'), leer_('Material'), leer_('Planes')).map(a => a.reunion);
     // Sobran las automáticas de otros días. Las que ya se usaron, se movieron, se cancelaron o tienen otro nombre se respetan.
     const sobran = delMes.filter(r => r.auto === 'si' && r.nombre === c.auto.nombre && r.fecha > hoy && !r.antes && !r.cancelada && !dias.includes(diaSemana_(r.fecha)));
     const quitar = sobran.filter(r => !usadas.includes(r.id)).map(r => r.id), hay = rs.flatMap(r => [r.fecha, r.antes]), nuevas = [];
@@ -931,6 +934,31 @@ const ACCIONES = {
     c.meses = Object.fromEntries(Object.entries(c.meses || {}).filter(([m]) => m >= este).concat([[mes, dias]]));
     guardaConfig_(c);
     return { config: c, creadas: nuevas.length, quitadas: quitar.length, quedan: sobran.filter(r => usadas.includes(r.id)).map(r => r.fecha) };
+  },
+
+  /** Cronograma de un mes: las fechas de clase y, por cada curso de quien pregunta, qué se va a dar. */
+  cronograma: (yo, d) => {
+    const mes = String(d.mes || hoy_().slice(0, 7)), hoy = hoy_(), mat = material_(yo), planes = {}, gente = {};
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) error_('Elige un mes.');
+    const us = leer_('Usuarios'), cursos = grupos_(yo).map(g => ({ id: g.id, nombre: g.nombre, color: g.color, maestros: maestrosDe_(us, g.id) }));
+    us.forEach(u => { gente[u.id] = u.nombre; });
+    leer_('Planes').forEach(p => { if (cursos.some(g => g.id === p.grupo)) (planes[p.reunion] = planes[p.reunion] || {})[p.grupo] = { tema: p.tema, versiculo: p.versiculo, actividades: p.actividades, maestro: p.maestro, quien: gente[p.maestro] || '' }; });
+    return { mes, cursos, clases: leer_('Reuniones').filter(r => r.fecha.slice(0, 7) === mes).sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(r => { const suyo = mat.filter(m => !m.reunion || m.reunion === r.id), n = {};
+      cursos.forEach(g => { n[g.id] = suyo.filter(m => !m.grupo || m.grupo === g.id).length; });
+      return Object.assign(limpio_(r), { horas: horasDe_(r), cuando: r.fecha === hoy ? 0 : r.fecha > hoy ? 1 : -1, planes: planes[r.id] || {}, material: n }); }) };
+  },
+
+  /** El plan de un curso en una clase. Si se deja todo vacío, se quita. */
+  guardarPlan: (yo, d) => {
+    const r = buscar_('Reuniones', d.reunion), grupo = String(d.grupo || ''), es = p => p.reunion === r.id && p.grupo === grupo;
+    if (r.cancelada) error_('Esta clase está cancelada.');
+    if (!grupos_(yo).some(g => g.id === grupo)) error_('Solo puedes planear las clases de tus cursos.');
+    const p = leer_('Planes').find(es) || { reunion: r.id, grupo }, maestro = String(d.maestro || '');
+    if (maestro && maestro !== p.maestro && !maestrosDe_(leer_('Usuarios'), grupo).some(m => m.id === maestro)) error_('Ese maestro no es de este curso.');
+    Object.assign(p, { tema: texto_(d.tema, 160), versiculo: texto_(d.versiculo, 160), actividades: texto_(d.actividades, 2000), maestro, nombre: yo.nombre, cuando: ahora_() });
+    if (!p.tema && (p.versiculo || p.actividades || p.maestro)) error_('Escribe el tema de la clase.');
+    if (p.tema) escribir_('Planes', p); else borrar_('Planes', es);
+    return true;
   },
 
   /** Material de apoyo de una clase: el de ese día y el que sirve para todas. Cada quien ve el de sus cursos. */
@@ -1085,6 +1113,7 @@ function relato_(accion, yo, d) {
     case 'eliminarGrupo': return di('Equipo y cursos', `Borró el curso ${grupo(d.id)}`);
     case 'guardarReunion': { const a = d.id ? de('Reuniones', d.id) : null; return di('Clases', () => { const n = { nombre: texto_(d.nombre, 80), fecha: d.fecha }; return !a ? `Creó la clase ${dia(n)}` : a.fecha !== d.fecha ? `Pasó la clase ${dia(a)} al ${fechaCorta_(d.fecha)}` : a.nombre !== n.nombre ? `Cambió el nombre de la clase ${dia(a)} a ${n.nombre}` : ''; }); }
     case 'cancelarReunion': return di('Clases', `Canceló la clase ${dia(de('Reuniones', d.id))}: ${texto_(d.motivo, 300)}`);
+    case 'guardarPlan': return di('Clases', `${texto_(d.tema, 160) ? 'Planeó' : 'Quitó el plan de'} ${dia(de('Reuniones', d.reunion))} (${grupo(d.grupo)})${texto_(d.tema, 160) ? ': ' + texto_(d.tema, 160) : ''}`);
     case 'guardarMaterial': return di('Clases', `Subió material para ${d.siempre ? 'todas las clases' : dia(de('Reuniones', d.reunion))} (${d.grupo ? grupo(d.grupo) : 'todos los cursos'}): ${texto_(d.titulo, 120)}`);
     case 'quitarMaterial': { const m = de('Material', d.id); return di('Clases', `Quitó el material ${m.titulo} (${m.grupo ? grupo(m.grupo) : 'todos los cursos'})`); }
     case 'reactivarReunion': return di('Clases', `Reactivó la clase ${dia(de('Reuniones', d.id))}`);
@@ -1280,6 +1309,7 @@ function llaveNombre_(n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g,
 const CARPETA_MATERIAL = 'Material de apoyo de BSG KIDS', MAX_ARCHIVO = 10 * 1024 * 1024, MAX_MATERIAL = 2000;
 // firma: cómo empieza de verdad cada tipo de archivo, ya en base64
 const ARCHIVOS = { pdf: { mime: 'application/pdf', firma: 'JVBER' }, doc: { mime: 'application/msword', firma: '0M8R4' }, docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', firma: 'UEsDB' } };
+function maestrosDe_(us, grupo) { return us.filter(u => u.activo === 'si' && u.rol !== 'asistencia' && misGrupos_(u).includes(grupo)).map(u => ({ id: u.id, nombre: u.nombre })); }
 function material_(yo) { const mios = misGrupos_(yo); return leer_('Material').filter(m => yo.rol === 'admin' || !m.grupo || mios.includes(m.grupo)); }
 function quitaMaterial_(yo, m) { return yo.rol === 'admin' || yo.rol !== 'asistencia' && m.usuario === yo.id; }
 function archivoDe_(m) { return (m.titulo.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Material') + '.' + m.tipo; }
@@ -1570,7 +1600,7 @@ function olvidar_(m) { MEMO_ = Object.assign({ tablas: {}, hojas: {}, cambiadas:
  * Cada hoja tiene una versión (V:hoja). Al guardar cambia la versión y la copia anterior deja de servir. La versión se mira antes de leer la hoja,
  * así una lectura que coincida con un guardado nunca deja una copia vieja como si fuera nueva.
  */
-const EN_CACHE = ['Personas', 'Usuarios', 'Grupos', 'Reuniones', 'Asistencia', 'Asignaciones', 'Seguimientos', 'Material'], TROZO = 90000;
+const EN_CACHE = ['Personas', 'Usuarios', 'Grupos', 'Reuniones', 'Asistencia', 'Asignaciones', 'Seguimientos', 'Material', 'Planes'], TROZO = 90000;
 function olvidarCache_() { CacheService.getScriptCache().removeAll(EN_CACHE.map(t => 'V:' + t)); }
 function cambio_(t) { delete MEMO_.tablas[t]; MEMO_.cache = null; if (MEMO_.enApi) MEMO_.cambiadas[t] = true; else publicar_([t]); }
 function publicar_(ts) {
@@ -1607,7 +1637,7 @@ function prop_(k) { const p = MEMO_.props = MEMO_.props || PropertiesService.get
 function ponProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k, v); MEMO_.props = null; }
 /** Una hoja que llegó con una versión nueva de la app se crea sola la primera vez que se necesita. */
 function nueva_(t) {
-  if (t !== 'Material' || !MEMO_.libro.getSheetByName('Grupos')) return null;
+  if (!['Material', 'Planes'].includes(t) || !MEMO_.libro.getSheetByName('Grupos')) return null;
   try { const h = MEMO_.libro.insertSheet(t); h.setFrozenRows(1); h.getRange(1, 1, 1, TABLAS[t].length).setValues([TABLAS[t]]).setFontWeight('bold'); return h; }
   catch (e) { return MEMO_.libro.getSheetByName(t); }  // otra persona la creó en ese mismo momento
 }

@@ -135,6 +135,7 @@ dialog{border-radius:32px}
 .pasop{margin-top:6px;font-size:15px}.pasop.otro{padding:6px 12px;border-radius:14px;background:var(--f);color:var(--ftx);font-weight:700}
 .codigo{font:800 clamp(44px,14vw,64px)/1.1 var(--f2);letter-spacing:.06em;text-align:center;background:var(--act);color:var(--acttx);border-radius:26px;padding:20px 8px;user-select:all}#c-codigo{font:800 30px/1.2 var(--f1);letter-spacing:.18em;text-align:center}
 .pila{display:grid;gap:12px;align-content:start}fieldset.recogen{display:block}#recogen{display:grid;gap:10px;margin-bottom:12px}.recoge{display:flex;gap:8px;align-items:center}.recoge input{flex:1;min-width:0;margin:0}.otror{width:100%;border-style:dashed}.recoge button{flex:none;min-width:48px;padding:0 12px}
+.mesc{margin:14px 0;justify-content:center;flex-wrap:nowrap}.mesc h2{flex:1 1 0;min-width:0;text-align:center;margin:0}.mesc h2::first-letter,.clase h2::first-letter{text-transform:uppercase}.mesc button{min-width:52px}.clase{margin-top:16px}.tema{display:block;font-size:18px;margin-top:8px}.activ{white-space:pre-line;overflow-wrap:anywhere}.yafue{margin-top:16px}.yafue summary{cursor:pointer;font-weight:700;padding:12px 4px}
 .mat{align-items:flex-start}.matt{font-size:30px;line-height:1.2}#material .lista{margin-top:8px}
 .horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.horas button{border-radius:22px;align-content:start;text-align:left;display:grid;gap:2px;padding:12px 16px;font-weight:400}.horas b{font-size:18px}.horas [aria-pressed=true]{background:var(--act);color:var(--acttx)}.horas .tarde{color:var(--error);font-weight:700}.chip.hora{background:#e4dcff}
 .horarios{display:grid;gap:10px;margin-top:8px}.horarios div{display:flex;gap:8px;align-items:center}.horarios input{flex:1 1 0;min-width:0}.horarios input{padding-inline:10px}.diac{margin-top:10px;flex:1 1 100%}.diac>div{margin:0 0 14px}.diac button,.masH{margin-top:8px}
@@ -176,7 +177,7 @@ const admin = () => E.yo.rol === 'admin';
 const deLista = () => E.yo.rol === 'asistencia';  // asistente: solo pasa la lista de sus cursos
 
 /* Lo ya consultado se guarda en la memoria de la página (nunca en el celular) para mostrarlo al instante mientras llega lo nuevo. Al guardar algo se descarta. */
-const SOLO_LEE = ['material', 'abrirMaterial', 'inicio', 'precarga', 'semana', 'personas', 'fotos', 'persona', 'reuniones', 'asistencia', 'asignaciones', 'usuarios', 'copias', 'parecidas', 'repetidas', 'revisarListado', 'informe', 'historial'];
+const SOLO_LEE = ['cronograma', 'material', 'abrirMaterial', 'inicio', 'precarga', 'semana', 'personas', 'fotos', 'persona', 'reuniones', 'asistencia', 'asignaciones', 'usuarios', 'copias', 'parecidas', 'repetidas', 'revisarListado', 'informe', 'historial'];
 const memoria = { datos: new Map(), vez: 0 };
 const llave = (accion, datos) => accion + JSON.stringify(datos || {});
 const SIN_LUEGO = ['login', 'registrar', 'salir', 'cambiarClave', 'bienvenida', 'guardarConfig', 'guardarApariencia', 'copiarAhora'];
@@ -304,6 +305,7 @@ const reducir = archivo => new Promise((ok, mal) => { const i = new Image(), u =
 const ICONO = {
   semana: '<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>', personas: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-9 14-9 14 0M16 4a4 4 0 0 1 0 8M19 14q3 2 3 7"/>',
   reuniones: '<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>', usuarios: '<circle cx="8" cy="15" r="5"/><path d="M12 11l8-8M16 7l3 3"/>', ajustes: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="none"/><circle cx="15" cy="17" r="3" fill="none"/>',
+  clases: '<path d="M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14"/>',
   asignaciones: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/>',
   atras: '<path d="M20 12H4M11 5l-7 7 7 7"/>', ver: '<path d="M2 12q4-7 10-7t10 7q-4 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>', nover: '<path d="M2 12q4-7 10-7t10 7q-4 7-10 7T2 12zM4 3l16 18"/><circle cx="12" cy="12" r="3"/>',
   chat: '<path d="M4 20l1.5-4.5A8.5 8.5 0 1 1 9 19z"/>', tel: '<path d="M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z"/>' };
@@ -392,8 +394,8 @@ async function iniciar(listo1) {
 }
 function marco() {
   aplicar(E.config.apariencia);
-  const v = [['semana', 'Esta semana', 'Semana'], ['personas', 'Niños'], ['reuniones', 'Pasar lista', 'Lista'], ['asignaciones', 'Equipo del día', 'Equipo']];  // el tercero es el nombre corto para el celular
-  if (deLista()) v.splice(0, 4, v[2]);
+  const v = [['semana', 'Esta semana', 'Semana'], ['personas', 'Niños'], ['reuniones', 'Pasar lista', 'Lista'], ['clases', 'Clases'], ['asignaciones', 'Equipo del día', 'Equipo']];  // el tercero es el nombre corto para el celular
+  if (deLista()) v.splice(0, 5, v[2], v[3]);
   if (admin()) v.push(['usuarios', 'Cursos y equipo', 'Cursos'], ['ajustes', 'Ajustes']);
   $('#app').innerHTML = `<header class="top${admin() ? ' jefe' : ''}"><div class="in"><span class="marca"><span class="sol" aria-hidden="true">&#x1F308;</span>${E.config.grupo.length < 16 ? letras(E.config.grupo, true) : esc(E.config.grupo)}</span>
     ${admin() ? '<button data-a="ir" data-v="informes">Informes</button>' : ''}<button data-a="miclave" class="yo">${avatar(E.yo.id, E.yo.nombre)}Mi cuenta</button><button data-a="salir">Salir</button>
@@ -403,7 +405,7 @@ function marco() {
 const VISTAS = {};
 let turno = 0;
 /* Lo que pide cada pantalla que puede abrirse de memoria. */
-const PIDE = { semana: () => [['semana', { fecha: E.fecha, periodo: E.periodo }]], personas: () => [['personas']], reuniones: () => [['reuniones']], asignaciones: () => [['asignaciones']], usuarios: () => [['usuarios']] };
+const PIDE = { semana: () => [['semana', { fecha: E.fecha, periodo: E.periodo }]], personas: () => [['personas']], reuniones: () => [['reuniones']], clases: () => [['cronograma', { mes: mesC() }]], asignaciones: () => [['asignaciones']], usuarios: () => [['usuarios']] };
 const precargar = async () => { const t = E.token, vez = memoria.vez; try { const d = await api('precarga', null, true);
   if (t !== E.token || vez !== memoria.vez) return; const { listas, ...resto } = d;
   Object.keys(resto).filter(k => resto[k]).forEach(k => recordar(k, null, resto[k])); listas.forEach(l => recordar('asistencia', { reunion: l.reunion.id }, l)); } catch {} };
@@ -827,7 +829,7 @@ function formProgramar(mes) {
   if (!meses.includes(mes)) mes = meses.find(m => !listos[m]) || meses[0];
   abrir(`<form id="f-programar"><h2>&#x1F4C6; Programar un mes</h2><div class="mesanio"><label>Mes<select id="c-mesP" name="mes"></select></label><label>Año<select id="c-anioP" name="anio">${[y, y + 1].map(a => `<option${+mes.slice(0, 4) === a ? ' selected' : ''}>${a}</option>`).join('')}</select></label></div>
     <fieldset id="diasP"><legend>¿Qué día o días se reúnen?</legend>${SEMANA.map(i => `<label class="check"><input type="checkbox" name="dias" value="${i}"><span>${DIAS[i][0].toUpperCase() + DIAS[i].slice(1)}</span></label>`).join('')}</fieldset>
-    <p class="nov" id="fechasP" role="status"></p><p class="soft chico">Si quitas un día, se borran sus clases de ese mes que nadie ha usado. Las que ya tienen asignaciones o asistencia se quedan.</p>${pie('Crear las fechas')}</form>`);
+    <p class="nov" id="fechasP" role="status"></p><p class="soft chico">Si quitas un día, se borran sus clases de ese mes que nadie ha usado. Las que ya tienen asignaciones, tema, material o asistencia se quedan.</p>${pie('Crear las fechas')}</form>`);
   ponMeses(mes.slice(5));
 }
 function marcaMes() { const d = diasMes(elMesP()); document.querySelectorAll('#diasP input').forEach(i => { i.checked = d.includes(i.value); }); verFechasP(); }
@@ -836,34 +838,66 @@ function verFechasP() {
   for (let n = 1; n <= new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(); n++) { const f = `${m}-${String(n).padStart(2, '0')}`; if (f >= E.hoy && d.includes(String(new Date(f + 'T00:00:00Z').getUTCDay()))) fs.push(fechaTxt(f, { weekday: 'short', day: 'numeric' })); }
   $('#fechasP').textContent = !d.length ? 'Marca al menos un día.' : fs.length ? `${fs.length} ${fs.length === 1 ? 'fecha' : 'fechas'}: ${fs.join(' · ')}` : 'Ya no quedan esos días en este mes.';
 }
+/* Clases: el cronograma del mes. En cada fecha, qué da cada curso, quién y con qué actividades. */
+const mesC = () => E.mesC || E.hoy.slice(0, 7);
+const otroMes = (m, n) => { const d = new Date(m + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+VISTAS.clases = async () => { E.cro = await api('cronograma', { mes: mesC() }); E.reuniones = E.cro.clases; return pintaClases; };
+function pintaClases() {
+  const { mes, cursos, clases } = E.cro, ver = cursos.some(g => g.id === E.aula) ? cursos.filter(g => g.id === E.aula) : cursos, puede = !deLista();
+  const curso = (r, g) => { const p = r.planes[g.id], n = r.material[g.id];
+    return `<li class="decurso plan"${conColor(g.color)}><div class="quien"><span class="chip">${esc(g.nombre)}</span>${p ? `<strong class="tema">${esc(p.tema)}</strong>${p.versiculo ? `<div>&#x1F4D6; ${esc(p.versiculo)}</div>` : ''}${p.actividades ? `<div class="activ">&#x270F;&#xFE0F; ${esc(p.actividades)}</div>` : ''}${p.quien ? `<div class="soft">La da ${esc(p.quien)}</div>` : ''}` : '<div class="soft">Sin tema todavía</div>'}</div>
+      <div class="acc">${puede ? `<button${p || r.cuando < 0 ? '' : ' class="main"'} data-a="plan" data-id="${esc(r.id)}" data-g="${esc(g.id)}">${p ? 'Editar tema' : 'Poner tema'}</button>` : ''}${n || puede ? `<button data-a="material" data-id="${esc(r.id)}" data-g="${esc(g.id)}">&#x1F4CE; ${n ? `Actividades (${n})` : 'Subir actividades'}</button>` : ''}</div></li>`; };
+  const clase = r => `<section class="cuadro clase"><div class="fila"><h2 class="crece">${fechaTxt(r.fecha)}<span class="sub">${esc(r.nombre)}${susHorarios(r) ? '. ' + susHorarios(r) : ''}</span></h2>${r.cuando === 0 ? '<span class="tag A">Hoy</span>' : ''}${admin() ? `<button data-a="reunion" data-id="${esc(r.id)}">Cambiar fecha</button>` : ''}</div>
+    ${r.cancelada || r.antes ? `<p class="nov">${novedad(r)}</p>` : ''}${r.cancelada ? '' : `<ul class="lista">${ver.map(g => curso(r, g)).join('')}</ul>`}</section>`;
+  const van = clases.filter(r => r.cuando >= 0), ya = clases.filter(r => r.cuando < 0), planes = clases.some(r => !r.cancelada);
+  $('#vista').innerHTML = `<div class="fila"><h1 class="crece">Clases</h1>${admin() ? `<button data-a="reunion">Nueva clase</button>${mes >= E.hoy.slice(0, 7) ? `<button data-a="programar" data-mes="${mes}">Programar fechas</button>` : ''}` : ''}</div>
+    <div class="fila mesc"><button data-a="mesC" data-n="-1" aria-label="Mes anterior">&#x25C0;</button><h2 class="crece" id="mesc">${mesTxt(mes + '-01')}</h2><button data-a="mesC" data-n="1" aria-label="Mes siguiente">&#x25B6;</button></div>
+    ${cursos.length > 1 || planes && cursos.length ? `<div class="fila">${cursos.length > 1 ? `<select class="crece" id="aula" aria-label="Ver un curso"><option value="">Todos los cursos</option>${cursos.map(g => `<option value="${esc(g.id)}"${g.id === E.aula ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select>` : ''}${planes ? '<button data-a="pdfC">Descargar cronograma</button>' : ''}</div>` : ''}
+    ${!cursos.length ? `<div class="vacio"><h2>Todavía no hay cursos</h2><p>${admin() ? 'Créalos en Cursos y equipo.' : 'Pídele al administrador que te asigne uno.'}</p></div>`
+      : !clases.length ? `<div class="vacio"><h2>No hay clases en ${mesTxt(mes + '-01')}</h2><p>${admin() ? mes >= E.hoy.slice(0, 7) ? 'Toca "Programar fechas" y elige los días de la semana: la app crea todas las fechas del mes.' : 'Ese mes ya pasó.' : 'El administrador todavía no ha programado este mes.'}</p></div>`
+      : `${ya.length ? `<details class="yafue"${van.length ? '' : ' open'}><summary>Clases que ya pasaron (${ya.length})</summary>${ya.map(clase).join('')}</details>` : ''}${van.map(clase).join('')}`}`;
+}
+function formPlan(id, g) {
+  const r = E.cro.clases.find(x => x.id === id), c = E.cro.cursos.find(x => x.id === g), p = r.planes[g] || {}, ms = c.maestros.some(m => m.id === p.maestro) || !p.maestro ? c.maestros : [...c.maestros, { id: p.maestro, nombre: p.quien || 'Usuario anterior' }];
+  abrir(`<form id="f-plan" novalidate data-r="${esc(id)}" data-g="${esc(g)}"><div><h2>${esc(c.nombre)}</h2><p class="soft">${fechaTxt(r.fecha)}</p></div>${campo('tema', 'Tema de la clase', p.tema, 'maxlength="160" placeholder="Por ejemplo: Moisés cruza el mar"')}${campo('versiculo', 'Versículo o cita bíblica (opcional)', p.versiculo, 'maxlength="160" placeholder="Por ejemplo: Éxodo 14:21"')}
+    <label>Actividades (opcional)<textarea id="c-actividades" name="actividades" maxlength="2000" placeholder="Por ejemplo: canción, historia, dibujo del mar y juego">${esc(p.actividades)}</textarea></label>
+    ${ms.length ? elige('maestro', '¿Quién da la clase? (opcional)', ms.map(m => [m.id, m.nombre]), p.maestro, '') : ''}<p class="soft chico">Los archivos y videos se suben con el botón Actividades.</p>${pie('Guardar')}</form>`);
+}
+function pdfClases() {
+  const { mes, cursos, clases } = E.cro, ver = cursos.some(g => g.id === E.aula) ? cursos.filter(g => g.id === E.aula) : cursos, vivas = clases.filter(r => !r.cancelada), total = vivas.length * ver.length, con = vivas.reduce((n, r) => n + ver.filter(g => r.planes[g.id]).length, 0);
+  const tablas = ver.map(g => ({ nombre: g.nombre, columnas: [['Fecha', 11, 'f'], ['Horario', 14], ['Tema', 22], ['Versículo', 15], ['Actividades', 34], ['Maestro', 14]], filas: vivas.map(r => { const p = r.planes[g.id] || {}; return [r.fecha, r.horas.map(horaTxt).join(' y '), p.tema || 'Sin tema', p.versiculo || '', p.actividades || '', p.quien || '']; }) }));
+  bajar([hacerPdf({ titulo: 'Cronograma de clases', periodo: mesTxt(mes + '-01'), generado: E.hoy, canceladas: clases.filter(r => r.cancelada).map(r => `${diaMes(r.fecha)}: ${r.cancelada}`), resumen: [['Clases del mes', String(vivas.length)], ['Temas listos', String(con)], ['Temas por escribir', String(total - con)]], tablas }, E.config.grupo)], 'application/pdf', `Cronograma-${mes}.pdf`);
+  aviso('Cronograma listo. Búscalo en tus descargas.');
+}
 /* Material de apoyo: PDF, Word y enlaces de video de cada clase, por curso. */
 const btnMat = r => `<button data-a="material" data-id="${esc(r.id)}" aria-label="Material de apoyo del ${corta(r.fecha)}">&#x1F4DA; Material${r.material ? ` (${r.material})` : ''}</button>`;
 const TIPOMAT = { pdf: ['&#x1F4D5;', 'PDF'], doc: ['&#x1F4D8;', 'Word'], docx: ['&#x1F4D8;', 'Word'], video: ['&#x1F3AC;', 'Video'] };
 const pesoTxt = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
-async function verMaterial(id) {
-  const m = E.mat = await api('material', { reunion: id }), grupos = [...m.cursos, { id: '', nombre: 'Todos los cursos', color: '' }].map(g => [g, m.lista.filter(x => x.grupo === g.id)]).filter(([, l]) => l.length);
+async function verMaterial(id, solo = '') {
+  const m = await api('material', { reunion: id }); E.mat = m; m.solo = m.cursos.some(g => g.id === solo) ? solo : '';
+  const grupos = [...m.cursos.filter(g => !m.solo || g.id === m.solo), { id: '', nombre: 'Todos los cursos', color: '' }].map(g => [g, m.lista.filter(x => x.grupo === g.id)]).filter(([, l]) => l.length);
   const fila = x => `<li class="mat"><span class="matt" aria-hidden="true">${TIPOMAT[x.tipo][0]}</span><div class="quien"><strong>${esc(x.titulo)}</strong><div class="soft chico">${TIPOMAT[x.tipo][1]}${x.peso ? ', ' + pesoTxt(x.peso) : ''}. Lo subió ${esc(x.nombre)} el ${corta(x.cuando)}</div>${x.siempre ? '<span class="tag">Para todas las clases</span>' : ''}</div>
     <div class="acc">${x.enlace ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(x.enlace)}">Ver video</a>` : `<button data-a="abrirMat" data-id="${esc(x.id)}">Descargar</button>`}${x.quita ? `<button class="peligro" data-a="quitarMat" data-id="${esc(x.id)}">Quitar</button>` : ''}</div></li>`;
-  abrir(`<div class="conv" id="material" style="display:grid;gap:14px"><div><h2>&#x1F4DA; Material de apoyo</h2><p class="soft">${esc(m.reunion.nombre)}, ${fechaTxt(m.reunion.fecha)}</p></div>
+  abrir(`<div class="conv" id="material" style="display:grid;gap:14px"><div><h2>&#x1F4DA; Actividades y material</h2><p class="soft">${esc(m.reunion.nombre)}, ${fechaTxt(m.reunion.fecha)}</p></div>
     ${grupos.map(([g, l]) => `<section><span class="chip"${conColor(g.color)}>${esc(g.nombre)}</span><ul class="lista">${l.map(fila).join('')}</ul></section>`).join('') || `<p>Esta clase todavía no tiene material.</p>`}
     <p class="err" role="alert"></p><div class="fila">${!deLista() && (admin() || m.cursos.length) ? '<button class="main" data-a="nuevoMat">+ Agregar material</button>' : ''}<button data-a="cerrar">Cerrar</button></div></div>`);
   $('#dlg').dataset.volver = '';
 }
 function formMaterial() {
-  const { reunion, cursos } = E.mat, uno = !admin() && cursos.length === 1;
+  const { reunion, cursos, solo } = E.mat, uno = !admin() && cursos.length === 1;
   abrir(`<form id="f-material" novalidate><h2>Agregar material</h2><p class="soft">${esc(reunion.nombre)}, ${fechaTxt(reunion.fecha)}</p>
-    <label>Curso<select id="c-grupoM" name="grupo">${uno ? '' : '<option value="-">Elige</option>'}${cursos.map(g => `<option value="${esc(g.id)}">${esc(g.nombre)}</option>`).join('')}${admin() ? '<option value="">Todos los cursos</option>' : ''}</select></label>
+    <label>Curso<select id="c-grupoM" name="grupo">${uno ? '' : '<option value="-">Elige</option>'}${cursos.map(g => `<option value="${esc(g.id)}"${g.id === solo ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}${admin() ? '<option value="">Todos los cursos</option>' : ''}</select></label>
     <fieldset><legend>¿Qué vas a agregar?</legend><label class="check"><input type="radio" name="clase" value="archivo" checked><span>Archivo PDF o Word</span></label><label class="check"><input type="radio" name="clase" value="video"><span>Enlace de un video</span></label></fieldset>
     <label id="matA">Archivo, de hasta 10 MB<input id="c-archivoM" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
     <div id="matV" hidden>${campo('enlace', 'Enlace del video', '', 'type="url" inputmode="url" maxlength="500" placeholder="https://youtu.be/..."')}</div>
     ${campo('titulo', 'Título', '', 'maxlength="120" placeholder="Por ejemplo: Moisés cruza el mar"')}
     <label class="check"><input type="checkbox" name="siempre"><span>Mostrarlo en todas las clases del curso, no solo en esta</span></label>
-    <p class="err" role="alert"></p><div class="fila"><button class="main">Guardar</button><button type="button" data-a="material" data-id="${esc(reunion.id)}">Cancelar</button></div></form>`);
+    <p class="err" role="alert"></p><div class="fila"><button class="main">Guardar</button><button type="button" data-a="material" data-id="${esc(reunion.id)}" data-g="${esc(solo)}">Cancelar</button></div></form>`);
 }
 const leeArchivo = f => new Promise((ok, mal) => { const r = new FileReader(); r.onerror = () => mal(new Error('No se pudo leer el archivo.')); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(f); });
 function formReunion(r) {
   r = r || { fecha: E.hoy, nombre: 'Clase' };
-  const borrar = r.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarReunion" data-id="${esc(r.id)}" data-txt="Borrar clase y su asistencia">Borrar</button>` : '';
+  const borrar = r.id ? `<button type="button" class="peligro" data-a="borrar" data-que="eliminarReunion" data-id="${esc(r.id)}" data-txt="Borrar clase, tema y asistencia">Borrar</button>` : '';
   if (r.cancelada) return abrir(`<div class="conv" style="display:grid;gap:14px"><h2>${esc(r.nombre)}</h2><p>${novedad(r)}</p><div class="acc"><button class="main" data-a="reactivar" data-id="${esc(r.id)}">Reactivar</button>${borrar}</div></div>`);
   abrir(`<form id="f-reunion" data-id="${esc(r.id)}" data-fecha="${esc(r.id ? r.fecha : '')}" data-antes="${esc(r.antes)}"><h2>${r.id ? 'Cambiar' : 'Nueva'} clase</h2>${campo('nombre', 'Nombre', r.nombre, 'required maxlength="80"')}${campo('fecha', 'Fecha', r.fecha, 'type="date" required')}
     <label class="check"><input type="checkbox" id="c-otroh" name="otroh"${r.horarios ? ' checked' : ''}><span>Ese día tiene un horario distinto al de siempre</span></label><div id="horasr"${r.horarios ? '' : ' hidden'}>${campoHorarios(r.horas)}<p class="soft chico" style="margin-top:8px">Si ese día hay una sola clase, deja un solo horario y borra las horas del otro.</p></div>
@@ -1285,8 +1319,9 @@ const ENVIOS = {
       return { funcion: q.funcion, quien: q.id, estado: cambio ? que : estado, motivo: $((mal(estado) ? '#rno' : '#rm') + i).value, nuevo: entraRev(i), doble: !!c }; }).filter(m => !E.soloCambio || m.estado);
     if (!marcas.length) throw new Error('Elige al menos un cambio.');
     const cambios = marcas.some(m => m.estado === 'cambio' || (mal(m.estado) && m.nuevo)); await api('revisarAsignaciones', { reunion: f.dataset.id, marcas, soloCambio: E.soloCambio }); listo(cambios ? 'Guardado. El cronograma ya tiene el cambio.' : 'Guardado.'); },
-  'f-programar': async (d, f) => { const r = await api('programarMes', { mes: `${d.anio}-${d.mes}`, dias: new FormData(f).getAll('dias') }); E.config = r.config;
-    listo([r.creadas ? `${r.creadas === 1 ? 'Se creó 1 fecha' : `Se crearon ${r.creadas} fechas`}.` : 'Mes programado.', r.quitadas ? `${r.quitadas === 1 ? 'Se quitó 1' : `Se quitaron ${r.quitadas}`}.` : '', r.quedan.length ? `Se ${r.quedan.length === 1 ? 'dejó' : 'dejaron'} ${juntos(r.quedan.map(corta))} porque ya ${r.quedan.length === 1 ? 'tiene' : 'tienen'} asignaciones, asistencia o material.` : ''].filter(Boolean).join(' ')); },
+  'f-programar': async (d, f) => { const r = await api('programarMes', { mes: `${d.anio}-${d.mes}`, dias: new FormData(f).getAll('dias') }); E.config = r.config; if (E.vista === 'clases') E.mesC = `${d.anio}-${d.mes}`;
+    listo([r.creadas ? `${r.creadas === 1 ? 'Se creó 1 fecha' : `Se crearon ${r.creadas} fechas`}.` : 'Mes programado.', r.quitadas ? `${r.quitadas === 1 ? 'Se quitó 1' : `Se quitaron ${r.quitadas}`}.` : '', r.quedan.length ? `Se ${r.quedan.length === 1 ? 'dejó' : 'dejaron'} ${juntos(r.quedan.map(corta))} porque ya ${r.quedan.length === 1 ? 'tiene' : 'tienen'} asignaciones, tema, material o asistencia.` : ''].filter(Boolean).join(' ')); },
+  'f-plan': async (d, f) => { if (!d.tema.trim() && (d.versiculo.trim() || d.actividades.trim() || d.maestro)) { $('#c-tema').focus(); throw new Error('Escribe el tema de la clase.'); } await api('guardarPlan', { ...d, reunion: f.dataset.r, grupo: f.dataset.g }); listo('Tema guardado.'); },
   'f-material': async (d, f) => { const a = $('#c-archivoM').files[0], video = d.clase === 'video', b = f.querySelector('.main');
     if (d.grupo === '-') { $('#c-grupoM').focus(); throw new Error('Elige el curso.'); }
     if (video ? !d.enlace.trim() : !a) throw new Error(video ? 'Pega el enlace del video.' : 'Elige el archivo.');
@@ -1314,7 +1349,7 @@ const ENVIOS = {
     await api('cambiarClave', d); if ($('#dlg').open) $('#dlg').close(); aviso('Clave actualizada.'); if (E.debeCambiar) await iniciar(); }
 };
 /* La lista de clases de atrás se pone al día con la cuenta nueva; si se está pasando lista, no se toca. */
-const trasMaterial = async () => { const id = E.mat.reunion.id; if ($('#f-material') || $('#material')) await verMaterial(id); if (E.vista === 'reuniones' && !$('#vivo')) { E.reuniones = await api('reuniones', null, true); if (!$('#vivo') && E.vista === 'reuniones') pintaReuniones(); } };
+const trasMaterial = async () => { const id = E.mat.reunion.id; if ($('#f-material') || $('#material')) await verMaterial(id, E.mat.solo); if (E.vista === 'clases') { const v = await api('cronograma', { mes: mesC() }, true); if (E.vista === 'clases' && $('#mesc')) { E.cro = v; E.reuniones = v.clases; pintaClases(); } } else if (E.vista === 'reuniones' && !$('#vivo')) { E.reuniones = await api('reuniones', null, true); if (!$('#vivo') && E.vista === 'reuniones') pintaReuniones(); } };
 const listo = t => { $('#dlg').close(); aviso(t); ir(E.vista); };
 document.addEventListener('submit', async e => {
   e.preventDefault();
@@ -1329,7 +1364,7 @@ document.addEventListener('submit', async e => {
 const saludada = async p => { await api('bienvenida', { id: p.id }); [p, E.det, ...(E.personas || [])].forEach(x => { if (x && x.id === p.id) x.bienvenida = 'si'; }); };
 const CLICS = {
   ir: async b => { if (E.deGrupos) { E.deGrupos = false; E.grupo = ''; } if (b.dataset.v === 'semana') { E.filtro = ''; E.fecha = null; E.periodo = 'semana'; } await ir(b.dataset.v); scrollTo(0, 0); }, cerrar: () => $('#dlg').close(),
-  volver: () => { if ($('#f-material')) return verMaterial(E.mat.reunion.id); const id = $('#dlg').dataset.volver; return id ? verPersona(id) : $('#dlg').close(); }, masH: () => { E.his.cuantos += 100; return buscaHistorial(); }, misdatos: () => formMisDatos(), miclave: () => E.debeCambiar ? miClave(true) : miCuenta(), 
+  volver: () => { if ($('#f-material')) return verMaterial(E.mat.reunion.id, E.mat.solo); const id = $('#dlg').dataset.volver; return id ? verPersona(id) : $('#dlg').close(); }, masH: () => { E.his.cuantos += 100; return buscaHistorial(); }, misdatos: () => formMisDatos(), miclave: () => E.debeCambiar ? miClave(true) : miCuenta(), 
   // Se despliega ahí mismo; otro toque la vuelve a guardar.
   cambiaclave: b => { const c = $('#miclave'), abre = c.hidden; c.hidden = !abre; b.setAttribute('aria-expanded', abre); b.classList.toggle('main', !abre); if (!abre) { c.innerHTML = ''; return; } miClave(false); c.scrollIntoView({ block: 'nearest' }); $('#c-actual').focus(); },
   // El primer toque pregunta; el segundo la quita.
@@ -1390,7 +1425,7 @@ const CLICS = {
   registro, alogin: () => entrar(), aceptar: b => formUsuario(E.solicitudes.find(u => u.id === b.dataset.id)), rechazar: b => formRechazar(E.solicitudes.find(u => u.id === b.dataset.id)),
   listado: () => formListado(), usuario: b => formUsuario(E.usuarios.find(u => u.id === b.dataset.id)),
   clave: async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmar clave nueva'; return; } verClave(await api('restablecerClave', { id: b.dataset.id })); ir('usuarios'); },
-  material: b => verMaterial(b.dataset.id), nuevoMat: () => formMaterial(),
+  material: b => verMaterial(b.dataset.id, b.dataset.g), plan: b => formPlan(b.dataset.id, b.dataset.g), pdfC: () => pdfClases(), mesC: async b => { E.mesC = otroMes(mesC(), Number(b.dataset.n)); await ir('clases'); }, nuevoMat: () => formMaterial(),
   abrirMat: async b => { const t = b.textContent; b.textContent = 'Descargando…'; try { const r = await api('abrirMaterial', { id: b.dataset.id }); bajar([Uint8Array.from(atob(r.datos), c => c.charCodeAt(0))], r.tipo, r.nombre); aviso('Listo. Búscalo en tus descargas.'); } catch (x) { $('#material .err').textContent = x.message; } finally { b.textContent = t; } },
   quitarMat: async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Sí, quitar'; return; } try { await api('quitarMaterial', { id: b.dataset.id }); } catch (x) { $('#material .err').textContent = x.message; return; } aviso('Material quitado.'); await trasMaterial(); },
   borrar: async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = b.dataset.txt; return; } await api(b.dataset.que, { id: b.dataset.id }); listo('Borrado.'); }
@@ -1426,6 +1461,7 @@ document.addEventListener('input', e => {
   if (i === 'grupo') { E.grupo = e.target.value; pintaSemana(); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'aula') { E.aula = e.target.value; return pintaClases(); }
   if (e.target.name === 'clase' && e.target.form.id === 'f-material') { const v = e.target.value === 'video'; $('#matV').hidden = !v; $('#matA').hidden = v; return; }
   if (e.target.id === 'c-archivoM') { const a = e.target.files[0], t = $('#c-titulo'); if (a && !t.value.trim()) t.value = a.name.replace(/\.[^.]+$/, '').replace(/[_\s]+/g, ' ').trim().slice(0, 120); return; }
   if (e.target.id === 'xlsx') return revisaListado(e.target.files[0]);
