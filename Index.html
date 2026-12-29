@@ -455,7 +455,7 @@ function pintaSemana() {
     ${filtroG('grupo') ? `<div class="fila" style="margin:14px 0">${filtroG('grupo')}</div>` : ''}${s.desde > E.hoy ? porVenir(s) : `<div class="conteo">${visibles().map(k => `<button class="${k.toLowerCase()}" data-a="filtro" data-f="${k}" aria-haspopup="dialog"><em aria-hidden="true">${EMOJI[k]}</em><b>${n(k)}</b><span>${tituloT(k)}</span><i style="--p:${base.length ? n(k) / base.length * 100 : 0}%"></i></button>`).join('')}</div>
     ${nadaSemana()}`}
     ${sin && s.desde <= E.hoy ? `<p class="soft chico" style="margin:-6px 0 16px">${s.reuniones.some(r => !r.abierta) && !base.some(ES.A) && !base.some(ES.F) ? 'No se pasó lista en esta clase.' : `${sin} sin contar: se inscribieron después de la clase o no se pasó lista.`}</p>` : ''}
-    ${(s.avisos || []).map(r => `<section class="avisor">${novedad(r)}</section>`).join('')}${cumples(base)}${s.desde > E.hoy ? '' : (s.mes || s.reuniones.length > 1 ? porReunion(s, base) : '') + (manda() ? avance(base) : '')}`;
+    ${(s.avisos || []).map(r => `<section class="avisor">${novedad(r)}</section>`).join('')}${cumples(base)}${s.desde > E.hoy || !manda() ? '' : avance(base)}`;
 }
 /* Semana o mes que todavía no llega: en vez de cuentas en cero, las reuniones programadas. */
 const porVenir = s => { const l = s.vienen || []; return `<section class="cuadro" style="margin:18px 0"><h2>&#x1F4C5; ${s.mes ? 'Este mes' : 'Esta semana'} todavía no llega</h2>
@@ -508,11 +508,6 @@ function periodo(s) {
   if (s.mes && !op.includes(s.desde)) op.push(s.desde);
   return `<div class="periodo"><button data-a="periodo" data-p="semana" aria-pressed="${!s.mes}">Semana</button><button data-a="periodo" data-p="mes" aria-pressed="${s.mes}">Mes</button>
     ${s.mes ? `<select id="mes" aria-label="Elegir mes">${op.map(m => `<option value="${m}"${m === s.desde ? ' selected' : ''}>${mesTxt(m)}</option>`).join('')}</select>` : `<input type="date" id="fecha" aria-label="Elegir fecha" value="${E.fecha || (s.ultima || !s.reuniones.length ? s.desde : s.reuniones[0].fecha)}">`}</div>`;
-}
-function porReunion(s, ps) {
-  if (!s.reuniones.length || !ps.length) return '';
-  return `<section class="sec"><h2>&#x1F4CA; Asistencia por clase</h2><ul class="lista">${s.reuniones.map((r, i) => { const a = ps.filter(p => p.estados[i] === 'A').length, t = ps.filter(p => p.estados[i]).length;
-    return `<li><strong style="flex:1 1 180px">${esc(r.nombre)}, ${fechaTxt(r.fecha, { day: 'numeric', month: 'long' })}</strong><div class="barra"><i style="width:${r.abierta ? a / ps.length * 100 : t ? a / t * 100 : 0}%"></i></div><span>${r.abierta ? `Van ${a} de ${ps.length}` : t ? `${a} de ${t} (${Math.round(a / t * 100)} %)` : 'No se pasó lista'}</span></li>` }).join('')}</ul></section>`;
 }
 function avance(ps) {
   const g = {};
