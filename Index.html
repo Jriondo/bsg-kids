@@ -353,7 +353,7 @@ function entrar(error) {
   if (Date.now() - preparado > 6e5) { preparado = Date.now(); llamar('preparar').catch(() => {}); }
   if (E.config) aplicar(E.config.apariencia);
   portada(`<form id="f-login"><div><h1>&#x1F44B; ¡Hola!</h1><p class="soft" style="margin-top:4px">Entrada del equipo de BSG KIDS</p></div>
-    <label>Usuario<input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required></label>
+    <label>Usuario o correo<input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" required></label>
     <label>Clave${conOjo('<input id="clave" name="clave" type="password" autocomplete="current-password" required>')}</label>
     <p class="err" role="alert">${esc(error)}</p><button class="main">Entrar</button>
     <button type="button" data-a="registro">Crear mi cuenta</button>
@@ -365,10 +365,10 @@ function registro() {
   portada(`<form id="f-registro"><button type="button" class="volver" data-a="alogin">${icono('atras')}Regresar</button><h1>Crear mi cuenta</h1>
     <p class="soft">Para maestros y asistentes. Podrás entrar cuando el administrador te acepte.</p>
     ${campoFoto('')}
-    ${campo('nombre', 'Nombre completo', '', 'required maxlength="120" autocomplete="name"')}${campo('telefono', 'Teléfono', '', 'type="tel" required autocomplete="tel"')}
+    ${campo('nombre', 'Nombre completo', '', 'required maxlength="120" autocomplete="name"')}${campo('telefono', 'Teléfono', '', 'type="tel" required autocomplete="tel"')}${campo('correo', 'Correo', '', 'type="email" required maxlength="120" autocomplete="email"')}
     ${campo('usuario', 'Usuario para entrar', '', 'required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username" placeholder="Por ejemplo: marta.rios"')}
     ${campo('clave', 'Clave (mínimo 8 caracteres)', '', 'type="password" required minlength="8" maxlength="100" autocomplete="new-password"')}${campo('repite', 'Repite la clave', '', 'type="password" required maxlength="100" autocomplete="new-password"')}
-    <p class="err" role="alert"></p><button class="main">Enviar solicitud</button><p class="soft chico">Tu nombre, tu foto y tu teléfono los verá el administrador.</p></form>`);
+    <p class="err" role="alert"></p><button class="main">Enviar solicitud</button><p class="soft chico">Tu nombre, tu foto, tu teléfono y tu correo los verá el administrador. Después puedes entrar con tu usuario o con tu correo.</p></form>`);
   scrollTo(0, 0);
 }
 async function iniciar(listo1) {
@@ -1161,6 +1161,7 @@ function formUsuario(u) {
     ${campoFoto(u.id, pide ? '' : 'Opcional: cada quien puede poner la suya en Mi cuenta.')}
     ${campo('nombre', 'Nombre completo', u.nombre, 'required')}
     <div class="dos">${campo('usuario', 'Usuario para entrar', u.usuario, 'required autocapitalize="none" autocomplete="off"')}${campo('telefono', 'Teléfono', u.telefono, 'type="tel"')}</div>
+    ${campo('correo', 'Correo (también sirve para entrar)', u.correo, 'type="email" maxlength="120" autocomplete="off"')}
     <label>Tipo<select id="c-rol" name="rol"><option value="coordinador"${u.rol === 'coordinador' ? ' selected' : ''}>Coordinador: ve todo y organiza las clases</option><option value="seguimiento"${!u.rol || u.rol === 'seguimiento' ? ' selected' : ''}>Maestros: solo ven sus cursos</option><option value="asistencia"${u.rol === 'asistencia' ? ' selected' : ''}>Asistente: solo pasa la lista de sus cursos</option><option value="admin"${u.rol === 'admin' ? ' selected' : ''}>Administrador general: ve y gestiona todo</option></select></label>
     <div id="susgrupos">${casillas('Cursos a su cargo (puede tener varios)', 'grupos', E.grupos, g => u.grupos.includes(g.id), 'Todavía no hay cursos. Créalos primero o asígnaselos después.')}</div>
     ${n || pide ? '' : `<label class="check"><input type="checkbox" name="activo"${u.activo === 'si' ? ' checked' : ''}>Puede entrar a la app</label>`}${pie(pide ? 'Aceptar' : 'Guardar')}</form>`);
@@ -1218,7 +1219,7 @@ function miCuenta() {
   const u = E.yo, dato = (n, v) => v ? `<div><span class="soft chico">${n}</span><br>${esc(v)}</div>` : '';
   abrir(`<div class="conv" style="display:grid;gap:18px"><form id="f-cuenta"><h2>Mi cuenta</h2>
     ${campoFoto(E.yo.id, 'Se guarda apenas la eliges.', btnQuitar(E.yo.id, E.yo.nombre))}
-    <div class="datos">${dato('Nombre', u.nombre)}${dato('Usuario', u.usuario)}${dato('Teléfono', u.telefono || 'Sin teléfono')}${dato('Tipo', { admin: 'Administrador general', coordinador: 'Coordinador', asistencia: 'Asistente' }[u.rol] || 'Maestros')}${!['admin', 'coordinador'].includes(u.rol) ? dato(u.grupos.length > 1 ? 'Cursos a cargo' : 'Curso a cargo', u.grupos.map(nombreG).join(', ') || 'Sin curso todavía') : ''}</div>
+    <div class="datos">${dato('Nombre', u.nombre)}${dato('Usuario', u.usuario)}${dato('Teléfono', u.telefono || 'Sin teléfono')}${dato('Correo', u.correo || 'Falta: agrégalo para entrar también con él')}${dato('Tipo', { admin: 'Administrador general', coordinador: 'Coordinador', asistencia: 'Asistente' }[u.rol] || 'Maestros')}${!['admin', 'coordinador'].includes(u.rol) ? dato(u.grupos.length > 1 ? 'Cursos a cargo' : 'Curso a cargo', u.grupos.map(nombreG).join(', ') || 'Sin curso todavía') : ''}</div>
     <p class="err" role="alert"></p><button type="button" data-a="misdatos">Editar mis datos</button>
     <button type="button" class="main" data-a="cambiaclave" aria-expanded="false" aria-controls="miclave">Cambiar mi clave</button></form><div id="miclave" hidden></div></div>`);
 }
@@ -1226,8 +1227,8 @@ function formMisDatos() {
   const u = E.yo;
   abrir(`<form id="f-misdatos"><h2>Editar mis datos</h2>${campo('nombre', 'Nombre completo', u.nombre, 'required maxlength="120" autocomplete="name"')}
     ${campo('usuario', 'Usuario para entrar', u.usuario, 'required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username"')}
-    ${campo('telefono', 'Teléfono', u.telefono, 'type="tel" required autocomplete="tel"')}
-    <p class="soft chico">Si cambias el usuario, la próxima vez entras con el nuevo. La clave sigue igual.</p>${pie('Guardar')}</form>`);
+    ${campo('telefono', 'Teléfono', u.telefono, 'type="tel" required autocomplete="tel"')}${campo('correo', 'Correo (también sirve para entrar)', u.correo, 'type="email" maxlength="120" autocomplete="email"')}
+    <p class="soft chico">Entras con tu usuario o con tu correo. Si cambias alguno, la próxima vez usas el nuevo. La clave sigue igual.</p>${pie('Guardar')}</form>`);
 }
 function miClave(forzada) {
   const f = `<form id="f-clave"${forzada ? ' style="max-width:420px"' : ''}>${forzada ? '<h2>Crea tu propia clave</h2>' : ''}

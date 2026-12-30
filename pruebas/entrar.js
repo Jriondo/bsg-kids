@@ -1,0 +1,13 @@
+// Se entra con el usuario o con el correo, y los intentos fallidos se cuentan por persona. node pruebas/entrar.js [carpeta]
+const { chromium } = require('playwright'), assert = require('assert'), out = process.argv[2];
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.setDefaultTimeout(9000); await p.route(/^https?:/, x => x.abort());
+  await p.goto('file://' + __dirname + '/../' + (process.env.DEMO || 'demo.html') + '#entrar'); await p.waitForSelector('#f-login');
+  const r = await p.evaluate(() => { const L = (u, c) => { const x = api('login', '', { usuario: u, clave: c || 'demo1234' }); return x.ok ? 'entra' : x.error; }, us = () => leer_('Usuarios').filter(u => u.activo === 'si'), [a, c] = us().filter(u => u.usuario !== 'admin'), pon = (u, v) => { const x = leer_('Usuarios').find(q => q.id === u.id); Object.assign(x, v); escribir_('Usuarios', x); };
+    pon(a, { correo: 'ana.prueba@ejemplo.com' }); pon(c, { correo: '' }); const o = {}; o.usuario = L(a.usuario); o.correo = L('ana.prueba@ejemplo.com'); o.otraForma = L('  Ana.Prueba@Ejemplo.com '); o.mala = L('ana.prueba@ejemplo.com', 'nada12345'); o.nadie = L('no.existe@ejemplo.com'); o.vacio = L('', 'x'); o.arroba = L('@');
+    pon(a, { activo: 'pendiente' }); o.pendiente = L('ana.prueba@ejemplo.com'); pon(a, { activo: 'no' }); o.retirado = L('ana.prueba@ejemplo.com'); pon(a, { activo: 'si' });
+    pon(c, { correo: 'ana.prueba@ejemplo.com' }); o.repetido = L('ana.prueba@ejemplo.com'); o.repetidoUsuario = L(a.usuario); pon(c, { correo: '' });
+    for (let i = 0; i < 5; i++) L(i % 2 ? a.usuario : 'ana.prueba@ejemplo.com', 'mala12345'); o.traba = [L(a.usuario), L('ana.prueba@ejemplo.com')]; CacheService.getScriptCache().remove('fallos:' + llaveUsuario_(a.usuario)); return o; });
+  const no = 'Usuario, correo o clave incorrectos.'; r.traba.forEach(t => assert.match(t, /Demasiados intentos/)); delete r.traba; assert.match(r.pendiente, /todavía no ha sido aceptada/); delete r.pendiente;
+  assert.deepEqual(r, { usuario: 'entra', correo: 'entra', otraForma: 'entra', mala: no, nadie: no, vacio: no, arroba: no, retirado: no, repetido: no, repetidoUsuario: 'entra' });
+  await p.getByText('Usuario o correo').waitFor(); if (out) await p.screenshot({ path: out + '/entrar-correo.png' }); await p.fill('#usuario', 'ana.prueba@ejemplo.com'); await p.fill('#clave', 'demo1234'); await p.click('#f-login .main'); await p.waitForSelector('#f-login', { state: 'detached' });
+  await b.close(); console.log('entrar bien'); })().catch(e => { console.error(e); process.exit(1); });

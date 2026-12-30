@@ -7,7 +7,7 @@ const TABLAS = {
   // Los niños. telefono y whatsapp son del acudiente. distintas: fichas parecidas que el administrador ya revisó y son de otro niño. salud: 'Ninguna' o lo que haya que cuidar.
   Personas: ['id', 'nombre', 'nacimiento', 'sexo', 'grupo', 'acudiente', 'parentesco', 'telefono', 'whatsapp', 'verificado', 'correo', 'direccion',
     'salud', 'recogen', 'acudiente2', 'telefono2', 'colegio', 'grado', 'notas', 'activo', 'creado', 'bienvenida', 'distintas', 'parentesco2'],  // parentesco2: el del otro contacto. verificado, correo, colegio y grado ya no se piden; sus columnas quedan porque la hoja se lee por posición
-  Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos'],
+  Usuarios: ['id', 'nombre', 'usuario', 'rol', 'telefono', 'activo', 'debeCambiar', 'sal', 'clave', 'grupos', 'correo'],  // correo: para entrar con él, además del usuario
   Grupos: ['id', 'nombre', 'desde', 'hasta', 'color'],  // los cursos, con las edades que reciben y su color
   Fotos: ['persona', 'foto'],  // solo del equipo y de los cursos: persona es el id del usuario o del curso. De los niños no se guardan fotos
   Reuniones: ['id', 'fecha', 'nombre', 'auto', 'antes', 'cambio', 'cancelada', 'horarios', 'coordina'],  // coordina: id de quien coordina toda la clase; horarios: solo si ese día son distintos de los de siempre; antes: fecha original; cambio y cancelada: el porqué
@@ -244,10 +244,10 @@ const ACCIONES = {
 
   /** Cada usuario corrige sus propios datos. El tipo, los grupos y si puede entrar solo los cambia el administrador: aquí no se leen. */
   misDatos: (yo, d) => {
-    const usuario = usuario_(d.usuario, yo.id), nombre = texto_(d.nombre, 120), telefono = telefono_(d.telefono);
+    const usuario = usuario_(d.usuario, yo.id), nombre = texto_(d.nombre, 120), telefono = telefono_(d.telefono), correo = d.correo === undefined ? yo.correo : correoLibre_(d.correo, yo.id);
     if (!nombre) error_('Escribe tu nombre completo.');
     if (!telefono) error_('Escribe tu teléfono.');
-    Object.assign(yo, { nombre, usuario, telefono });
+    Object.assign(yo, { nombre, usuario, telefono, correo });
     escribir_('Usuarios', yo);
     return publico_(yo);
   },
@@ -849,6 +849,7 @@ const ACCIONES = {
     if (!nombre) error_('Escribe el nombre del usuario.');
     if (d.foto) foto_(d.foto);
     Object.assign(u, { nombre, usuario, rol, activo, telefono: telefono_(d.telefono) });
+    if (d.correo !== undefined) u.correo = correoLibre_(d.correo, u.id);
     const hay = leer_('Grupos').map(g => g.id);
     u.grupos = lista_(d.grupos).filter(g => hay.includes(g)).join(',');  // maestros y asistentes pueden tener varios cursos
     let clave = null;
@@ -890,7 +891,7 @@ const ACCIONES = {
       if (quedan !== p.maestro) { p.maestro = quedan; escribir_('Planes', p); }
     });
     borrar_('Planes', p => !p.tema && !p.maestro);
-    Object.assign(u, { activo: 'eliminado', usuario: '', telefono: '', clave: '', sal: '', grupos: '', debeCambiar: '' });
+    Object.assign(u, { activo: 'eliminado', usuario: '', telefono: '', correo: '', clave: '', sal: '', grupos: '', debeCambiar: '' });
     escribir_('Usuarios', u);
     ponerFoto_(u.id, '');
     return true;
@@ -1123,7 +1124,7 @@ function anotar_({ quien, tipo, texto }, r) {
 function relato_(accion, yo, d) {
   const quien = yo.nombre, de = (t, id) => Object.assign({}, leer_(t).find(x => x.id === id)), nom = (t, id) => de(t, id).nombre || 'alguien', grupo = id => id ? de('Grupos', id).nombre || 'otro curso' : 'sin curso';
   const dia = r => `${r.nombre || 'Clase'} del ${fechaCorta_(r.fecha)}`, di = (tipo, texto) => ({ quien, tipo, texto: typeof texto === 'function' ? texto : () => texto });
-  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
+  const CAMPOS = { nombre: 'el nombre', telefono: 'el teléfono', whatsapp: 'el WhatsApp', correo: 'el correo', direccion: 'la dirección', nacimiento: 'la fecha de nacimiento', sexo: 'si es niño o niña', acudiente: 'el acudiente', parentesco: 'el parentesco', salud: 'los datos de salud', recogen: 'quién puede recogerlo', acudiente2: 'el otro contacto', parentesco2: 'el parentesco del otro contacto', telefono2: 'el teléfono del otro contacto', notas: 'las notas', usuario: 'el usuario', rol: 'el tipo', grupos: 'los cursos', activo: 'si está activo' };
   // Compara lo de antes con lo de ahora, campo por campo.
   const cambios = (antes, t, foto) => { const y = de(t, antes.id), l = Object.keys(CAMPOS).filter(k => k in y && k !== 'activo' && (y[k] || '') !== (antes[k] || '')).map(k => CAMPOS[k]);
     if (foto) l.push('la foto');
@@ -1192,18 +1193,26 @@ function fechaCorta_(f) { const [a, m, d] = String(f || '').split('-'); return d
 
 /* ---------- Sesiones y claves ---------- */
 
+/** Se puede entrar con el usuario o con el correo. El usuario nunca lleva @, así que no se confunden. */
+function quienEntra_(v) {
+  const t = texto_(v, 120), us = leer_('Usuarios').filter(u => u.activo !== 'eliminado');
+  if (!t) return null;
+  if (!t.includes('@')) return us.find(u => llaveUsuario_(u.usuario) === llaveUsuario_(t)) || null;
+  const l = us.filter(u => u.correo && u.correo.trim().toLowerCase() === t.toLowerCase()), si = l.filter(u => u.activo === 'si');
+  return si.length === 1 ? si[0] : l.length === 1 ? l[0] : null;  // si el correo está en dos cuentas, toca con el usuario
+}
 function login_(d) {
   const cache = CacheService.getScriptCache();
-  const usuario = llaveUsuario_(d.usuario), llave = 'fallos:' + usuario;
+  // Los intentos se cuentan por persona: usar el correo no da intentos de más.
+  const u = quienEntra_(d.usuario), llave = 'fallos:' + (u ? llaveUsuario_(u.usuario) : texto_(d.usuario, 120).toLowerCase());
   const fallos = Number(cache.get(llave) || 0);
   if (fallos >= 5) error_('Demasiados intentos. Espera 15 minutos o pide una clave nueva al administrador.');
-  const u = leer_('Usuarios').find(x => llaveUsuario_(x.usuario) === usuario);
   const h = hash_(u ? u.sal : 'x', String(d.clave || '').slice(0, 100));
   // Solo se le dice a quien escribió bien su clave.
   if (u && u.activo === 'pendiente' && iguales_(h, u.clave)) error_('Tu solicitud todavía no ha sido aceptada. Avísale al administrador.');
   if (!u || !iguales_(h, u.clave) || u.activo !== 'si') {
     cache.put(llave, String(fallos + 1), 900);
-    error_('Usuario o clave incorrectos.');
+    error_('Usuario, correo o clave incorrectos.');
   }
   cache.remove(llave);
   const token = Utilities.getUuid() + Utilities.getUuid();
@@ -1217,23 +1226,37 @@ function login_(d) {
  * El tipo y los grupos nunca se toman de lo que envía la persona. Hay topes para que nadie llene la app de registros falsos.
  */
 const MAX_SOLICITUDES = 30, MAX_REGISTROS_HORA = 40;
+function dirCorreo_(v) {
+  const c = texto_(v, 120).toLowerCase();
+  if (c && !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(c)) error_('Revisa el correo: no está bien escrito.');
+  return c;
+}
+/** Con el correo también se entra: no puede estar en dos cuentas. */
+function correoLibre_(v, id) {
+  const c = dirCorreo_(v);
+  if (c && leer_('Usuarios').some(u => u.id !== id && u.correo === c)) error_('El correo ' + c + ' ya está en otra cuenta. Usa uno distinto.');
+  return c;
+}
 function registrar_(d) {
   const nombre = texto_(d.nombre, 120), telefono = telefono_(d.telefono), clave = String(d.clave || '');
   if (!nombre) error_('Escribe tu nombre completo.');
   if (!telefono) error_('Escribe tu teléfono.');
+  const correo = dirCorreo_(d.correo);
+  if (!correo) error_('Escribe tu correo.');
   foto_(d.foto);
   usuario_(d.usuario);
   if (clave.length < 8 || clave.length > 100) error_('La clave debe tener al menos 8 caracteres.');
   const cache = CacheService.getScriptCache(), van = Number(cache.get('registros') || 0);
   if (van >= MAX_REGISTROS_HORA) error_('Hay muchas solicitudes en este momento. Intenta más tarde.');
   cache.put('registros', String(van + 1), 3600);
-  const u = { id: id_(), nombre, telefono, rol: 'seguimiento', activo: 'pendiente', debeCambiar: 'no', grupos: '' };
+  const u = { id: id_(), nombre, telefono, correo, rol: 'seguimiento', activo: 'pendiente', debeCambiar: 'no', grupos: '' };
   ponerClave_(u, clave);
   const candado = LockService.getScriptLock();
   if (!candado.tryLock(20000)) error_('Hay mucha actividad en este momento. Intenta de nuevo.');
   olvidar_({ enApi: true, directo: true });
   try {
     u.usuario = usuario_(d.usuario);
+    correoLibre_(correo);
     if (solicitudes_().length >= MAX_SOLICITUDES) error_('Hay muchas solicitudes por revisar. Avísale al administrador.');
     escribir_('Usuarios', u);
     ponerFoto_(u.id, d.foto);
@@ -1580,7 +1603,7 @@ function nombres_() { const n = {}; leer_('Usuarios').forEach(u => { n[u.id] = u
 function verSeg_(s, nombres) {
   return { cuando: s.cuando, semana: s.semana, canal: s.canal, resultado: s.resultado, nota: s.nota, motivo: s.motivo, por: nombres[s.usuario] || 'Usuario eliminado' };
 }
-function publico_(u) { return { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, telefono: u.telefono, activo: u.activo, grupos: misGrupos_(u) }; }
+function publico_(u) { return { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, telefono: u.telefono, correo: u.correo, activo: u.activo, grupos: misGrupos_(u) }; }
 function limpio_(o) { const c = Object.assign({}, o); delete c._f; delete c.distintas; return c; }
 function config_() {
   const c = prop_('CONFIG');

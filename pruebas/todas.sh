@@ -12,6 +12,7 @@ PARTE=pantalla node pruebas/probar.js "$salida" >"$salida/pantalla" 2>&1 & id[pa
 node pruebas/informes.js "$salida" >"$salida/informes" 2>&1 & id[informes]=$!
 node pruebas/dia-servicio.js "$salida" >"$salida/dia-servicio" 2>&1 & id[dia-servicio]=$!
 node pruebas/celulares.js >"$salida/celulares" 2>&1 & id[celulares]=$!
+node pruebas/entrar.js "${FOTOS:-$salida}" >"$salida/entrar" 2>&1 & id[entrar]=$!
 node pruebas/clave.js >"$salida/clave" 2>&1 & id[clave]=$!
 node pruebas/rapidez.js >"$salida/rapidez" 2>&1 & id[rapidez]=$!
 node pruebas/apariencia.js "$salida" >"$salida/apariencia" 2>&1 & id[apariencia]=$!
